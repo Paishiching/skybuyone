@@ -7,6 +7,7 @@ use App\Models\Courier;
 use App\Models\Order;
 use App\Models\OrderNote;
 use App\Models\Shipment;
+use App\Models\WebsiteSetting;
 use App\Services\Couriers\CourierManager;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -68,8 +69,9 @@ class OrderController extends Controller
             'customer',
             'shippingAddress',
             'shippingZone',
-            'orderItems.product',
+            'orderItems.product.productSpecifications',
             'orderItems.vendor',
+            'payments.paymentMethod',
             'payments.depositDetails',
             'shipments.courier',
             'orderNotes' => fn ($q) => $q->latest(),
@@ -371,6 +373,20 @@ class OrderController extends Controller
         return back()->with('success', 'Courier status: ' . Str::headline($courierStatus));
     }
 
+    public function invoice(Order $order)
+    {
+        $order->load([
+            'shippingAddress',
+            'orderItems.product.productSpecifications',
+            'payments.paymentMethod',
+            'payments.depositDetails',
+        ]);
+
+        $site = WebsiteSetting::current() ?? new WebsiteSetting();
+
+        return view('superadmin.orders.invoice', compact('order', 'site'));
+    }
+
     /* ---------------- helpers ---------------- */
 
     protected function hasActiveShipment(Order $order): bool
@@ -413,15 +429,7 @@ class OrderController extends Controller
             );
         });
     }
-        
-    public function invoice(Order $order)
-    {
-        $order->load(['shippingAddress', 'orderItems.product', 'payments', 'createdBy']);
 
-        $site = \App\Models\WebsiteSetting::current() ?? new \App\Models\WebsiteSetting();
-
-        return view('superadmin.orders.invoice', compact('order', 'site'));
-    }
     protected function addNote(Order $order, string $text): void
     {
         OrderNote::create([

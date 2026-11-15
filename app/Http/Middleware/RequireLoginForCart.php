@@ -23,6 +23,7 @@ class RequireLoginForCart
             'product_id' => $request->input('product_id'),
             'variant_id' => $request->input('variant_id'),
             'quantity'   => max(1, (int) $request->input('quantity', 1)),
+            'ac_spec'    => $request->input('ac_spec'),
         ]);
 
         // Buy Now => verify er por checkout ; Add to Cart => je page theke eshechhe sekhane

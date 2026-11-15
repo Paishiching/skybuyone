@@ -19,6 +19,11 @@ class OrderItem extends Model
         'quantity',
         'unit_price',
         'total_price',
+        'ac_spec',
+    ];
+
+    protected $casts = [
+        'ac_spec' => 'array',
     ];
 
     public function order()

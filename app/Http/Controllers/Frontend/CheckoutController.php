@@ -316,10 +316,11 @@ class CheckoutController extends Controller
         );
 
         $order->load([
-            'orderItems.product',
+            'orderItems.product.productSpecifications',
             'shippingAddress',
             'shippingZone',
             'payments.paymentMethod',
+            'shipments.courier',
         ]);
 
         return view('frontend.checkout.success', compact('order'));

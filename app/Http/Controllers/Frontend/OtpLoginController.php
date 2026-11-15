@@ -180,7 +180,8 @@ class OtpLoginController extends Controller
                 $this->cartService->addItem(
                     (int) $pending['product_id'],
                     ! empty($pending['variant_id']) ? (int) $pending['variant_id'] : null,
-                    max(1, (int) ($pending['quantity'] ?? 1))
+                    max(1, (int) ($pending['quantity'] ?? 1)),
+                    is_array($pending['ac_spec'] ?? null) ? $pending['ac_spec'] : null
                 );
             } catch (\Throwable $e) {
                 Log::warning('Pending cart add failed after login: ' . $e->getMessage());

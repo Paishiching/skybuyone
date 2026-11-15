@@ -179,7 +179,7 @@
 
                                     <div class="ct-prod">
                                         <a class="ct-thumb" href="{{ route('products.details', $item->product->slug) }}">
-                                            <img src="{{ asset('storage/' . $item->product->thumbnail) }}" alt="{{ $item->product->name }}">
+                                            <img src="{{ $item->product->display_image }}" alt="{{ $item->product->name }}">
                                         </a>
                                         <div class="ct-info">
                                             <a class="ct-name" href="{{ route('products.details', $item->product->slug) }}">{{ $item->product->name }}</a>
@@ -188,6 +188,9 @@
                                             @endif
                                             @if($brandName)
                                                 <span class="ct-brand">Brand: {{ $brandName }}</span>
+                                            @endif
+                                            @if($item->ac_spec)
+                                                <span class="ct-brand"><strong>AC capacity:</strong> {{ $item->ac_spec['product_capacity'] ?? 'Not specified' }} · Room recommendation: {{ $item->ac_spec['capacity'] ?? 'Professional sizing recommended' }}@if(!empty($item->ac_spec['room_size'])) ({{ $item->ac_spec['room_size'] }})@endif</span>
                                             @endif
                                         </div>
                                     </div>

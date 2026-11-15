@@ -55,6 +55,7 @@ class CheckoutService
                     'quantity' => $item->quantity,
                     'price' => $item->product->price,
                     'total' => $item->quantity * $item->product->price,
+                    'ac_spec' => $item->ac_spec,
                 ]);
             }
 

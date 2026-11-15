@@ -61,6 +61,21 @@ class AccountController extends Controller
         return view('customer.account.orders', compact('orders'));
     }
 
+    public function orderDetails(Order $order)
+    {
+        abort_unless((int) $order->customer_id === (int) $this->customer()->id, 404);
+
+        $order->load([
+            'orderItems.product.productSpecifications',
+            'shippingAddress',
+            'shippingZone',
+            'payments.paymentMethod',
+            'shipments.courier',
+        ]);
+
+        return view('customer.account.order-show', compact('order'));
+    }
+
     public function addresses()
     {
         $addresses = $this->customer()->shippingAddress()->latest()->get();

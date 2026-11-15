@@ -6,13 +6,13 @@
     {{-- product-card partial (.eb-pc) er style --}}
     <link rel="stylesheet" href="{{ asset('/') }}frontend/assets/css/eb-home.css?v=8">
     {{-- product details page er style --}}
-    <link rel="stylesheet" href="{{ asset('/') }}frontend/assets/css/eb-product.css?v=3">
+    <link rel="stylesheet" href="{{ asset('/') }}frontend/assets/css/eb-product.css?v=9">
 
     @php
         $fallbackImg = asset('frontend/assets/images/imageIcon/image.jpg');
 
         // gallery : thumbnail + extra images
-        $gallery = collect([asset('storage/' . $product->thumbnail)])
+        $gallery = collect([$product->display_image])
             ->merge($product->productImages->map(fn ($img) => asset('storage/' . $img->image_path)))
             ->values();
 
@@ -58,6 +58,17 @@
             ->first(fn ($spec) => str_contains(strtolower((string) $spec->name), 'warranty'))?->value;
         $emiPlans = $product->productEmiPlans->where('is_active', true)->values();
         $emiBanks = $emiPlans->groupBy('bank_name');
+        $acSearchText = implode(' ', array_filter([
+            $product->name,
+            $product->category->name ?? null,
+            $product->subCategory->name ?? null,
+        ]));
+        $isAcProduct = preg_match('/\b(ac|air conditioner|air conditioning)\b/i', $acSearchText) === 1;
+        $productCapacityText = $product->productSpecifications
+            ->first(fn ($spec) => preg_match('/(ton|capacity|cooling)/i', (string) $spec->name))?->value;
+        if (! $productCapacityText && preg_match('/\b(\d+(?:\.\d+)?)\s*(?:tons?|tonnes?)\b/i', $product->name, $capacityMatch)) {
+            $productCapacityText = $capacityMatch[0];
+        }
 
         $starSvg  = '<svg viewBox="0 0 24 24"><path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4 6.1 20.5l1.2-6.5L2.5 9.4l6.6-.9z"/></svg>';
         $shareUrl = urlencode(url()->current());
@@ -125,10 +136,6 @@
                                      onerror="this.onerror=null;this.src='{{ $fallbackImg }}';">
                             </div>
                         </div>
-                        <a class="pd-gallery-chat" href="{{ $productChatUrl }}" target="_blank" rel="noopener noreferrer">
-                            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.52 3.48A11.85 11.85 0 0 0 12.07 0C5.5 0 .16 5.34.16 11.91c0 2.1.55 4.15 1.59 5.96L.06 24l6.28-1.65a11.9 11.9 0 0 0 5.72 1.46h.01c6.57 0 11.91-5.34 11.92-11.91a11.85 11.85 0 0 0-3.47-8.42ZM12.07 21.8a9.9 9.9 0 0 1-5.04-1.38l-.36-.21-3.73.98.99-3.64-.24-.37a9.88 9.88 0 1 1 8.38 4.62Zm5.42-7.4c-.3-.15-1.75-.86-2.02-.96-.27-.1-.47-.15-.66.15-.2.3-.76.96-.93 1.16-.17.2-.34.22-.64.07-.3-.15-1.25-.46-2.38-1.47-.88-.78-1.47-1.75-1.64-2.04-.17-.3-.02-.46.13-.61.13-.13.3-.34.45-.51.15-.17.2-.3.3-.5.1-.2.05-.37-.03-.52-.07-.15-.66-1.6-.9-2.2-.24-.58-.48-.5-.66-.51h-.56c-.2 0-.52.07-.79.37-.27.3-1.03 1.01-1.03 2.46 0 1.45 1.06 2.85 1.2 3.05.14.2 2.08 3.18 5.03 4.46.7.3 1.24.48 1.66.62.7.22 1.33.19 1.83.12.56-.08 1.75-.72 2-1.42.25-.7.25-1.3.18-1.42-.08-.13-.27-.2-.57-.35Z"/></svg>
-                            <span>Chat Now on WhatsApp</span>
-                        </a>
                     </div>
 
                     {{-- ---------- Product info ---------- --}}
@@ -193,6 +200,13 @@
                                 <div class="pd-short">{!! $product->short_description !!}</div>
                             @endif
 
+                            @if($isAcProduct)
+                                <div class="pd-tonnage-entry">
+                                    <div><span class="pd-tonnage-eyebrow">AC ROOM GUIDE</span><strong>Tonnage Calculation</strong><small id="tonnagePersistentResult">Get an estimated AC capacity for your room</small></div>
+                                    <button type="button" id="openTonnageCalculator" aria-haspopup="dialog" aria-controls="tonnageCalculatorDialog">Calculate <span aria-hidden="true">›</span></button>
+                                </div>
+                            @endif
+
                             {{-- color / size --}}
                             @if($product->colorValues->count() || $product->sizeValues->count())
                                 <div class="pd-variants">
@@ -233,6 +247,7 @@
                                     @if($inStock)
                                         <span class="pd-avail">{{ $stockQty }} available</span>
                                     @endif
+                                    <a class="pd-chat-now pd-chat-now--mobile" href="{{ $productChatUrl }}" target="_blank" rel="noopener noreferrer" aria-label="Chat about {{ $product->name }} on WhatsApp"><span>Chat Now</span></a>
                                 </div>
 
                                 <div class="pd-share">
@@ -294,23 +309,26 @@
                         <a href="#sec-desc">Description</a>
                         <a href="#sec-questions">Questions</a>
                         <a href="#sec-reviews">Reviews</a>
+                        <a class="pd-chat-now pd-chat-now--desktop" href="{{ $productChatUrl }}" target="_blank" rel="noopener noreferrer"><span>Chat Now</span></a>
                     </div>
 
                     {{-- ---------- Specification ---------- --}}
                     <section class="pd-card pd-section" id="sec-spec">
                         <h3 class="pd-h">Specification</h3>
-                        <table class="pd-spec-table">
-                            <tbody>
-                                @foreach($specGroups as $groupName => $rows)
-                                    @if(count($rows))
-                                        <tr class="pd-spec-group"><td colspan="2">{{ $groupName }}</td></tr>
-                                        @foreach($rows as $label => $value)
-                                            <tr><th>{{ $label }}</th><td>{{ $value }}</td></tr>
-                                        @endforeach
-                                    @endif
-                                @endforeach
-                            </tbody>
-                        </table>
+                        <div class="pd-spec-scroll" tabindex="0" aria-label="Product specifications; scroll horizontally to view all details">
+                            <table class="pd-spec-table">
+                                <tbody>
+                                    @foreach($specGroups as $groupName => $rows)
+                                        @if(count($rows))
+                                            <tr class="pd-spec-group"><td colspan="2">{{ $groupName }}</td></tr>
+                                            @foreach($rows as $label => $value)
+                                                <tr><th>{{ $label }}</th><td>{{ $value }}</td></tr>
+                                            @endforeach
+                                        @endif
+                                    @endforeach
+                                </tbody>
+                            </table>
+                        </div>
                     </section>
 
                     {{-- ---------- Descriptions ---------- --}}
@@ -467,6 +485,115 @@
             <button type="button" class="pd-btn pd-btn-buy js-buy-now" data-product-id="{{ $product->id }}" {{ $inStock ? '' : 'disabled' }}>Buy Now</button>
         </div>
 
+        @if($isAcProduct)
+            <dialog class="pd-tonnage-dialog" id="tonnageCalculatorDialog" aria-labelledby="tonnageDialogTitle">
+                <div class="pd-tonnage-head">
+                    <div><span class="pd-tonnage-eyebrow">AIR CONDITIONER ROOM GUIDE</span><h2 id="tonnageDialogTitle">Tonnage Calculator</h2><p>Answer a few quick questions to estimate your room’s cooling capacity.</p></div>
+                    <button type="button" id="closeTonnageCalculator" aria-label="Close calculator">&times;</button>
+                </div>
+                <div class="pd-tonnage-example"><span>Want to preview it?</span><button type="button" id="useSampleTonnage">Show a sample result</button></div>
+                <form id="tonnageCalculatorForm" class="pd-tonnage-form">
+                    <label>Room Size (SQFT)<select name="room_size" required><option value="" selected disabled>Select room size</option><option value="12000">Up to 120 sqft</option><option value="18000">121–180 sqft</option><option value="24000">181–300 sqft</option><option value="30000">301–400 sqft</option><option value="36000">401–500 sqft</option><option value="48000">501–650 sqft</option><option value="0">Over 650 sqft</option></select></label>
+                    <label>Walls Exposed to Sunlight<select name="sun_walls" required><option value="" selected disabled>Select number of walls</option><option value="-0.10">0 walls (shaded)</option><option value="0">1–2 walls</option><option value="0.10">3–4 walls (sunny)</option></select></label>
+                    <label>Wall Type<select name="wall_type" required><option value="" selected disabled>Select wall type</option><option value="-0.05">Well insulated</option><option value="0">Standard brick/concrete</option><option value="0.10">Poorly insulated/lightweight</option></select></label>
+                    <label>Room Position<select name="room_position" required><option value="" selected disabled>Select room position</option><option value="0">Ground or middle floor</option><option value="0.10">Top floor / roof exposed</option></select></label>
+                    <label>Number of Windows<select name="windows" required><option value="" selected disabled>Select number of windows</option><option value="0">0</option><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4 or more</option></select></label>
+                    <label>Number of Doors<select name="doors" required><option value="" selected disabled>Select number of doors</option><option value="1">1</option><option value="2">2</option><option value="3">3 or more</option></select></label>
+                    <label>Number of People<select name="people" required><option value="" selected disabled>Select number of people</option><option value="2">1–2</option><option value="3">3</option><option value="4">4</option><option value="5">5 or more</option></select></label>
+                    <button class="pd-tonnage-submit" type="submit">Check Result</button>
+                </form>
+                <div class="pd-tonnage-result" id="tonnageCalculatorResult" aria-live="polite" hidden></div>
+                <p class="pd-tonnage-note">Your room recommendation does not change the selected product. Selected product: <strong>{{ $product->name }}</strong>. Product capacity: <strong>{{ $productCapacityText ?: 'not specified' }}</strong>. Please choose a product whose capacity matches the recommendation before ordering.</p>
+            </dialog>
+            <script>
+                (function () {
+                    var dialog = document.getElementById('tonnageCalculatorDialog');
+                    var open = document.getElementById('openTonnageCalculator');
+                    var close = document.getElementById('closeTonnageCalculator');
+                    var form = document.getElementById('tonnageCalculatorForm');
+                    var result = document.getElementById('tonnageCalculatorResult');
+                    var persistentResult = document.getElementById('tonnagePersistentResult');
+                    var sample = document.getElementById('useSampleTonnage');
+                    if (!dialog || !open || !close || !form || !result) return;
+
+                    function selectedText(name) {
+                        var field = form.elements.namedItem(name);
+                        return field && field.selectedOptions.length ? field.selectedOptions[0].text : '';
+                    }
+
+                    function saveAcSpec(capacity, btu) {
+                        window.productAcSpec = {
+                            capacity: capacity,
+                            btu: btu,
+                            product_capacity: @json($productCapacityText ?: 'Not specified'),
+                            room_size: selectedText('room_size'),
+                            sun_walls: selectedText('sun_walls'),
+                            wall_type: selectedText('wall_type'),
+                            room_position: selectedText('room_position'),
+                            windows: selectedText('windows'),
+                            doors: selectedText('doors'),
+                            people: selectedText('people')
+                        };
+                        fetch("{{ route('cart.ac-spec') }}", {
+                            method: 'POST',
+                            headers: {
+                                'Content-Type': 'application/json',
+                                'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]')?.getAttribute('content'),
+                                'Accept': 'application/json'
+                            },
+                            body: JSON.stringify({ product_id: @json($product->id), ac_spec: window.productAcSpec })
+                        }).then(function (response) { return response.ok ? response.json() : null; })
+                          .then(function (data) { if (data && data.updated_items > 0 && window.loadMiniCart) window.loadMiniCart(true); })
+                          .catch(function () {});
+                    }
+
+                    open.addEventListener('click', function () { if (dialog.showModal) dialog.showModal(); });
+                    close.addEventListener('click', function () { dialog.close(); });
+                    dialog.addEventListener('click', function (event) { if (event.target === dialog) dialog.close(); });
+
+                    if (sample) sample.addEventListener('click', function () {
+                        [['room_size', '18000'], ['sun_walls', '0'], ['wall_type', '0'], ['room_position', '0'], ['windows', '1'], ['doors', '1'], ['people', '2']].forEach(function (pair) {
+                            form.elements.namedItem(pair[0]).value = pair[1];
+                        });
+                        form.requestSubmit();
+                    });
+
+                    form.addEventListener('submit', function (event) {
+                        event.preventDefault();
+                        if (!form.reportValidity()) return;
+                        var data = new FormData(form);
+                        var base = Number(data.get('room_size'));
+                        var sun = Number(data.get('sun_walls'));
+                        var wall = Number(data.get('wall_type'));
+                        var position = Number(data.get('room_position'));
+                        var windows = Number(data.get('windows'));
+                        var doors = Number(data.get('doors'));
+                        var people = Number(data.get('people'));
+                        result.hidden = false;
+
+                        if (base === 0) {
+                            saveAcSpec('Professional sizing recommended', null);
+                            result.innerHTML = '<span>Room is larger than this quick guide</span><strong>Personalized sizing recommended</strong><small>Please ask an AC professional to calculate the cooling load.</small>';
+                            if (persistentResult) persistentResult.textContent = 'Large room: ask an AC professional for sizing before ordering.';
+                            return;
+                        }
+
+                        var btu = Math.round((base * (1 + sun + wall + position)) + (Math.max(0, windows - 1) * 300) + (Math.max(0, doors - 1) * 250) + (Math.max(0, people - 2) * 600));
+                        var capacities = [1, 1.5, 2, 2.5, 3, 4, 5];
+                        var tons = capacities.find(function (value) { return btu <= value * 12000; });
+                        if (tons) {
+                            saveAcSpec(tons + ' Ton', btu);
+                            result.innerHTML = '<span>Estimated AC Capacity</span><strong>' + tons + ' Ton</strong><small>Approx. ' + btu.toLocaleString() + ' BTU/hour</small>';
+                            if (persistentResult) persistentResult.textContent = 'Room recommendation: ' + tons + ' Ton. The selected product stays the same.';
+                        } else {
+                            saveAcSpec('Professional sizing recommended', btu);
+                            result.innerHTML = '<span>Estimated cooling load</span><strong>' + btu.toLocaleString() + ' BTU/hour</strong><small>Please ask an AC professional to size this room.</small>';
+                            if (persistentResult) persistentResult.textContent = 'Ask an AC professional to confirm capacity before ordering.';
+                        }
+                    });
+                })();</script>
+        @endif
+
         @if($emiPlans->isNotEmpty())
             <dialog class="pd-emi-dialog" id="emiPlansDialog" aria-labelledby="emiDialogTitle">
                 <div class="pd-emi-dialog-head"><div><span class="pd-emi-kicker">{{ $product->name }}</span><h2 id="emiDialogTitle">EMI Options</h2></div><button type="button" id="closeEmiPlans" aria-label="Close EMI plans">&times;</button></div>
@@ -482,11 +609,21 @@
                                 <h3>{{ $bankName }}</h3>
                                 @foreach($plans as $plan)
                                     @php
-                                        $monthly = ((float) $unitPrice * (1 + ((float) $plan->fee_percentage / 100))) / max(1, (int) $plan->tenure_months);
+                                        $price = (float) $unitPrice;
+                                        $convenienceFee = $price * ((float) $plan->fee_percentage / 100);
+                                        $totalPayable = $price + $convenienceFee;
+                                        $monthly = $totalPayable / max(1, (int) $plan->tenure_months);
                                     @endphp
-                                    <div class="pd-emi-plan-row">
-                                        <span><strong>{{ $plan->tenure_months }} EMIs</strong><small>Convenience fee {{ number_format((float) $plan->fee_percentage, 2) }}%</small></span>
-                                        <b>৳ {{ number_format($monthly, 2) }}<small>/ month</small></b>
+                                    <div class="pd-emi-plan-option {{ $loop->first ? 'is-expanded' : '' }}">
+                                        <button type="button" class="pd-emi-plan-toggle" aria-expanded="{{ $loop->first ? 'true' : 'false' }}">
+                                            <span>{{ $plan->tenure_months }} EMIs <small>Convenience Fee ({{ number_format((float) $plan->fee_percentage, 2) }}%)</small></span>
+                                            <b>৳ {{ number_format($monthly, 2) }}/M <i aria-hidden="true">⌄</i></b>
+                                        </button>
+                                        <div class="pd-emi-plan-details" @if(!$loop->first) hidden @endif>
+                                            <span>Price <b>৳ {{ number_format($price, 2) }}</b></span>
+                                            <span>Convenience Fee <b>৳ {{ number_format($convenienceFee, 2) }}</b></span>
+                                            <span class="is-total">Total Amount Payable <b>৳ {{ number_format($totalPayable, 2) }}</b></span>
+                                        </div>
                                     </div>
                                 @endforeach
                             </section>
@@ -496,7 +633,7 @@
                 <p class="pd-emi-disclaimer">Monthly amounts are estimates based on the plan configured for this product. Your bank may apply its own final terms and charges.</p>
             </dialog>
             <script>
-                (function(){var dialog=document.getElementById('emiPlansDialog'),open=document.getElementById('openEmiPlans'),close=document.getElementById('closeEmiPlans');if(!dialog||!open||!close)return;open.addEventListener('click',function(){if(dialog.showModal)dialog.showModal();});close.addEventListener('click',function(){dialog.close();});dialog.addEventListener('click',function(event){if(event.target===dialog)dialog.close();});dialog.querySelectorAll('.pd-emi-bank').forEach(function(button){button.addEventListener('click',function(){var key=this.dataset.bank;dialog.querySelectorAll('.pd-emi-bank').forEach(function(item){var active=item===button;item.classList.toggle('is-active',active);item.setAttribute('aria-selected',active?'true':'false');});dialog.querySelectorAll('.pd-emi-bank-panel').forEach(function(panel){panel.classList.toggle('is-active',panel.dataset.bankPanel===key);});});});})();
+                (function(){var dialog=document.getElementById('emiPlansDialog'),open=document.getElementById('openEmiPlans'),close=document.getElementById('closeEmiPlans');if(!dialog||!open||!close)return;open.addEventListener('click',function(){if(dialog.showModal)dialog.showModal();});close.addEventListener('click',function(){dialog.close();});dialog.addEventListener('click',function(event){if(event.target===dialog)dialog.close();});dialog.querySelectorAll('.pd-emi-bank').forEach(function(button){button.addEventListener('click',function(){var key=this.dataset.bank;dialog.querySelectorAll('.pd-emi-bank').forEach(function(item){var active=item===button;item.classList.toggle('is-active',active);item.setAttribute('aria-selected',active?'true':'false');});dialog.querySelectorAll('.pd-emi-bank-panel').forEach(function(panel){panel.classList.toggle('is-active',panel.dataset.bankPanel===key);});});});dialog.querySelectorAll('.pd-emi-plan-toggle').forEach(function(button){button.addEventListener('click',function(){var option=this.closest('.pd-emi-plan-option'),panel=option.parentElement;panel.querySelectorAll('.pd-emi-plan-option').forEach(function(item){var expanded=item===option?!item.classList.contains('is-expanded'):false;item.classList.toggle('is-expanded',expanded);var toggle=item.querySelector('.pd-emi-plan-toggle'),details=item.querySelector('.pd-emi-plan-details');toggle.setAttribute('aria-expanded',expanded?'true':'false');details.hidden=!expanded;});});});})();
             </script>
         @endif
 
@@ -638,7 +775,8 @@
                     body: JSON.stringify({
                         product_id: productId,
                         variant_id: null, // variant selector backend e connect hole ekhane variant_id boshbe
-                        quantity: qty
+                        quantity: qty,
+                        ac_spec: window.productAcSpec || null
                     })
                 }).then(function (res) { return res.json(); });
             }

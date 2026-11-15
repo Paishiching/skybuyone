@@ -79,7 +79,24 @@
                                     <tbody>
                                     @forelse ($order->orderItems as $item)
                                         <tr>
-                                            <td>{{ $item->product->name ?? 'Deleted product' }}</td>
+                                            <td>
+                                                {{ $item->product->name ?? 'Deleted product' }}
+                                                @php
+                                                    $actualProductCapacity = $item->ac_spec['product_capacity'] ?? $item->product?->productSpecifications->first(function ($spec) {
+                                                        return preg_match('/(ton|capacity|cooling)/i', (string) $spec->name);
+                                                    })?->value;
+                                                @endphp
+                                                @if($actualProductCapacity)
+                                                    <div class="small text-success mt-1"><strong>Product capacity:</strong> {{ $actualProductCapacity }}</div>
+                                                @endif
+                                                @if($item->ac_spec)
+                                                    @php($acSpec = $item->ac_spec)
+                                                    <div class="small text-primary mt-1">
+                                                        <strong>Room recommendation:</strong> {{ $acSpec['capacity'] ?? 'Sizing requested' }}{{ !empty($acSpec['btu']) ? ' · '.number_format((int) $acSpec['btu']).' BTU/hr' : '' }}{{ !empty($acSpec['room_size']) ? ' · '.$acSpec['room_size'] : '' }}
+                                                        <br><span class="text-muted">Sunlight: {{ $acSpec['sun_walls'] ?? '—' }} · Wall: {{ $acSpec['wall_type'] ?? '—' }} · Position: {{ $acSpec['room_position'] ?? '—' }} · Windows: {{ $acSpec['windows'] ?? '—' }} · Doors: {{ $acSpec['doors'] ?? '—' }} · People: {{ $acSpec['people'] ?? '—' }}</span>
+                                                    </div>
+                                                @endif
+                                            </td>
                                             <td>{{ $item->vendor->shop_name ?? $item->vendor->name ?? '—' }}</td>
                                             <td class="text-end">Tk. {{ number_format($item->unit_price, 2) }}</td>
                                             <td class="text-center">{{ $item->quantity }}</td>
@@ -110,7 +127,10 @@
                         <div class="card-body">
                             <h5 class="card-title">Payments</h5>
                             <hr/>
-                            @forelse ($order->payments as $payment)
+                            <?php if ($order->payments->isEmpty()): ?>
+                                <div class="text-muted">No payment record.</div>
+                            <?php else: ?>
+                            <?php foreach ($order->payments as $payment): ?>
                                 <div class="d-flex justify-content-between border-bottom py-2">
                                     <div>
                                         {{ \Illuminate\Support\Str::headline($payment->paymentMethod?->name ?? $payment->payment_method_code ?? $payment->payment_method ?? $payment->method ?? 'Payment') }}
@@ -121,22 +141,21 @@
                                         <div class="small text-muted text-capitalize">{{ $payment->status ?? '' }}</div>
                                     </div>
                                 </div>
-                                @if($payment->depositDetails)
-                                    @php $receiptRoute = request()->routeIs('superadmin.*') ? 'superadmin.payment-deposits.receipt' : 'admin.payment-deposits.receipt'; @endphp
+                                <?php if ($payment->depositDetails): ?>
+                                    <?php $receiptRoute = request()->routeIs('superadmin.*') ? 'superadmin.payment-deposits.receipt' : 'admin.payment-deposits.receipt'; ?>
                                     <div class="border rounded p-3 mb-3 bg-light">
                                         <h6 class="mb-2">Bank deposit submission</h6>
                                         <div class="small">Deposit date: {{ $payment->depositDetails->deposit_date->format('d M Y') }}</div>
                                         <div class="small">Depositor bank: {{ $payment->depositDetails->depositor_bank }} · {{ $payment->depositDetails->depositor_branch }}</div>
                                         <div class="small">Type: {{ \Illuminate\Support\Str::headline($payment->depositDetails->deposit_type) }} · Amount: BDT {{ number_format($payment->depositDetails->amount, 2) }}</div>
                                         <div class="small">Receiving account: {{ $payment->depositDetails->company_account }} · {{ $payment->depositDetails->bank_name }} · {{ $payment->depositDetails->company_name }}</div>
-                                        @if($payment->depositDetails->receipt_id)<div class="small">Receipt ID: {{ $payment->depositDetails->receipt_id }}</div>@endif
-                                        @if($payment->depositDetails->remark)<p class="small mt-2 mb-2">{{ $payment->depositDetails->remark }}</p>@endif
+                                        <?php if ($payment->depositDetails->receipt_id): ?><div class="small">Receipt ID: {{ $payment->depositDetails->receipt_id }}</div><?php endif; ?>
+                                        <?php if ($payment->depositDetails->remark): ?><p class="small mt-2 mb-2">{{ $payment->depositDetails->remark }}</p><?php endif; ?>
                                         <a href="{{ route($receiptRoute, $payment->depositDetails) }}" class="btn btn-sm btn-outline-primary mt-2" target="_blank" rel="noopener">View deposit receipt</a>
                                     </div>
-                                @endif
-                            @empty
-                                <div class="text-muted">No payment record.</div>
-                            @endforelse
+                                <?php endif; ?>
+                            <?php endforeach; ?>
+                            <?php endif; ?>
                         </div>
                     </div>
 

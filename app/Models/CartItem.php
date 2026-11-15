@@ -17,11 +17,13 @@ class CartItem extends Model
         'variant_id',
         'quantity',
         'price',
+        'ac_spec',
     ];
 
     protected $casts = [
         'quantity' => 'integer',
         'price'    => 'decimal:2',
+        'ac_spec'  => 'array',
     ];
 
     public function cart()

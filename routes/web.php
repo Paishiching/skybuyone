@@ -91,6 +91,7 @@ Route::group([], function () {
     Route::post('/cart/add', [CartController::class, 'add'])
         ->middleware(\App\Http\Middleware\RequireLoginForCart::class)
         ->name('cart.add');
+    Route::post('/cart/ac-spec', [CartController::class, 'updateAcSpec'])->name('cart.ac-spec');
     Route::get('/cart/mini', [CartController::class, 'mini'])->name('cart.mini');
     Route::post('/cart/update/{cartItem}', [CartController::class, 'update'])->name('cart.update');
     Route::post('/cart/remove/{cartItem}', [CartController::class, 'remove'])->name('cart.remove');

@@ -62,10 +62,13 @@
     $logoPath = $site->logo ?: $site->logo_dark;
     $logoUrl  = $logoPath ? asset('storage/' . $logoPath) : null;
     $siteName = $site->site_name ?: config('app.name');
+    $invoiceBackUrl = auth()->user()->hasRole('superadmin')
+        ? route('superadmin.orders.show', $order->id)
+        : route('admin.orders.orders.show', $order->id);
 @endphp
 
 <div class="toolbar">
-    <a href="{{ route('superadmin.orders.show', $order->id) }}" class="back">Back</a>
+    <a href="{{ $invoiceBackUrl }}" class="back">Back</a>
     <button onclick="window.print()">Print / Save PDF</button>
 </div>
 
@@ -125,7 +128,22 @@
         @foreach ($order->orderItems as $i => $item)
             <tr>
                 <td>{{ $i + 1 }}</td>
-                <td>{{ $item->product->name ?? 'Deleted product' }}</td>
+                <td>
+                    {{ $item->product->name ?? 'Deleted product' }}
+                    @php
+                        $actualProductCapacity = $item->ac_spec['product_capacity'] ?? $item->product?->productSpecifications->first(function ($spec) {
+                            return preg_match('/(ton|capacity|cooling)/i', (string) $spec->name);
+                        })?->value;
+                    @endphp
+                    @if($actualProductCapacity)
+                        <div class="small" style="margin-top:4px;color:#198754">Product capacity: {{ $actualProductCapacity }}</div>
+                    @endif
+                    @if($item->ac_spec)
+                        <div class="small" style="margin-top:4px;color:#147747;line-height:1.5">
+                            Room recommendation: {{ $item->ac_spec['capacity'] ?? 'Sizing requested' }}{{ !empty($item->ac_spec['btu']) ? ' · '.number_format((int) $item->ac_spec['btu']).' BTU/hr' : '' }}{{ !empty($item->ac_spec['room_size']) ? ' · '.$item->ac_spec['room_size'] : '' }}
+                        </div>
+                    @endif
+                </td>
                 <td class="c">{{ $item->quantity }}</td>
                 <td class="r">&#2547;{{ number_format($item->unit_price, 0) }}</td>
                 <td class="r">&#2547;{{ number_format($item->total_price, 0) }}</td>

@@ -51,6 +51,18 @@ class CartService
         return $customer ? (int) $customer->id : null;
     }
 
+    protected function isAirConditioner(Product $product): bool
+    {
+        $product->loadMissing(['category', 'subCategory']);
+        $searchText = implode(' ', array_filter([
+            $product->name,
+            $product->category->name ?? null,
+            $product->subCategory->name ?? null,
+        ]));
+
+        return preg_match('/\b(ac|air conditioner|air conditioning)\b/i', $searchText) === 1;
+    }
+
     /**
      * Login এর পর guest cart এর item গুলো customer cart এ merge করে।
      */
@@ -78,6 +90,7 @@ class CartService
                     $existing->update([
                         'quantity' => $existing->quantity + $item->quantity,
                         'price'    => $item->price,
+                        'ac_spec'  => $item->ac_spec ?? $existing->ac_spec,
                     ]);
                     $item->delete();
                 } else {
@@ -97,11 +110,14 @@ class CartService
      *
      * @throws \Exception
      */
-    public function addItem(int $productId, ?int $variantId, int $qty = 1): CartItem
+    public function addItem(int $productId, ?int $variantId, int $qty = 1, ?array $acSpec = null): CartItem
     {
         $cart = $this->getCurrentCart();
 
         $product = Product::findOrFail($productId);
+        if ($acSpec !== null && ! $this->isAirConditioner($product)) {
+            $acSpec = null;
+        }
 
         // Unit price ও available stock বের করা
         [$unitPrice, $availableStock] = $this->resolvePriceAndStock($product, $variantId);
@@ -125,6 +141,7 @@ class CartService
             $existingItem->update([
                 'quantity' => $newQty,
                 'price'    => $unitPrice,
+                'ac_spec'  => $acSpec ?? $existingItem->ac_spec,
             ]);
 
             return $existingItem->fresh();
@@ -136,7 +153,22 @@ class CartService
             'variant_id' => $variantId,
             'quantity'   => $newQty,
             'price'      => $unitPrice,
+            'ac_spec'    => $acSpec,
         ]);
+    }
+
+    public function updateAirConditionerSpec(int $productId, array $acSpec): int
+    {
+        $product = Product::findOrFail($productId);
+        if (! $this->isAirConditioner($product)) {
+            return 0;
+        }
+
+        $cart = $this->getCurrentCart();
+
+        return CartItem::where('cart_id', $cart->id)
+            ->where('product_id', $productId)
+            ->update(['ac_spec' => $acSpec]);
     }
 
     /**

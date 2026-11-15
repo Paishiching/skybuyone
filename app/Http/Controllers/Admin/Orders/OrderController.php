@@ -102,8 +102,16 @@ class OrderController extends Controller
 
     public function show(Order $order)
     {
-        $order->load(['payments.depositDetails', 'orderItems.product', 'shippingAddress', 'shipments']);
+        $order->load(['payments.depositDetails', 'orderItems.product.productSpecifications', 'shippingAddress', 'shipments']);
         return view('admin.orders.show', compact('order'));
+    }
+
+    public function invoice(Order $order)
+    {
+        $order->load(['shippingAddress', 'orderItems.product.productSpecifications', 'payments', 'createdBy']);
+        $site = \App\Models\WebsiteSetting::current() ?? new \App\Models\WebsiteSetting();
+
+        return view('superadmin.orders.invoice', compact('order', 'site'));
     }
 
     public function edit(Order $order)

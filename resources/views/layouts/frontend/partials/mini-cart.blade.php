@@ -28,6 +28,8 @@
     .mc-name:hover{color:#fd6801}
     .mc-variant{display:inline-block;margin-top:4px;background:rgba(42,53,130,.08);color:#2a3582;border-radius:6px;padding:1px 8px;font-size:11px;font-weight:700}
     .mc-unit{display:block;margin-top:4px;color:rgba(42,53,130,.5);font-size:12px;font-weight:600}
+    .mc-ac-spec{display:block;margin-top:4px;color:#167347;font-size:11px;line-height:1.35}
+    .mc-ac-spec strong{font-weight:800}
 
     .mc-row{display:flex;align-items:center;justify-content:space-between;margin-top:10px;gap:10px}
     .mc-qty{display:inline-flex;align-items:center;border:1.5px solid rgba(42,53,130,.15);border-radius:10px;overflow:hidden;background:#fff}
@@ -73,7 +75,7 @@
             @endphp
             <div class="mc-item" data-id="{{ $item->id }}" data-price="{{ $item->price }}">
                 <a href="{{ route('products.details', $item->product->slug) }}" class="mc-thumb">
-                    <img src="{{ asset('storage/' . $item->product->thumbnail) }}" alt="{{ $item->product->name }}">
+                    <img src="{{ $item->product->display_image }}" alt="{{ $item->product->name }}">
                 </a>
 
                 <div class="mc-info">
@@ -82,6 +84,9 @@
                         <span class="mc-variant">{{ $item->productVariant->display_name }}</span>
                     @endif
                     <span class="mc-unit">Tk. {{ number_format($item->price, 2) }}</span>
+                    @if($item->ac_spec)
+                        <span class="mc-ac-spec">AC: {{ $item->ac_spec['product_capacity'] ?? 'Not specified' }} · Room recommendation: <strong>{{ $item->ac_spec['capacity'] ?? 'Professional sizing recommended' }}</strong></span>
+                    @endif
 
                     <div class="mc-row">
                         <div class="mc-qty">

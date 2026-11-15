@@ -43,13 +43,25 @@ class CartController extends Controller
             'product_id' => ['required', 'integer', 'exists:products,id'],
             'variant_id' => ['nullable', 'integer', 'exists:product_variants,id'],
             'quantity'   => ['nullable', 'integer', 'min:1'],
+            'ac_spec' => ['nullable', 'array'],
+            'ac_spec.capacity' => ['required_with:ac_spec', 'string', 'max:80'],
+            'ac_spec.btu' => ['nullable', 'integer', 'min:0', 'max:100000'],
+            'ac_spec.product_capacity' => ['nullable', 'string', 'max:80'],
+            'ac_spec.room_size' => ['nullable', 'string', 'max:80'],
+            'ac_spec.sun_walls' => ['nullable', 'string', 'max:80'],
+            'ac_spec.wall_type' => ['nullable', 'string', 'max:80'],
+            'ac_spec.room_position' => ['nullable', 'string', 'max:80'],
+            'ac_spec.windows' => ['nullable', 'string', 'max:30'],
+            'ac_spec.doors' => ['nullable', 'string', 'max:30'],
+            'ac_spec.people' => ['nullable', 'string', 'max:30'],
         ]);
 
         try {
             $this->cartService->addItem(
                 $validated['product_id'],
                 $validated['variant_id'] ?? null,
-                $validated['quantity'] ?? 1
+                $validated['quantity'] ?? 1,
+                $validated['ac_spec'] ?? null
             );
 
             return response()->json([
@@ -65,6 +77,31 @@ class CartController extends Controller
                 'message' => $e->getMessage(),
             ], 422);
         }
+    }
+
+    public function updateAcSpec(Request $request)
+    {
+        $validated = $request->validate([
+            'product_id' => ['required', 'integer', 'exists:products,id'],
+            'ac_spec' => ['required', 'array'],
+            'ac_spec.capacity' => ['required', 'string', 'max:80'],
+            'ac_spec.btu' => ['nullable', 'integer', 'min:0', 'max:100000'],
+            'ac_spec.product_capacity' => ['nullable', 'string', 'max:80'],
+            'ac_spec.room_size' => ['nullable', 'string', 'max:80'],
+            'ac_spec.sun_walls' => ['nullable', 'string', 'max:80'],
+            'ac_spec.wall_type' => ['nullable', 'string', 'max:80'],
+            'ac_spec.room_position' => ['nullable', 'string', 'max:80'],
+            'ac_spec.windows' => ['nullable', 'string', 'max:30'],
+            'ac_spec.doors' => ['nullable', 'string', 'max:30'],
+            'ac_spec.people' => ['nullable', 'string', 'max:30'],
+        ]);
+
+        $updatedItems = $this->cartService->updateAirConditionerSpec(
+            $validated['product_id'],
+            $validated['ac_spec']
+        );
+
+        return response()->json(['success' => true, 'updated_items' => $updatedItems]);
     }
     public function mini()
     {

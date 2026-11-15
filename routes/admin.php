@@ -177,6 +177,7 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'route.permission'])
     Route::get('wholesale/minimum-orders', [MinimumOrderController::class, 'index'])->name('wholesale.minimum-orders');
     Route::resource('wholesale/customers', WholesaleCustomerController::class)->names('wholesale.customers');
     Route::resource('orders/orders', OrdersOrderController::class)->only(['index', 'create', 'store', 'show'])->names('orders.orders');
+    Route::get('orders/orders/{order}/invoice', [OrdersOrderController::class, 'invoice'])->name('orders.orders.invoice');
     Route::resource('orders/order-items', OrderItemController::class)->names('orders.order-items');
     Route::resource('orders/vendor-orders', VendorOrderController::class)->names('orders.vendor-orders');
     Route::resource('orders/supplier-orders', SupplierOrderController::class)->names('orders.supplier-orders');

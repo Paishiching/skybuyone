@@ -308,7 +308,7 @@
                                 <ul class="ck-items" id="itemsList">
                                     @foreach($cartItems as $item)
                                         <li>
-                                            <span>{{ $item->product->name }} <em>× {{ $item->quantity }}</em></span>
+                                            <span>{{ $item->product->name }} <em>× {{ $item->quantity }}</em>@if($item->ac_spec)<small class="d-block mt-1 text-success">Product: {{ $item->ac_spec['product_capacity'] ?? 'Capacity not specified' }} · Room recommendation: {{ $item->ac_spec['capacity'] ?? 'Sizing requested' }}</small>@endif</span>
                                             <span>৳ {{ number_format($item->price * $item->quantity) }}</span>
                                         </li>
                                     @endforeach
