@@ -63,10 +63,14 @@
             @endfor
         </span>
         <span class="eb-rate-count">({{ $reviews }})</span>
-        @if($showChatNow ?? false)
+        @if(($showChatNow ?? false) && !($chatNowBelowRating ?? false))
             <a class="eb-pc-chat-now" href="{{ $whatsappUrl }}" target="_blank" rel="noopener noreferrer" aria-label="Chat about {{ $product->name }} on WhatsApp" @if($duplicate ?? false) tabindex="-1" @endif>Chat Now</a>
         @endif
     </div>
+
+    @if(($showChatNow ?? false) && ($chatNowBelowRating ?? false))
+        <a class="eb-pc-chat-now eb-pc-chat-now--below" href="{{ $whatsappUrl }}" target="_blank" rel="noopener noreferrer" aria-label="Chat about {{ $product->name }} on WhatsApp" @if($duplicate ?? false) tabindex="-1" @endif>Chat Now</a>
+    @endif
 
     {{-- SKU : rating-er niche alada line, click korle specification popup --}}
     @if($product->sku)

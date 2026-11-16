@@ -1,3 +1,6 @@
+{{-- DEBUG (kaj shesh hole ei line muche dio) --}}
+<!-- DB: {{ \DB::connection()->getDatabaseName() }} | HOST: {{ config('database.connections.mysql.host') }} | CATEGORIES: {{ \DB::table('categories')->count() }} -->
+
 {{-- ===== Desktop Header (>= 1200px) : orange top bar + white category nav ===== --}}
 @php
     // Header e white logo dorkar (orange background). Admin > Settings theke logo_dark upload korle seta use hobe, na thakle normal logo.

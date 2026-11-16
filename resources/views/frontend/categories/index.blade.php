@@ -4,8 +4,19 @@
 
 @section('content')
 
-    <link rel="stylesheet" href="{{ asset('/') }}frontend/assets/css/eb-home.css?v=3">
+    <link rel="stylesheet" href="{{ asset('/') }}frontend/assets/css/eb-home.css?v=23">
     <link rel="stylesheet" href="{{ asset('/') }}frontend/assets/css/eb-shop.css?v=2">
+
+    {{-- product card er price / rating / Chat Now button sob card e same line e rakhar jonno --}}
+    <style>
+        .eb-shop .eb-pc{justify-content:flex-start}
+        .eb-shop .eb-pc-price{min-height:30px}
+        .eb-shop .eb-pc-rate{margin-top:0;min-height:22px}
+        @media (max-width:767px){
+            .eb-shop .eb-pc-price{min-height:26px}
+            .eb-shop .eb-pc-rate{min-height:18px}
+        }
+    </style>
 
     @php
         // controller $category pathale tar naam, na hole "Shop"

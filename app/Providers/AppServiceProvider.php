@@ -7,16 +7,27 @@ use App\Models\CompareList;
 use App\Models\WebsiteSetting;
 use App\Services\MobileDealFeed;
 use App\View\Composers\SuperAdminHeaderComposer;
+use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Filesystem\FilesystemAdapter;
+use Illuminate\Http\Request;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\RateLimiter;
-use Illuminate\Cache\RateLimiting\Limit;
-use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
+use League\Flysystem\Filesystem;
+use League\Flysystem\Local\LocalFilesystemAdapter;
+use League\Flysystem\UnixVisibility\PortableVisibilityConverter;
+use League\Flysystem\Visibility;
+use League\MimeTypeDetection\ExtensionMimeTypeDetector;
 
 class AppServiceProvider extends ServiceProvider
 {
+    // Key bodle dile purano menu cache automatic bad hoye jay
+    public const HEADER_CATEGORIES_CACHE_KEY = 'header.categories.v2';
+
     public function register(): void
     {
         //
@@ -24,6 +35,8 @@ class AppServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
+        $this->registerFileinfoFallbackDisk();
+
         RateLimiter::for('vendor-login', fn (Request $request) => Limit::perMinute(10)
             ->by(strtolower((string) $request->input('email')) . '|' . $request->ip()));
         RateLimiter::for('vendor-register', fn (Request $request) => Limit::perMinute(5)
@@ -38,6 +51,13 @@ class AppServiceProvider extends ServiceProvider
             return $user->hasRole(config('route_permissions.super_admin_role', 'superadmin')) ? true : null;
         });
 
+        // Category add/edit/delete korle menu cache nijei clear hobe (Eloquent diye korle)
+        $forgetHeaderCategories = function () {
+            Cache::forget(self::HEADER_CATEGORIES_CACHE_KEY);
+        };
+        Category::saved($forgetHeaderCategories);
+        Category::deleted($forgetHeaderCategories);
+
         View::composer('*', function ($view) {
             static $settings = null;
             static $headerCategories = null;
@@ -47,7 +67,7 @@ class AppServiceProvider extends ServiceProvider
             }
 
             if ($headerCategories === null) {
-                $headerCategories = Cache::remember('header.categories', now()->addHours(6), function () {
+                $headerCategories = Cache::remember(self::HEADER_CATEGORIES_CACHE_KEY, now()->addHours(6), function () {
                         return Category::whereNull('parent_id')
                             ->where('status', true)
                             ->with(['children' => function ($q) {
@@ -59,6 +79,11 @@ class AppServiceProvider extends ServiceProvider
                             ->orderBy('name')
                             ->get();
                     });
+
+                // Faka result cache e rakhbo na, notun category add korle jate sathe sathe dekha jay
+                if ($headerCategories->isEmpty()) {
+                    Cache::forget(self::HEADER_CATEGORIES_CACHE_KEY);
+                }
             }
 
             $view->with('siteSettings', $settings ?: null);
@@ -102,5 +127,54 @@ class AppServiceProvider extends ServiceProvider
 
             $view->with('navDeals', $deals);
         });
+    }
+
+    /**
+     * Server e PHP fileinfo extension (class "finfo") na thakle Laravel er local/public disk
+     * "Class finfo not found" diye crash kore. Ei obosthay shob 'local' driver disk ke
+     * extension-bhittik mime detector diye chalai, tai Storage::..., ->store() shob controller e kaj kore.
+     * fileinfo on hole kichu-i bodlay na, Laravel er normal driver-i cholbe.
+     */
+    private function registerFileinfoFallbackDisk(): void
+    {
+        if (class_exists(\finfo::class)) {
+            return;
+        }
+
+        Storage::extend('local-nofileinfo', function ($app, array $config) {
+            $visibility = PortableVisibilityConverter::fromArray(
+                $config['permissions'] ?? [],
+                $config['directory_visibility'] ?? $config['visibility'] ?? Visibility::PRIVATE
+            );
+
+            $links = ($config['links'] ?? null) === 'skip'
+                ? LocalFilesystemAdapter::SKIP_LINKS
+                : LocalFilesystemAdapter::DISALLOW_LINKS;
+
+            $adapter = new LocalFilesystemAdapter(
+                $config['root'],
+                $visibility,
+                $config['lock'] ?? LOCK_EX,
+                $links,
+                new ExtensionMimeTypeDetector()
+            );
+
+            $flysystem = new Filesystem($adapter, Arr::only($config, [
+                'directory_visibility',
+                'disable_asserts',
+                'retain_visibility',
+                'temporary_url',
+                'url',
+                'visibility',
+            ]));
+
+            return new FilesystemAdapter($flysystem, $adapter, $config);
+        });
+
+        foreach ((array) config('filesystems.disks', []) as $name => $disk) {
+            if (($disk['driver'] ?? null) === 'local') {
+                config(["filesystems.disks.{$name}.driver" => 'local-nofileinfo']);
+            }
+        }
     }
 }

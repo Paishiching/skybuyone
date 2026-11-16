@@ -419,3 +419,108 @@ button.pd-star svg{width:22px;height:22px}
     .pd-tonnage-result{margin:0 16px 12px}
     .pd-tonnage-note{padding:11px 16px 15px}
 }
+
+/* Related products use the storefront canvas background; keep each product card white. */
+.pd-page .pd-side{background:var(--eb-bg,#f2f3f8)}
+.pd-page .pd-side .eb-pc-chat-now--below{
+    display:flex;
+    width:100%;
+    min-height:34px;
+    align-items:center;
+    justify-content:center;
+    margin:10px 0 0;
+    padding:6px 10px;
+    border:0;
+    border-radius:22px;
+    background:#ff7d2a;
+    color:#fff;
+    font-size:13px;
+    font-weight:600;
+    line-height:1.2;
+    text-align:center;
+    animation:none;
+}
+.pd-page .pd-side .eb-pc-chat-now--below:hover{background:var(--pd-navy);color:#fff}
+
+/* Mobile: let the related-products panel reach both screen edges. */
+@media (max-width:767px){
+    .pd-page .pd-side{
+        width:calc(100% + var(--bs-gutter-x, 1.5rem));
+        max-width:none;
+        margin-left:calc(var(--bs-gutter-x, 1.5rem) / -2);
+        margin-right:calc(var(--bs-gutter-x, 1.5rem) / -2);
+        border-left:0;
+        border-right:0;
+        border-radius:0;
+    }
+}
+
+/* ===== Chat Now button (desktop: Buy Now er pase | mobile: wishlist er pase) ===== */
+.pd-page .pd-btn-chat{
+    background:#ff7d2a;
+    color:#ffffff;
+    text-decoration:none;
+}
+.pd-page .pd-btn-chat:hover{
+    background:var(--pd-navy);
+    color:#ffffff;
+}
+
+.pd-page .pd-chat-btn{
+    display:none;
+    align-items:center;
+    justify-content:center;
+    height:34px;
+    padding:0 16px;
+    border:0;
+    border-radius:20px;
+    background:#ff7d2a;
+    color:#ffffff;
+    font-size:13px;
+    font-weight:600;
+    line-height:1;
+    white-space:nowrap;
+    text-decoration:none;
+    transition:background .2s;
+}
+.pd-page .pd-chat-btn:hover{
+    background:var(--pd-navy);
+    color:#ffffff;
+}
+
+/* mobile / tablet : wishlist er pase dekhabe */
+@media (max-width:991px){
+    .pd-page .pd-chat-btn--mobile{display:inline-flex}
+}
+
+/* ===== Related Products : outer panel background remove (shudhu white product card thakbe) ===== */
+.pd-page .pd-side,
+.pd-page .pd-card.pd-side{
+    background:transparent;
+    border:0;
+    box-shadow:none;
+    padding:0;
+}
+.pd-page .pd-side .pd-side-list{padding-top:0}
+@media (max-width:767px){
+    .pd-page .pd-side{
+        width:100%;
+        max-width:100%;
+        margin-left:0;
+        margin-right:0;
+        border-radius:0;
+    }
+}
+
+/* ===== Related Products heading (opore, boro font) ===== */
+.pd-page .pd-side .pd-side-title{
+    margin:0 0 14px;
+    text-align:center;
+    font-size:24px;
+    line-height:1.3;
+    font-weight:800;
+    color:var(--pd-navy);
+}
+@media (max-width:767px){
+    .pd-page .pd-side .pd-side-title{font-size:20px;padding:0 12px}
+}

@@ -4,9 +4,9 @@
 
 @section('content')
     {{-- product-card partial (.eb-pc) er style --}}
-    <link rel="stylesheet" href="{{ asset('/') }}frontend/assets/css/eb-home.css?v=8">
+    <link rel="stylesheet" href="{{ asset('/') }}frontend/assets/css/eb-home.css?v=23">
     {{-- product details page er style --}}
-    <link rel="stylesheet" href="{{ asset('/') }}frontend/assets/css/eb-product.css?v=9">
+    <link rel="stylesheet" href="{{ asset('/') }}frontend/assets/css/eb-product.css?v=16">
 
     @php
         $fallbackImg = asset('frontend/assets/images/imageIcon/image.jpg');
@@ -153,6 +153,8 @@
                                     <a href="{{ route('wishlist.index') }}?product_id={{ $product->id }}" class="pd-icon-btn" title="Add to wishlist" aria-label="Add to wishlist">
                                         <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 21s-8-5.2-8-11a4.8 4.8 0 0 1 8-3.5A4.8 4.8 0 0 1 20 10c0 5.8-8 11-8 11z"/></svg>
                                     </a>
+                                    {{-- mobile only : wishlist er pase Chat Now --}}
+                                    <a href="{{ $productChatUrl }}" target="_blank" rel="noopener noreferrer" class="pd-chat-btn pd-chat-btn--mobile" aria-label="Chat about {{ $product->name }} on WhatsApp">Chat Now</a>
                                 </div>
                             </div>
 
@@ -248,7 +250,6 @@
                                     @if($inStock)
                                         <span class="pd-avail">{{ $stockQty }} available</span>
                                     @endif
-                                    <a class="pd-chat-now pd-chat-now--mobile" href="{{ $productChatUrl }}" target="_blank" rel="noopener noreferrer" aria-label="Chat about {{ $product->name }} on WhatsApp"><span>Chat Now</span></a>
                                 </div>
 
                                 <div class="pd-share">
@@ -283,6 +284,7 @@
                                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 7h12l1 13H5z"/><path d="M9 7a3 3 0 0 1 6 0"/></svg>
                                     Buy Now
                                 </button>
+                                <a href="{{ $productChatUrl }}" target="_blank" rel="noopener noreferrer" class="pd-btn pd-btn-chat" aria-label="Chat about {{ $product->name }} on WhatsApp">Chat Now</a>
                             </div>
 
                         </div>
@@ -310,7 +312,6 @@
                         <a href="#sec-desc">Description</a>
                         <a href="#sec-questions">Questions</a>
                         <a href="#sec-reviews">Reviews</a>
-                        <a class="pd-chat-now pd-chat-now--desktop" href="{{ $productChatUrl }}" target="_blank" rel="noopener noreferrer"><span>Chat Now</span></a>
                     </div>
 
                     @if($hasSponsored)
@@ -529,7 +530,7 @@
                                         @php($duplicate = $copy > 6)
                                         <div class="eb-prod-group {{ $duplicate ? 'pd-related-group-copy' : '' }}" @if($duplicate) aria-hidden="true" @endif>
                                             @foreach($sideProducts as $sideProduct)
-                                                @include('frontend.partials.product-card', ['product' => $sideProduct, 'showChatNow' => true, 'duplicate' => $duplicate])
+                                                @include('frontend.partials.product-card', ['product' => $sideProduct, 'showChatNow' => true, 'chatNowBelowRating' => true, 'duplicate' => $duplicate])
                                             @endforeach
                                         </div>
                                     @endforeach
@@ -542,7 +543,7 @@
             </div>
         </div>
 
-        {{-- ================= MOBILE STICKY BAR ================= --}}
+        {{-- ================= MOBILE STICKY BAR : Add To Cart + Buy Now ================= --}}
         <div class="pd-sticky">
             <button type="button" class="pd-btn pd-btn-cart js-add-to-cart" data-product-id="{{ $product->id }}" {{ $inStock ? '' : 'disabled' }}>Add To Cart</button>
             <button type="button" class="pd-btn pd-btn-buy js-buy-now" data-product-id="{{ $product->id }}" {{ $inStock ? '' : 'disabled' }}>Buy Now</button>

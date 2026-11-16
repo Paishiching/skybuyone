@@ -20,24 +20,13 @@
                         </ol>
                     </nav>
                 </div>
-                <div class="ams-auto">
+                <div class="ms-auto">
                     <a href="{{ route('superadmin.products.index') }}" class="btn btn-outline-secondary btn-sm">
                         <i class="bx bx-arrow-back"></i> Back to Products
                     </a>
                 </div>
             </div>
             <!--end breadcrumb-->
-            @if ($errors->any())
-                <div class="alert alert-danger alert-dismissible fade show">
-                    <strong><i class="bx bx-error-circle"></i> Please fix the following errors:</strong>
-                    <ul class="mb-0 mt-2">
-                        @foreach ($errors->all() as $error)
-                            <li>{{ $error }}</li>
-                        @endforeach
-                    </ul>
-                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-                </div>
-            @endif
 
             @if (session('error'))
                 <div class="alert alert-danger alert-dismissible fade show">
@@ -52,13 +41,28 @@
                     <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
                 </div>
             @endif
+
+            @if ($errors->any())
+                <div class="alert alert-danger alert-dismissible fade show">
+                    <strong><i class="bx bx-error-circle"></i> Please fix the following errors:</strong>
+                    <ul class="mb-0 mt-2">
+                        @foreach ($errors->all() as $error)
+                            <li>{{ $error }}</li>
+                        @endforeach
+                    </ul>
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            @endif
+
             <form action="{{ route('superadmin.products.update', $product->id) }}" method="POST" enctype="multipart/form-data" id="productForm" novalidate>
                 @csrf
                 @method('PUT')
 
                 <div class="row">
+
                     <!-- LEFT COLUMN -->
                     <div class="col-lg-8">
+
                         <!-- Basic Info -->
                         <div class="card border-0 shadow-sm">
                             <div class="card-body p-4">
@@ -80,7 +84,7 @@
                                         <label for="slug" class="form-label">Slug</label>
                                         <input type="text" name="slug" class="form-control @error('slug') is-invalid @enderror" id="slug"
                                                placeholder="auto-generated-from-title" value="{{ old('slug', $product->slug) }}">
-                                        <small class="text-muted">Leave blank to auto-generate from title</small>
+                                        <small class="text-muted">Leave blank to keep the current slug</small>
                                         @error('slug') <div class="invalid-feedback d-block">{{ $message }}</div> @enderror
                                     </div>
                                     <div class="col-md-6">
@@ -126,7 +130,7 @@
                                 <div class="mb-3">
                                     <label for="thumbnail" class="form-label">Thumbnail Image</label>
                                     <input type="file" name="thumbnail" id="thumbnail" class="form-control @error('thumbnail') is-invalid @enderror" accept="image/*">
-                                    <small class="text-muted">Leave blank to keep the current thumbnail</small>
+                                    <small class="text-muted">Leave blank to keep the current thumbnail. Recommended size: 800x800px, max 2MB</small>
                                     @error('thumbnail') <div class="invalid-feedback d-block">{{ $message }}</div> @enderror
                                     <div id="thumbnailPreview" class="mt-2">
                                         @if ($product->thumbnail)
@@ -138,12 +142,13 @@
                                 <div class="mb-3">
                                     <label for="image-uploadify" class="form-label">Add More Gallery Images</label>
                                     <input name="gallery_images[]" id="image-uploadify" type="file" accept="image/*" multiple class="form-control">
+                                    <small class="text-muted">You can select multiple images, max 2MB each</small>
                                 </div>
 
                                 @if ($product->productImages->count())
                                     <div class="mb-0">
                                         <label class="form-label fw-semibold">Current Gallery Images</label>
-                                        <div class="d-flex flex-column gap-2">
+                                        <div class="d-flex flex-wrap gap-2">
                                             @foreach ($product->productImages as $image)
                                                 <div class="position-relative">
                                                     <img src="{{ asset('storage/' . $image->image_path) }}" style="width:90px;height:90px;object-fit:cover;border-radius:6px;">
@@ -166,6 +171,11 @@
                                 <p class="text-muted small mb-3">Select the colors and sizes available for this product (optional).</p>
                                 <hr/>
 
+                                @php
+                                    $selectedColors = old('colors', $product->colorValues->pluck('id')->toArray());
+                                    $selectedSizes  = old('sizes', $product->sizeValues->pluck('id')->toArray());
+                                @endphp
+
                                 <div class="row g-3">
                                     <div class="col-md-6">
                                         <label class="form-label fw-semibold">Colors</label>
@@ -173,7 +183,8 @@
                                             @forelse($colors ?? [] as $color)
                                                 <div class="form-check">
                                                     <input class="form-check-input" type="checkbox" name="colors[]" value="{{ $color->id }}" id="color_{{ $color->id }}"
-                                                        {{ in_array($color->id, old('colors', $product->colorValues->pluck('id')->toArray())) ? 'checked' : '' }}>
+                                                        {{ in_array($color->id, $selectedColors) ? 'checked' : '' }}>
+
                                                     <label class="form-check-label" for="color_{{ $color->id }}">{{ $color->value }}</label>
                                                 </div>
                                             @empty
@@ -187,7 +198,7 @@
                                             @forelse($sizes ?? [] as $size)
                                                 <div class="form-check">
                                                     <input class="form-check-input" type="checkbox" name="sizes[]" value="{{ $size->id }}" id="size_{{ $size->id }}"
-                                                        {{ in_array($size->id, old('sizes', $product->sizeValues->pluck('id')->toArray())) ? 'checked' : '' }}>
+                                                        {{ in_array($size->id, $selectedSizes) ? 'checked' : '' }}>
                                                     <label class="form-check-label" for="size_{{ $size->id }}">{{ $size->value }}</label>
                                                 </div>
                                             @empty
@@ -211,35 +222,56 @@
                                         <i class="bx bx-plus"></i> Add Variant
                                     </button>
                                 </div>
+
                                 <p class="text-muted small mb-3">Define selling units for this product, e.g. 1kg, 500gram, 1 piece — each with its own price and stock.</p>
                                 <hr/>
+                                @php
+                                    $dbVariants = $product->productVariants
+                                        ->map(fn ($v) => [
+                                            'id'             => $v->id,
+                                            'unit_type'      => $v->unit_type,
+                                            'unit_value'     => $v->unit_value,
+                                            'price'          => $v->price,
+                                            'stock_quantity' => $v->stock_quantity,
+                                            'sku'            => $v->sku,
+                                        ])
+                                        ->values()
+                                        ->all();
 
-                                <input type="hidden" name="has_variants" id="has_variants_hidden" value="{{ $product->productVariants->count() > 0 ? '1' : '0' }}">
+                                    $hasVariantsOld = old('has_variants', count($dbVariants) > 0 ? '1' : '0') == '1';
+                                    $oldVariants    = old('variants', count($dbVariants) ? $dbVariants : [[]]);
+                                    if (! count($oldVariants)) { $oldVariants = [[]]; }
+
+                                    $singleVariant  = count($dbVariants) === 1 ? $dbVariants[0] : null;
+                                @endphp
+
+                                <input type="hidden" name="has_variants" id="has_variants_hidden" value="{{ $hasVariantsOld ? '1' : '0' }}">
 
                                 <div class="form-check form-switch mb-3">
-                                    <input class="form-check-input" type="checkbox" role="switch" id="hasVariants" {{ $product->productVariants->count() > 0 ? 'checked' : '' }}>
+                                    <input class="form-check-input" type="checkbox" role="switch" id="hasVariants" {{ $hasVariantsOld ? 'checked' : '' }}>
+
                                     <label class="form-check-label fw-semibold" for="hasVariants">
                                         This product has unit variants (1kg, 500gram, 1 piece, etc.)
                                     </label>
                                 </div>
 
-                                <div id="simpleStockSection" class="row g-3 mb-3" style="display:{{ $product->productVariants->count() > 0 ? 'none' : '' }};">
+                                <div id="simpleStockSection" class="row g-3 mb-3" style="display:{{ $hasVariantsOld ? 'none' : '' }};">
                                     <div class="col-md-4">
                                         <label class="form-label">Stock Quantity</label>
                                         <input type="number" min="0" name="simple_stock_quantity" class="form-control" placeholder="e.g. 50"
-                                               value="{{ old('simple_stock_quantity', $product->productVariants->count() === 1 ? $product->productVariants->first()->stock_quantity : '') }}">
+                                               value="{{ old('simple_stock_quantity', $singleVariant['stock_quantity'] ?? '') }}">
                                     </div>
                                     <div class="col-md-4">
                                         <label class="form-label">SKU (optional)</label>
                                         <input type="text" name="simple_sku" class="form-control" placeholder="Optional"
-                                               value="{{ old('simple_sku', $product->productVariants->count() === 1 ? $product->productVariants->first()->sku : '') }}">
+                                               value="{{ old('simple_sku', $singleVariant['sku'] ?? '') }}">
                                     </div>
                                     <div class="col-md-4 d-flex align-items-end">
-                                        <small class="text-muted">Price is taken from the Pricing section above.</small>
+                                        <small class="text-muted">Price is taken from the Pricing section.</small>
                                     </div>
                                 </div>
 
-                                <div id="unitVariantSection" style="display:{{ $product->productVariants->count() > 0 ? '' : 'none' }};">
+                                <div id="unitVariantSection" style="display:{{ $hasVariantsOld ? '' : 'none' }};">
                                     <div class="table-responsive">
                                         <table class="table align-middle" id="variantTable">
                                             <thead class="table-light">
@@ -253,66 +285,37 @@
                                             </tr>
                                             </thead>
                                             <tbody id="variantWrapper">
-                                            @forelse($product->productVariants as $index => $variant)
+                                            @foreach ($oldVariants as $i => $v)
                                                 <tr class="variant-row">
                                                     <td>
-                                                        <select name="variants[{{ $index }}][unit_type]" class="form-select form-select-sm">
+                                                        <select name="variants[{{ $i }}][unit_type]" class="form-select form-select-sm">
                                                             @foreach (['kg' => 'KG', 'gram' => 'Gram', 'piece' => 'Piece', 'litre' => 'Litre', 'ml' => 'ML', 'dozen' => 'Dozen', 'box' => 'Box'] as $val => $label)
-                                                                <option value="{{ $val }}" {{ $variant->unit_type == $val ? 'selected' : '' }}>{{ $label }}</option>
+                                                                <option value="{{ $val }}" {{ ($v['unit_type'] ?? 'kg') == $val ? 'selected' : '' }}>{{ $label }}</option>
                                                             @endforeach
                                                         </select>
                                                     </td>
                                                     <td>
-                                                        <input type="number" step="0.01" min="0" name="variants[{{ $index }}][unit_value]" class="form-control form-control-sm" placeholder="e.g. 1" value="{{ $variant->unit_value }}">
+                                                        <input type="number" step="0.01" min="0" name="variants[{{ $i }}][unit_value]" class="form-control form-control-sm" placeholder="e.g. 1" value="{{ $v['unit_value'] ?? '' }}">
                                                     </td>
                                                     <td>
-                                                        <input type="number" step="0.01" min="0" name="variants[{{ $index }}][price]" class="form-control form-control-sm" placeholder="Price" value="{{ $variant->price }}">
+                                                        <input type="number" step="0.01" min="0" name="variants[{{ $i }}][price]" class="form-control form-control-sm" placeholder="Price" value="{{ $v['price'] ?? '' }}">
                                                     </td>
                                                     <td>
-                                                        <input type="number" min="0" name="variants[{{ $index }}][stock_quantity]" class="form-control form-control-sm" placeholder="Stock" value="{{ $variant->stock_quantity }}">
+                                                        <input type="number" min="0" name="variants[{{ $i }}][stock_quantity]" class="form-control form-control-sm" placeholder="Stock" value="{{ $v['stock_quantity'] ?? '' }}">
                                                     </td>
                                                     <td>
-                                                        <input type="text" name="variants[{{ $index }}][sku]" class="form-control form-control-sm" placeholder="Optional" value="{{ $variant->sku }}">
-                                                        <input type="hidden" name="variants[{{ $index }}][id]" value="{{ $variant->id }}">
+                                                        <input type="text" name="variants[{{ $i }}][sku]" class="form-control form-control-sm" placeholder="Optional" value="{{ $v['sku'] ?? '' }}">
+                                                        @if (! empty($v['id']))
+                                                            <input type="hidden" name="variants[{{ $i }}][id]" value="{{ $v['id'] }}">
+                                                        @endif
                                                     </td>
                                                     <td class="text-center">
-                                                        <button type="button" class="btn btn-outline-danger btn-sm remove-variant" title="Remove">
+                                                        <button type="button" class="btn btn-outline-danger btn-sm remove-variant" style="{{ (count($oldVariants) === 1 && empty($v['id'])) ? 'display:none;' : '' }}" title="Remove">
                                                             <i class="bx bx-trash"></i>
                                                         </button>
                                                     </td>
                                                 </tr>
-                                            @empty
-                                                <tr class="variant-row">
-                                                    <td>
-                                                        <select name="variants[0][unit_type]" class="form-select form-select-sm">
-                                                            <option value="kg">KG</option>
-                                                            <option value="gram">Gram</option>
-                                                            <option value="piece">Piece</option>
-                                                            <option value="litre">Litre</option>
-                                                            <option value="ml">ML</option>
-                                                            <option value="dozen">Dozen</option>
-                                                            <option value="box">Box</option>
-                                                        </select>
-                                                    </td>
-                                                    <td>
-                                                        <input type="number" step="0.01" min="0" name="variants[0][unit_value]" class="form-control form-control-sm" placeholder="e.g. 1">
-                                                    </td>
-                                                    <td>
-                                                        <input type="number" step="0.01" min="0" name="variants[0][price]" class="form-control form-control-sm" placeholder="Price">
-                                                    </td>
-                                                    <td>
-                                                        <input type="number" min="0" name="variants[0][stock_quantity]" class="form-control form-control-sm" placeholder="Stock">
-                                                    </td>
-                                                    <td>
-                                                        <input type="text" name="variants[0][sku]" class="form-control form-control-sm" placeholder="Optional">
-                                                    </td>
-                                                    <td class="text-center">
-                                                        <button type="button" class="btn btn-outline-danger btn-sm remove-variant" style="display:none;" title="Remove">
-                                                            <i class="bx bx-trash"></i>
-                                                        </button>
-                                                    </td>
-                                                </tr>
-                                            @endforelse
+                                            @endforeach
                                             </tbody>
                                         </table>
                                     </div>
@@ -321,7 +324,8 @@
                             </div>
                         </div>
                         <!-- /Unit Variants -->
-                                                 <!-- Specifications -->
+
+                        <!-- Specifications -->
                         <div class="card border-0 shadow-sm" id="specCard">
                             <div class="card-body p-4">
                                 <div class="d-flex justify-content-between align-items-center mb-1">
@@ -383,24 +387,70 @@
                         </div>
                         <!-- /Specifications -->
 
+                        <!-- EMI plans -->
                         <div class="card border-0 shadow-sm" id="emiPlanCard">
                             <div class="card-body p-4">
                                 <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
-                                    <div><h5 class="card-title mb-1">EMI plans</h5><p class="text-muted small mb-0">Manage the bank, installment period, and issuer fee customers see under View Plans.</p></div>
-                                    <button type="button" class="btn btn-outline-primary btn-sm" id="addEmiPlan"><i class="bx bx-plus"></i> Add plan</button>
+                                    <div>
+                                        <h5 class="card-title mb-1">EMI plans</h5>
+                                        <p class="text-muted small mb-0">Add the bank, installment period, and issuer fee customers should see under View Plans.</p>
+                                    </div>
+                                    <div class="d-flex gap-2">
+                                        <button type="button" class="btn btn-outline-primary btn-sm" id="bulkEmiBtn"><i class="bx bx-paste"></i> Bulk Paste</button>
+                                        <button type="button" class="btn btn-primary btn-sm" id="addEmiPlan"><i class="bx bx-plus"></i> Add plan</button>
+                                    </div>
                                 </div>
                                 @error('emi_plans') <div class="text-danger small mt-2">{{ $message }}</div> @enderror
+
+                                <div id="bulkEmiBox" class="mt-3" style="display:none;">
+                                    <label class="form-label">Bulk Paste EMI plans</label>
+                                    <textarea id="bulkEmiText" class="form-control" rows="8" placeholder="AB Bank Limited&#10;3 EMIs | Convenience Fee (3.09%) ৳ 7,212.86/M&#10;6 EMIs | Convenience Fee (4.71%) ৳ 3,663.10/M&#10;9 EMIs | Convenience Fee (6.95%) ৳ 2,494.31/M"></textarea>
+                                    <div class="text-muted small mt-1">
+                                        Duibhabe paste korte paro:
+                                        <ol class="mb-0 ps-3">
+                                            <li>Website-er EMI modal theke copy kora text. Bank-er naam ekta line-e, tar niche <code>3 EMIs | Convenience Fee (3.09%) ...</code> line gulo. Ekai textarea-te onek bank paste korle hobe.</li>
+                                            <li>Excel / Sheet theke ba nijer likha: protita line-e <code>Bank, Months, Fee%</code> (comma ba Tab diye alada), jemon <code>AB Bank Limited, 3, 3.09</code></li>
+                                        </ol>
+                                    </div>
+                                    <div class="mt-2">
+                                        <button type="button" id="bulkEmiApply" class="btn btn-success btn-sm">Add These Plans</button>
+                                        <button type="button" id="bulkEmiCancel" class="btn btn-outline-secondary btn-sm">Cancel</button>
+                                    </div>
+                                    <div id="bulkEmiMsg" class="small mt-2"></div>
+                                </div>
+
                                 @php $emiRows = old('emi_plans', $product->productEmiPlans->toArray()); @endphp
-                                <div class="table-responsive mt-3"><table class="table table-sm align-middle mb-0"><thead class="table-light"><tr><th>Bank</th><th style="width:130px">Months</th><th style="width:150px">Fee (%)</th><th style="width:90px">Active</th><th style="width:70px"></th></tr></thead><tbody id="emiPlanRows">
-                                    @foreach($emiRows as $i => $plan)
-                                        <tr class="emi-plan-row"><td><input class="form-control form-control-sm" name="emi_plans[{{ $i }}][bank_name]" value="{{ $plan['bank_name'] ?? '' }}" maxlength="150" placeholder="Bank name" required></td><td><input class="form-control form-control-sm" type="number" name="emi_plans[{{ $i }}][tenure_months]" value="{{ $plan['tenure_months'] ?? '' }}" min="1" max="120" placeholder="6" required></td><td><input class="form-control form-control-sm" type="number" name="emi_plans[{{ $i }}][fee_percentage]" value="{{ $plan['fee_percentage'] ?? 0 }}" min="0" max="100" step="0.01" placeholder="0" required></td><td><input type="hidden" name="emi_plans[{{ $i }}][is_active]" value="0"><input class="form-check-input" type="checkbox" name="emi_plans[{{ $i }}][is_active]" value="1" @checked($plan['is_active'] ?? true)></td><td><button type="button" class="btn btn-outline-danger btn-sm remove-emi-plan" aria-label="Remove plan"><i class="bx bx-trash"></i></button></td></tr>
-                                    @endforeach
-                                </tbody></table></div>
+
+                                <div class="table-responsive mt-3">
+                                    <table class="table table-sm align-middle mb-0">
+                                        <thead class="table-light">
+                                        <tr>
+                                            <th>Bank</th>
+                                            <th style="width:130px">Months</th>
+                                            <th style="width:150px">Fee (%)</th>
+                                            <th style="width:90px">Active</th>
+                                            <th style="width:70px"></th>
+                                        </tr>
+                                        </thead>
+                                        <tbody id="emiPlanRows">
+                                        @foreach($emiRows as $i => $plan)
+                                            <tr class="emi-plan-row">
+                                                <td><input class="form-control form-control-sm" name="emi_plans[{{ $i }}][bank_name]" value="{{ $plan['bank_name'] ?? '' }}" maxlength="150" placeholder="Bank name" required></td>
+                                                <td><input class="form-control form-control-sm" type="number" name="emi_plans[{{ $i }}][tenure_months]" value="{{ $plan['tenure_months'] ?? '' }}" min="1" max="120" placeholder="6" required></td>
+                                                <td><input class="form-control form-control-sm" type="number" name="emi_plans[{{ $i }}][fee_percentage]" value="{{ $plan['fee_percentage'] ?? 0 }}" min="0" max="100" step="0.01" placeholder="0" required></td>
+                                                <td><input type="hidden" name="emi_plans[{{ $i }}][is_active]" value="0"><input class="form-check-input" type="checkbox" name="emi_plans[{{ $i }}][is_active]" value="1" @checked($plan['is_active'] ?? true)></td>
+                                                <td><button type="button" class="btn btn-outline-danger btn-sm remove-emi-plan" aria-label="Remove plan"><i class="bx bx-trash"></i></button></td>
+                                            </tr>
+                                        @endforeach
+                                        </tbody>
+                                    </table>
+                                </div>
                                 <p class="text-muted small mt-2 mb-0" id="emiPlanEmpty" @if(count($emiRows)) hidden @endif>No EMI plans added. Add a plan when this product supports installments.</p>
                             </div>
                         </div>
+                        <!-- /EMI plans -->
 
-                                                <!-- Sponsored / Offers -->
+                        <!-- Sponsored / Offers -->
                         <div class="card border-0 shadow-sm" id="sponsoredCard">
                             <div class="card-body p-4">
                                 <h5 class="card-title d-flex align-items-center gap-2">
@@ -455,7 +505,6 @@
                     <!-- RIGHT COLUMN -->
                     <div class="col-lg-4">
                         <div class="sticky-sidebar">
-
                             <!-- Organize -->
                             <div class="card border-0 shadow-sm">
                                 <div class="card-body p-4">
@@ -469,7 +518,7 @@
                                         <select name="vendor_id" id="vendor_id" class="form-select">
                                             <option value="">Select Vendor</option>
                                             @foreach($vendors ?? [] as $vendor)
-                                                <option value="{{ $vendor->id }}" {{ old('vendor_id', $product->vendor_id) == $vendor->id ? 'selected' : '' }}>{{ $vendor->shop_name  }}</option>
+                                                <option value="{{ $vendor->id }}" @selected(old('vendor_id', $product->vendor_id) == $vendor->id)>{{ $vendor->shop_name }}</option>
                                             @endforeach
                                         </select>
                                     </div>
@@ -479,7 +528,7 @@
                                         <select name="category_id" id="category_id" class="form-select @error('category_id') is-invalid @enderror" required>
                                             <option value="">Select Category</option>
                                             @foreach($categories ?? [] as $category)
-                                                <option value="{{ $category->id }}" {{ old('category_id', $product->category_id) == $category->id ? 'selected' : '' }}>{{ $category->name }}</option>
+                                                <option value="{{ $category->id }}" @selected(old('category_id', $product->category_id) == $category->id)>{{ $category->name }}</option>
                                             @endforeach
                                         </select>
                                         @error('category_id') <div class="invalid-feedback d-block">{{ $message }}</div> @enderror
@@ -490,7 +539,7 @@
                                         <select name="sub_category_id" id="sub_category_id" class="form-select">
                                             <option value="">Select Sub Category</option>
                                             @foreach($subCategories ?? [] as $sub)
-                                                <option value="{{ $sub->id }}" {{ old('sub_category_id', $product->sub_category_id) == $sub->id ? 'selected' : '' }}>{{ $sub->name }}</option>
+                                                <option value="{{ $sub->id }}" @selected(old('sub_category_id', $product->sub_category_id) == $sub->id)>{{ $sub->name }}</option>
                                             @endforeach
                                         </select>
                                     </div>
@@ -500,7 +549,7 @@
                                         <select name="brand_id" id="brand_id" class="form-select">
                                             <option value="">Select Brand</option>
                                             @foreach($brands ?? [] as $brand)
-                                                <option value="{{ $brand->id }}" {{ old('brand_id', $product->brand_id) == $brand->id ? 'selected' : '' }}>{{ $brand->name }}</option>
+                                                <option value="{{ $brand->id }}" @selected(old('brand_id', $product->brand_id) == $brand->id)>{{ $brand->name }}</option>
                                             @endforeach
                                         </select>
                                     </div>
@@ -508,12 +557,12 @@
                                     <div class="mb-3">
                                         <label for="product_type" class="form-label">Product Type</label>
                                         <select name="product_type" id="product_type" class="form-select">
-                                            <option value="vendor" {{ old('product_type', $product->product_type) == 'vendor' ? 'selected' : '' }}>Vendor</option>
-                                            <option value="supplier" {{ old('product_type', $product->product_type) == 'supplier' ? 'selected' : '' }}>Supplier</option>
-                                            <option value="affiliate" {{ old('product_type', $product->product_type) == 'affiliate' ? 'selected' : '' }}>Affiliate</option>
-                                            <option value="dropshipping" {{ old('product_type', $product->product_type) == 'dropshipping' ? 'selected' : '' }}>Dropshipping</option>
-                                            <option value="wholesale" {{ old('product_type', $product->product_type) == 'wholesale' ? 'selected' : '' }}>Wholesale</option>
-                                            <option value="reseller" {{ old('product_type', $product->product_type) == 'reseller' ? 'selected' : '' }}>Reseller</option>
+                                            <option value="vendor" @selected(old('product_type', $product->product_type) == 'vendor')>Vendor</option>
+                                            <option value="supplier" @selected(old('product_type', $product->product_type) == 'supplier')>Supplier</option>
+                                            <option value="affiliate" @selected(old('product_type', $product->product_type) == 'affiliate')>Affiliate</option>
+                                            <option value="dropshipping" @selected(old('product_type', $product->product_type) == 'dropshipping')>Dropshipping</option>
+                                            <option value="wholesale" @selected(old('product_type', $product->product_type) == 'wholesale')>Wholesale</option>
+                                            <option value="reseller" @selected(old('product_type', $product->product_type) == 'reseller')>Reseller</option>
                                         </select>
                                     </div>
 
@@ -588,7 +637,6 @@
                                             @endforeach
                                         </select>
                                     </div>
-
                                     <div class="form-check form-switch mb-2">
                                         <input class="form-check-input" type="checkbox" role="switch" id="is_new" name="is_new" value="1" {{ old('is_new', $product->is_new) ? 'checked' : '' }}>
                                         <label class="form-check-label" for="is_new">
@@ -612,7 +660,6 @@
                                 </div>
                             </div>
                             <!-- /Status -->
-
                         </div><!-- /sticky-sidebar -->
                     </div>
                     <!-- /RIGHT COLUMN -->
@@ -648,14 +695,12 @@
         @media (min-width: 992px) {
             .sticky-sidebar {
                 position: sticky;
-                top: 90px;
+                top: 90px;                       /* header-এর নিচে জায়গা */
                 max-height: calc(100vh - 110px);
                 overflow-y: auto;
                 padding-right: 4px;
             }
         }
-
-        /* নিচে সবসময় আটকে থাকা Cancel / Update bar */
         .fixed-action-bar {
             position: fixed;
             bottom: 0;
@@ -670,7 +715,7 @@
             border-top: 1px solid #e5e5e5;
             box-shadow: 0 -2px 8px rgba(0,0,0,.06);
         }
-        .page-content { padding-bottom: 90px; }
+        .page-content { padding-bottom: 90px; }   /* bar-এর নিচে content ঢাকা না পড়ার জন্য */
 
         @media (max-width: 1024px) {
             .fixed-action-bar { left: 0; }
@@ -684,6 +729,8 @@
 
     <script>
         $(document).ready(function () {
+
+            // ---------- Summernote ----------
             $('#mytextarea').summernote({
                 placeholder: 'Write product description...',
                 tabsize: 2,
@@ -699,137 +746,160 @@
                     ['view', ['fullscreen', 'codeview', 'help']]
                 ]
             });
-        });
 
-        $(document).ready(function () {
+            // ---------- Select2 ----------
             $('#vendor_id, #category_id, #sub_category_id, #brand_id, #product_type')
                 .select2({ width: '100%' });
-        });
 
-        // Toggle: has unit variants or simple stock
-        document.getElementById('hasVariants').addEventListener('change', function () {
-            const unitSection   = document.getElementById('unitVariantSection');
-            const addBtn        = document.getElementById('addVariantBtn');
-            const simpleSection = document.getElementById('simpleStockSection');
-            const hiddenInput   = document.getElementById('has_variants_hidden');
+            // ---------- Category -> SubCategory ----------
+            const subCategoryUrl = "{{ route('superadmin.categories.subcategories', ':id') }}";
+            const $category = $('#category_id');
+            const $sub      = $('#sub_category_id');
 
-            hiddenInput.value = this.checked ? '1' : '0';
+            function loadSubCategories(categoryId, selectedId = null) {
+                if (!categoryId) {
+                    $sub.html('<option value="">Select Category First</option>').trigger('change.select2');
+                    return;
+                }
 
-            if (this.checked) {
-                unitSection.style.display = '';
-                addBtn.style.display = '';
-                simpleSection.style.display = 'none';
-            } else {
-                unitSection.style.display = 'none';
-                addBtn.style.display = 'none';
-                simpleSection.style.display = '';
+                $sub.html('<option value="">Loading...</option>').trigger('change.select2');
+
+                fetch(subCategoryUrl.replace(':id', categoryId), {
+                    headers: { 'Accept': 'application/json' }
+                })
+                    .then(res => {
+                        if (!res.ok) throw new Error('Request failed: ' + res.status);
+                        return res.json();
+                    })
+                    .then(data => {
+                        if (!data.length) {
+                            $sub.html('<option value="">No sub category found</option>').trigger('change.select2');
+                            return;
+                        }
+
+                        $sub.html('<option value="">Select Sub Category</option>');
+                        data.forEach(sub => {
+                            const isSelected = selectedId && String(selectedId) === String(sub.id);
+                            $sub.append(new Option(sub.name, sub.id, false, isSelected));
+                        });
+                        $sub.trigger('change.select2');
+                    })
+                    .catch(err => {
+                        console.error(err);
+                        $sub.html('<option value="">Failed to load</option>').trigger('change.select2');
+                    });
             }
-        });
 
-        // Dynamic variant rows add/remove
-        let variantIndex = {{ $product->productVariants->count() > 0 ? $product->productVariants->count() : 1 }};
-        document.getElementById('addVariantBtn').addEventListener('click', function () {
-            const wrapper = document.getElementById('variantWrapper');
-            const newRow = document.querySelector('.variant-row').cloneNode(true);
+            // Select2 jQuery event fire kore, tai $.on() lagbe
+            $category.on('change', function () {
+                loadSubCategories($(this).val());
+            });
 
-            newRow.querySelectorAll('input').forEach(input => {
-                if (input.type === 'hidden') {
-                    input.remove();
+            // Edit page-e sub category server theke already render kora ache (selected shoho),
+            // tai page load-e abar fetch korar dorkar nei.
+
+            // ---------- Unit variants toggle ----------
+            document.getElementById('hasVariants').addEventListener('change', function () {
+                const unitSection   = document.getElementById('unitVariantSection');
+                const addBtn        = document.getElementById('addVariantBtn');
+                const simpleSection = document.getElementById('simpleStockSection');
+                const hiddenInput   = document.getElementById('has_variants_hidden');
+
+                hiddenInput.value = this.checked ? '1' : '0';
+
+                if (this.checked) {
+                    unitSection.style.display = '';
+                    addBtn.style.display = '';
+                    simpleSection.style.display = 'none';
                 } else {
-                    input.value = '';
-                    input.name = input.name.replace(/\[\d+\]/, `[${variantIndex}]`);
+                    unitSection.style.display = 'none';
+                    addBtn.style.display = 'none';
+                    simpleSection.style.display = '';
                 }
             });
-            newRow.querySelectorAll('select').forEach(select => {
-                select.name = select.name.replace(/\[\d+\]/, `[${variantIndex}]`);
-                select.selectedIndex = 0;
-            });
 
-            const removeBtn = newRow.querySelector('.remove-variant');
-            removeBtn.style.display = 'inline-block';
-            removeBtn.addEventListener('click', function () {
-                newRow.remove();
-            });
+            // ---------- Dynamic variant rows ----------
+            let variantIndex = {{ count($oldVariants) }};
+            const variantWrapper = document.getElementById('variantWrapper');
 
-            wrapper.appendChild(newRow);
-            variantIndex++;
-        });
+            // Prothom row-er ekta clean template rakhi (hidden id bad diye),
+            // jate shob row delete korleo "Add Variant" kaj kore
+            const variantTemplate = variantWrapper.querySelector('.variant-row').cloneNode(true);
+            variantTemplate.querySelectorAll('input[type=hidden]').forEach(i => i.remove());
 
-        // Existing remove buttons (loaded from DB) — bind click event
-        document.querySelectorAll('.remove-variant').forEach(btn => {
-            btn.addEventListener('click', function () {
-                this.closest('.variant-row').remove();
-            });
-        });
+            document.getElementById('addVariantBtn').addEventListener('click', function () {
+                const newRow = variantTemplate.cloneNode(true);
 
-        document.getElementById('name').addEventListener('input', function (e) {
-            const slugField = document.getElementById('slug');
-            if (!slugField.dataset.userEdited) {
-                slugField.value = e.target.value
-                    .toLowerCase()
-                    .trim()
-                    .replace(/[^a-z0-9]+/g, '-')
-                    .replace(/(^-|-$)+/g, '');
-            }
-        });
-        document.getElementById('slug').addEventListener('input', function () {
-            this.dataset.userEdited = 'true';
-        });
-
-        document.getElementById('category_id').addEventListener('change', function () {
-            const categoryId = this.value;
-            const subCategorySelect = document.getElementById('sub_category_id');
-            subCategorySelect.innerHTML = '<option value="">Loading...</option>';
-
-            if (!categoryId) {
-                subCategorySelect.innerHTML = '<option value="">Select Category First</option>';
-                $(subCategorySelect).trigger('change');
-                return;
-            }
-
-            fetch(`/superadmin/categories/${categoryId}/subcategories`)
-                .then(res => res.json())
-                .then(data => {
-                    subCategorySelect.innerHTML = '<option value="">Select Sub Category</option>';
-                    data.forEach(sub => {
-                        const opt = document.createElement('option');
-                        opt.value = sub.id;
-                        opt.textContent = sub.name;
-                        subCategorySelect.appendChild(opt);
-                    });
-                    $(subCategorySelect).trigger('change');
-                })
-                .catch(() => {
-                    subCategorySelect.innerHTML = '<option value="">Failed to load</option>';
-                    $(subCategorySelect).trigger('change');
+                newRow.querySelectorAll('input').forEach(input => {
+                    input.value = '';
+                    input.name = input.name.replace(/\[\d+\]/, `[${variantIndex}]`);
                 });
-        });
+                newRow.querySelectorAll('select').forEach(select => {
+                    select.name = select.name.replace(/\[\d+\]/, `[${variantIndex}]`);
+                    select.selectedIndex = 0;
+                });
 
-        document.getElementById('thumbnail').addEventListener('change', function (e) {
-            const preview = document.getElementById('thumbnailPreview');
-            preview.innerHTML = '';
-            const file = e.target.files[0];
-            if (file) {
-                const img = document.createElement('img');
-                img.src = URL.createObjectURL(file);
-                img.style.maxHeight = '120px';
-                img.style.borderRadius = '6px';
-                preview.appendChild(img);
+                const removeBtn = newRow.querySelector('.remove-variant');
+                removeBtn.style.display = 'inline-block';
+
+                variantWrapper.appendChild(newRow);
+                variantIndex++;
+            });
+
+            // Remove button (event delegation: purano + notun shob row-te kaj korbe)
+            variantWrapper.addEventListener('click', function (e) {
+                const btn = e.target.closest('.remove-variant');
+                if (!btn) return;
+                btn.closest('.variant-row').remove();
+            });
+
+            // ---------- Auto slug ----------
+            const nameInput = document.getElementById('name');
+            const slugInput = document.getElementById('slug');
+
+            // Existing product-er slug already ache hole auto-change korbe na (live URL na bhangar jonno)
+            if (slugInput.value.trim() !== '') {
+                slugInput.dataset.userEdited = 'true';
             }
-        });
 
-        $(document).ready(function () {
-            const priceInput      = document.getElementById('price');
-            const percentInput    = document.getElementById('discount_percent');
-            const discountInput   = document.getElementById('discount_price');
+            nameInput.addEventListener('input', function (e) {
+                if (!slugInput.dataset.userEdited) {
+                    slugInput.value = e.target.value
+                        .toLowerCase()
+                        .trim()
+                        .replace(/[^a-z0-9]+/g, '-')
+                        .replace(/(^-|-$)+/g, '');
+                }
+            });
+            slugInput.addEventListener('input', function () {
+                this.dataset.userEdited = 'true';
+            });
+
+            // ---------- Thumbnail preview ----------
+            document.getElementById('thumbnail').addEventListener('change', function (e) {
+                const preview = document.getElementById('thumbnailPreview');
+                preview.innerHTML = '';
+                const file = e.target.files[0];
+                if (file) {
+                    const img = document.createElement('img');
+                    img.src = URL.createObjectURL(file);
+                    img.style.maxHeight = '120px';
+                    img.style.borderRadius = '6px';
+                    preview.appendChild(img);
+                }
+            });
+
+            // ---------- Discount price <-> percent ----------
+            const priceInput    = document.getElementById('price');
+            const percentInput  = document.getElementById('discount_percent');
+            const discountInput = document.getElementById('discount_price');
 
             function calculateDiscountPrice() {
                 const price   = parseFloat(priceInput.value) || 0;
                 const percent = parseFloat(percentInput.value) || 0;
 
                 if (price > 0 && percent > 0) {
-                    const discounted = price - (price * percent / 100);
-                    discountInput.value = discounted.toFixed(2);
+                    discountInput.value = (price - (price * percent / 100)).toFixed(2);
                 }
             }
 
@@ -838,8 +908,7 @@
                 const discount = parseFloat(discountInput.value) || 0;
 
                 if (price > 0 && discount > 0 && discount < price) {
-                    const percent = ((price - discount) / price) * 100;
-                    percentInput.value = percent.toFixed(2);
+                    percentInput.value = (((price - discount) / price) * 100).toFixed(2);
                 }
             }
 
@@ -847,23 +916,25 @@
             percentInput.addEventListener('input', calculateDiscountPrice);
             discountInput.addEventListener('input', calculatePercentFromPrice);
 
-            // product_type এখন business type (own/dropshipping/...), তাই দুই card সবসময় দেখাবে
-            const productType = document.getElementById('product_type');
-            const variantCard = document.getElementById('variantCard');
+            // ---------- Product type (business type) ----------
+            const productType   = document.getElementById('product_type');
+            const variantCard   = document.getElementById('variantCard');
             const attributeCard = document.getElementById('attributeCard');
             function toggleSectionsByType() {
+                // product_type এখন business type, তাই দুই card সবসময় দেখাবে
                 variantCard.style.display = '';
                 attributeCard.style.display = '';
+                document.getElementById('hasVariants').dispatchEvent(new Event('change'));
             }
             $(productType).on('change', toggleSectionsByType);
             toggleSectionsByType();
 
-            // পেজ খোলার সময় discount % আগের দাম থেকে হিসাব করে বসাও
+            // page khulle discount % purano dam theke hishab kore boshao
             if (priceInput.value && discountInput.value) {
                 calculatePercentFromPrice();
             }
 
-            // Update button-এর click সরাসরি form submit করবে (create-এর মতো)
+            // Update button-er click sorasori form submit korbe (plugin atkalew)
             const productForm = document.getElementById('productForm');
             productForm.querySelector('button[type=submit]').addEventListener('click', function (e) {
                 e.preventDefault();
@@ -872,10 +943,7 @@
         });
     </script>
 
-        <script>
-        (()=>{const body=document.getElementById('emiPlanRows'),add=document.getElementById('addEmiPlan'),empty=document.getElementById('emiPlanEmpty');if(!body||!add)return;const refresh=()=>empty.hidden=body.querySelectorAll('.emi-plan-row').length>0;add.addEventListener('click',()=>{const i=Date.now();const tr=document.createElement('tr');tr.className='emi-plan-row';tr.innerHTML='<td><input class="form-control form-control-sm" name="emi_plans['+i+'][bank_name]" maxlength="150" placeholder="Bank name" required></td><td><input class="form-control form-control-sm" type="number" name="emi_plans['+i+'][tenure_months]" min="1" max="120" placeholder="6" required></td><td><input class="form-control form-control-sm" type="number" name="emi_plans['+i+'][fee_percentage]" min="0" max="100" step="0.01" value="0" required></td><td><input type="hidden" name="emi_plans['+i+'][is_active]" value="0"><input class="form-check-input" type="checkbox" name="emi_plans['+i+'][is_active]" value="1" checked></td><td><button type="button" class="btn btn-outline-danger btn-sm remove-emi-plan" aria-label="Remove plan"><i class="bx bx-trash"></i></button></td>';body.appendChild(tr);refresh();tr.querySelector('input').focus();});body.addEventListener('click',e=>{const button=e.target.closest('.remove-emi-plan');if(button){button.closest('tr').remove();refresh();}});refresh();})();
-    </script>
-        <script>
+    <script>
         (function () {
             var wrapper = document.getElementById('specWrapper');
             var index   = {{ count($oldSpecs) }};
@@ -893,6 +961,7 @@
                 index++;
             }
 
+            // khali first row thakle seta bad diye bulk rows boshabo
             function removeEmptyRows() {
                 wrapper.querySelectorAll('.spec-row').forEach(function (tr) {
                     var n = tr.querySelector('input[name$="[name]"]').value.trim();
@@ -903,12 +972,14 @@
 
             document.getElementById('addSpecBtn').addEventListener('click', function () { addRow('', ''); });
 
+            // remove (event delegation, new row-te-o kaj korbe)
             wrapper.addEventListener('click', function (e) {
                 var btn = e.target.closest('.remove-spec');
                 if (!btn) return;
                 btn.closest('.spec-row').remove();
             });
 
+            // Bulk paste
             var box = document.getElementById('bulkSpecBox');
             document.getElementById('bulkSpecBtn').addEventListener('click', function () {
                 box.style.display = box.style.display === 'none' ? '' : 'none';
@@ -917,7 +988,8 @@
                 box.style.display = 'none';
             });
             document.getElementById('bulkSpecApply').addEventListener('click', function () {
-                var lines = document.getElementById('bulkSpecText').value.split(/\r?\n/);
+                var text = document.getElementById('bulkSpecText').value;
+                var lines = text.split(/\r?\n/);
                 var added = 0;
                 removeEmptyRows();
                 lines.forEach(function (line) {
@@ -933,6 +1005,160 @@
                     box.style.display = 'none';
                 }
             });
+        })();
+    </script>
+
+    <script>
+        // ---------- EMI plans (add row + bulk paste) ----------
+        (function () {
+            var body     = document.getElementById('emiPlanRows');
+            var addBtn   = document.getElementById('addEmiPlan');
+            var empty    = document.getElementById('emiPlanEmpty');
+            var bulkBtn  = document.getElementById('bulkEmiBtn');
+            var box      = document.getElementById('bulkEmiBox');
+            var textArea = document.getElementById('bulkEmiText');
+            var applyBtn = document.getElementById('bulkEmiApply');
+            var cancelBtn= document.getElementById('bulkEmiCancel');
+            var msg      = document.getElementById('bulkEmiMsg');
+            var MAX_PLANS = 40;
+
+            if (!body || !addBtn) return;
+
+            var seq = 0;
+            function nextIndex() { return Date.now() + (seq++); }
+
+            function rows() { return body.querySelectorAll('.emi-plan-row'); }
+
+            function refresh() { empty.hidden = rows().length > 0; }
+
+            function addRow(bank, months, fee) {
+                var i  = nextIndex();
+                var tr = document.createElement('tr');
+                tr.className = 'emi-plan-row';
+                tr.innerHTML =
+                    '<td><input class="form-control form-control-sm" name="emi_plans[' + i + '][bank_name]" maxlength="150" placeholder="Bank name" required></td>' +
+                    '<td><input class="form-control form-control-sm" type="number" name="emi_plans[' + i + '][tenure_months]" min="1" max="120" placeholder="6" required></td>' +
+                    '<td><input class="form-control form-control-sm" type="number" name="emi_plans[' + i + '][fee_percentage]" min="0" max="100" step="0.01" value="0" required></td>' +
+                    '<td><input type="hidden" name="emi_plans[' + i + '][is_active]" value="0"><input class="form-check-input" type="checkbox" name="emi_plans[' + i + '][is_active]" value="1" checked></td>' +
+                    '<td><button type="button" class="btn btn-outline-danger btn-sm remove-emi-plan" aria-label="Remove plan"><i class="bx bx-trash"></i></button></td>';
+
+                // value gulo DOM diye boshai, jate bank name-e quote thakleo kono somossya na hoy
+                tr.querySelector('input[name$="[bank_name]"]').value     = bank   || '';
+                tr.querySelector('input[name$="[tenure_months]"]').value = months || '';
+                if (fee !== undefined && fee !== null && fee !== '') {
+                    tr.querySelector('input[name$="[fee_percentage]"]').value = fee;
+                }
+
+                body.appendChild(tr);
+                refresh();
+                return tr;
+            }
+
+            addBtn.addEventListener('click', function () {
+                if (rows().length >= MAX_PLANS) { alert('Maximum ' + MAX_PLANS + ' ta EMI plan rakha jabe.'); return; }
+                var tr = addRow('', '', '');
+                tr.querySelector('input').focus();
+            });
+
+            body.addEventListener('click', function (e) {
+                var button = e.target.closest('.remove-emi-plan');
+                if (button) { button.closest('tr').remove(); refresh(); }
+            });
+
+            // ---- parser ----
+            function num(s) { return String(s).replace(/[%,\s]/g, ''); }
+            function isNum(s) { return /^\d+(\.\d+)?$/.test(num(s)); }
+
+            function parse(text) {
+                var plans = [];
+                var bank  = '';
+                var noBank = 0;
+
+                text.split(/\r?\n/).forEach(function (raw) {
+                    var line = raw.replace(/\u00a0/g, ' ').trim();
+                    if (!line) return;
+
+                    // Format 1: "3 EMIs | Convenience Fee (3.09%) ৳ 7,212.86/M"
+                    var m = line.match(/(\d+)\s*EMIs?\b[^%]*?([\d.]+)\s*%/i);
+                    if (m) {
+                        if (bank) { plans.push({ bank: bank, months: m[1], fee: m[2] }); }
+                        else { noBank++; }
+                        return;
+                    }
+
+                    // Format 2: "Bank, Months, Fee" (comma / semicolon / tab)
+                    var parts = line.split(/\s*[\t,;]\s*/).filter(function (p) { return p !== ''; });
+                    if (parts.length >= 3 && isNum(parts[parts.length - 1]) && isNum(parts[parts.length - 2])) {
+                        plans.push({
+                            bank:   parts.slice(0, parts.length - 2).join(', '),
+                            months: num(parts[parts.length - 2]),
+                            fee:    num(parts[parts.length - 1])
+                        });
+                        return;
+                    }
+
+                    // modal-er onno line gulo skip (Price, Convenience Fee, Total Amount ...)
+                    if (/^(price|convenience fee|total amount|emi options|৳|[\d])/i.test(line)) return;
+
+                    // baki line = bank-er naam
+                    bank = line;
+                });
+
+                return { plans: plans, noBank: noBank };
+            }
+
+            function showMsg(text, ok) {
+                msg.className = 'small mt-2 ' + (ok ? 'text-success' : 'text-danger');
+                msg.textContent = text;
+            }
+
+            bulkBtn.addEventListener('click', function () {
+                box.style.display = box.style.display === 'none' ? '' : 'none';
+                msg.textContent = '';
+            });
+            cancelBtn.addEventListener('click', function () {
+                box.style.display = 'none';
+                msg.textContent = '';
+            });
+
+            applyBtn.addEventListener('click', function () {
+                var result = parse(textArea.value);
+
+                if (!result.plans.length) {
+                    showMsg(result.noBank
+                        ? 'Bank-er naam pawa jayni. Prothome bank-er naam ekta line-e likho, tar niche EMI line gulo.'
+                        : 'Kono EMI plan pawa jayni. Format ta abar check koro.', false);
+                    return;
+                }
+
+                // already table-e thaka bank+months gulo
+                var existing = {};
+                rows().forEach(function (tr) {
+                    var b = tr.querySelector('input[name$="[bank_name]"]').value.trim().toLowerCase();
+                    var t = tr.querySelector('input[name$="[tenure_months]"]').value.trim();
+                    if (b && t) existing[b + '|' + t] = true;
+                });
+
+                var added = 0, dup = 0, limit = 0;
+                result.plans.forEach(function (p) {
+                    var key = p.bank.toLowerCase() + '|' + p.months;
+                    if (existing[key]) { dup++; return; }
+                    if (rows().length >= MAX_PLANS) { limit++; return; }
+                    addRow(p.bank, p.months, p.fee);
+                    existing[key] = true;
+                    added++;
+                });
+
+                var text = added + ' ta plan add hoyeche.';
+                if (dup)   text += ' ' + dup + ' ta already chilo, skip kora hoyeche.';
+                if (limit) text += ' ' + limit + ' ta add hoyni (max ' + MAX_PLANS + ').';
+                if (result.noBank) text += ' ' + result.noBank + ' ta line-e bank-er naam chilo na.';
+                showMsg(text, added > 0);
+
+                if (added) { textArea.value = ''; }
+            });
+
+            refresh();
         })();
     </script>
 

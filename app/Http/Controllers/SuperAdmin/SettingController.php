@@ -5,7 +5,8 @@ namespace App\Http\Controllers\SuperAdmin;
 use App\Http\Controllers\Controller;
 use App\Models\WebsiteSetting;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Storage;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Str;
 
 class SettingController extends Controller
 {
@@ -77,13 +78,11 @@ class SettingController extends Controller
         $validated['cod_enabled'] = $request->boolean('cod_enabled');
         $validated['maintenance_mode'] = $request->boolean('maintenance_mode');
 
-        // Image uploads
+        // Image uploads (Storage facade use kora hoy ni, tai fileinfo extension na thakleo chole)
         foreach (['logo', 'logo_dark', 'favicon', 'og_image'] as $field) {
             if ($request->hasFile($field)) {
-                if ($settings->$field) {
-                    Storage::disk('public')->delete($settings->$field);
-                }
-                $validated[$field] = $request->file($field)->store('settings', 'public');
+                $this->deletePublicFile($settings->$field);
+                $validated[$field] = $this->storePublicImage($request->file($field), 'settings');
             } else {
                 // নতুন file না দিলে পুরনো image যেন null না হয়ে যায়
                 unset($validated[$field]);
@@ -97,6 +96,40 @@ class SettingController extends Controller
         return redirect()
             ->route('superadmin.settings.website')
             ->with('success', 'Website settings updated successfully.');
+    }
+
+    /* ---------------- File helpers (storage/app/public) ---------------- */
+
+    private function storePublicImage(UploadedFile $file, string $dir): string
+    {
+        // Shorashori public/storage e rakhi, jate symlink na thakleo browser e dekha jay
+        $targetDir = public_path('storage/' . $dir);
+
+        if (! is_dir($targetDir)) {
+            mkdir($targetDir, 0755, true);
+        }
+
+        $extension = strtolower($file->getClientOriginalExtension() ?: 'png');
+        $name = Str::random(40) . '.' . $extension;
+
+        $file->move($targetDir, $name);
+
+        return $dir . '/' . $name;
+    }
+
+    private function deletePublicFile(?string $path): void
+    {
+        if (empty($path) || str_contains($path, '..')) {
+            return;
+        }
+
+        $relative = ltrim($path, '/');
+
+        foreach ([public_path('storage/' . $relative), storage_path('app/public/' . $relative)] as $full) {
+            if (is_file($full)) {
+                @unlink($full);
+            }
+        }
     }
 
     /* ---------------- Payment / Shipping / Commission ----------------
