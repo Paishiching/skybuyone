@@ -13,7 +13,7 @@ class SearchService
      */
     public function searchProducts(string $keyword = '', array $filters = [], string $sort = 'latest', int $perPage = 20): LengthAwarePaginator
     {
-        $query = Product::query()->where('status', 'active');
+        $query = Product::query()->active();
 
         if ($keyword !== '') {
             $query->where(function ($q) use ($keyword) {
@@ -58,7 +58,7 @@ class SearchService
      */
     public function suggest(string $keyword, int $limit = 8)
     {
-        return Product::where('status', 'active')
+        return Product::active()
             ->where('name', 'like', "%{$keyword}%")
             ->limit($limit)
             ->get(['id', 'name', 'slug', 'thumbnail', 'price']);

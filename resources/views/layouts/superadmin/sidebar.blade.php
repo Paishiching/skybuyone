@@ -142,7 +142,7 @@
         </li>
 
         <li class="menu-label">Sellers</li>
-        <li class="{{ request()->routeIs('superadmin.vendors.*') ? 'mm-active' : '' }}">
+        <!-- <li class="{{ request()->routeIs('superadmin.vendors.*') ? 'mm-active' : '' }}">
             <a href="javascript:;" class="has-arrow">
                 <div class="parent-icon"><i class='bx bx-store'></i></div>
                 <div class="menu-title">Vendors</div>
@@ -154,8 +154,8 @@
                 <li><a href="javascript:;"><i class="bx bx-right-arrow-alt"></i>Earnings</a></li>
                 <li><a href="{{ route('superadmin.withdrawals.index') }}"><i class="bx bx-right-arrow-alt"></i>Withdrawals</a></li>
             </ul>
-        </li>
-        <li class="{{ request()->routeIs('superadmin.suppliers.*') ? 'mm-active' : '' }}">
+        </li> -->
+        <!-- <li class="{{ request()->routeIs('superadmin.suppliers.*') ? 'mm-active' : '' }}">
             <a href="javascript:;" class="has-arrow">
                 <div class="parent-icon"><i class='bx bx-buildings'></i></div>
                 <div class="menu-title">Suppliers</div>
@@ -169,8 +169,8 @@
                 <li><a href="javascript:;"><i class="bx bx-right-arrow-alt"></i>Fulfillment</a></li>
                 <li><a href="javascript:;"><i class="bx bx-right-arrow-alt"></i>Balance & Withdrawals</a></li>
             </ul>
-        </li>
-        <li class="{{ request()->routeIs('superadmin.dropshippings.*', 'superadmin.dropshipping.*') ? 'mm-active' : '' }}">
+        </li> -->
+        <!-- <li class="{{ request()->routeIs('superadmin.dropshippings.*', 'superadmin.dropshipping.*') ? 'mm-active' : '' }}">
             <a href="javascript:;" class="has-arrow">
                 <div class="parent-icon"><i class='bx bx-git-branch'></i></div>
                 <div class="menu-title">Dropshipping</div>
@@ -184,8 +184,8 @@
                 <li><a href="{{ route('superadmin.dropshipping.profit.index') }}"><i class="bx bx-right-arrow-alt"></i>Profit Report</a></li>
                 <li><a href="{{ route('superadmin.dropshipping.settings.index') }}"><i class="bx bx-right-arrow-alt"></i>Settings</a></li>
             </ul>
-        </li>
-        <li class="{{ request()->routeIs('superadmin.dropshipper-accounts.*') ? 'mm-active' : '' }}"><a href="{{ route('superadmin.dropshipper-accounts.index') }}"><div class="parent-icon"><i class='bx bx-user-check'></i></div><div class="menu-title">Dropshipping Partners</div></a></li>
+        </li> -->
+        <!-- <li class="{{ request()->routeIs('superadmin.dropshipper-accounts.*') ? 'mm-active' : '' }}"><a href="{{ route('superadmin.dropshipper-accounts.index') }}"><div class="parent-icon"><i class='bx bx-user-check'></i></div><div class="menu-title">Dropshipping Partners</div></a></li>
         <li class="{{ request()->routeIs('superadmin.wholesales.*', 'superadmin.wholesale.*') ? 'mm-active' : '' }}">
             <a href="javascript:;" class="has-arrow">
                 <div class="parent-icon"><i class='bx bx-box'></i></div>
@@ -198,8 +198,8 @@
                 <li><a href="{{ route('superadmin.wholesale.bulk-orders.index') }}"><i class="bx bx-right-arrow-alt"></i>Bulk Orders</a></li>
                 <li><a href="{{ route('superadmin.wholesale.moq.index') }}"><i class="bx bx-right-arrow-alt"></i>Min. Order Qty</a></li>
             </ul>
-        </li>
-        <li class="{{ request()->routeIs('superadmin.wholesaler-accounts.*') ? 'mm-active' : '' }}"><a href="{{ route('superadmin.wholesaler-accounts.index') }}"><div class="parent-icon"><i class='bx bx-group'></i></div><div class="menu-title">Wholesale Partners</div></a></li>
+        </li> -->
+        <!-- <li class="{{ request()->routeIs('superadmin.wholesaler-accounts.*') ? 'mm-active' : '' }}"><a href="{{ route('superadmin.wholesaler-accounts.index') }}"><div class="parent-icon"><i class='bx bx-group'></i></div><div class="menu-title">Wholesale Partners</div></a></li>
         <li class="{{ request()->routeIs('superadmin.affiliates.*', 'superadmin.affiliate.*') ? 'mm-active' : '' }}">
             <a href="javascript:;" class="has-arrow">
                 <div class="parent-icon"><i class='bx bx-share-alt'></i></div>
@@ -215,8 +215,8 @@
                 <li><a href="{{ route('superadmin.commissions.index', ['type' => 'affiliate']) }}"><i class="bx bx-right-arrow-alt"></i>Commission</a></li>
                 <li><a href="{{ route('superadmin.withdrawals.index', ['type' => 'affiliate']) }}"><i class="bx bx-right-arrow-alt"></i>Withdrawals</a></li>
             </ul>
-        </li>
-
+        </li> -->
+<!-- 
         <li class="{{ request()->routeIs('superadmin.resellers.*', 'superadmin.reseller.*') ? 'mm-active' : '' }}">
             <a href="javascript:;" class="has-arrow">
                 <div class="parent-icon"><i class='bx bx-refresh'></i></div>
@@ -230,7 +230,7 @@
                 <li><a href="{{ route('superadmin.reseller.pricing.index') }}"><i class="bx bx-right-arrow-alt"></i>Pricing</a></li>
                 <li><a href="{{ route('superadmin.reseller.earnings.index') }}"><i class="bx bx-right-arrow-alt"></i>Earnings</a></li>
             </ul>
-        </li>
+        </li> -->
 
         <li class="menu-label">Marketing & Finance</li>
         <li class="{{ request()->routeIs('superadmin.coupons.*', 'superadmin.campaigns.*', 'superadmin.flash-sales.*', 'superadmin.sliders.*', 'superadmin.banners.*') ? 'mm-active' : '' }}">
@@ -295,7 +295,7 @@
                 <li><a href="javascript:;"><i class="bx bx-right-arrow-alt"></i>Reported Reviews</a></li>
             </ul>
         </li>
-        <li class="{{ request()->routeIs('superadmin.reports') ? 'mm-active' : '' }}">
+        <!-- <li class="{{ request()->routeIs('superadmin.reports') ? 'mm-active' : '' }}">
             <a href="javascript:;" class="has-arrow">
                 <div class="parent-icon"><i class='bx bx-line-chart'></i></div>
                 <div class="menu-title">Reports</div>
@@ -308,8 +308,8 @@
                 <li><a href="javascript:;"><i class="bx bx-right-arrow-alt"></i>Commission Report</a></li>
                 <li><a href="javascript:;"><i class="bx bx-right-arrow-alt"></i>Financial Report</a></li>
             </ul>
-        </li>
-        <li class="{{ request()->routeIs('superadmin.supports', 'superadmin.disputes.*', 'superadmin.frauds') ? 'mm-active' : '' }}">
+        </li> -->
+        <!-- <li class="{{ request()->routeIs('superadmin.supports', 'superadmin.disputes.*', 'superadmin.frauds') ? 'mm-active' : '' }}">
             <a href="javascript:;" class="has-arrow">
                 <div class="parent-icon"><i class='bx bx-support'></i></div>
                 <div class="menu-title">Support</div>
@@ -319,7 +319,7 @@
                 <li><a href="{{ route('superadmin.disputes.index') }}"><i class="bx bx-right-arrow-alt"></i>Disputes</a></li>
                 <li><a href="{{ route('superadmin.frauds') }}"><i class="bx bx-right-arrow-alt"></i>Fraud Reports</a></li>
             </ul>
-        </li>
+        </li> -->
 
         <li class="menu-label">Administration</li>
             <li class="{{ request()->routeIs('superadmin.users.*', 'superadmin.roles.*') ? 'mm-active' : '' }}">
@@ -332,12 +332,12 @@
                 <li><a href="{{ route('superadmin.roles.index') }}"><i class="bx bx-right-arrow-alt"></i>Roles & Permissions</a></li>
             </ul>
         </li>
-        <li class="{{ request()->routeIs('superadmin.activity-logs.*') ? 'mm-active' : '' }}">
+        <!-- <li class="{{ request()->routeIs('superadmin.activity-logs.*') ? 'mm-active' : '' }}">
             <a href="{{ route('superadmin.activity-logs.index') }}">
                 <div class="parent-icon"><i class='bx bx-history'></i></div>
                 <div class="menu-title">Activity Log</div>
             </a>
-        </li>
+        </li> -->
         <li class="{{ request()->routeIs('superadmin.notifications.*') ? 'mm-active' : '' }}">
             <a href="{{ route('superadmin.notifications.index') }}">
                 <div class="parent-icon"><i class='bx bx-bell'></i></div>

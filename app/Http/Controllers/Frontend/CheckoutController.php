@@ -158,15 +158,20 @@ class CheckoutController extends Controller
 
     public function shippingCost(Request $request)
     {
-        $request->validate(['city' => 'required|string']);
+        $request->validate(['city' => 'required|string', 'area' => 'nullable|string|max:150']);
 
         $shippingService = app(\App\Services\ShippingService::class);
-        $resolved = $shippingService->resolve($request->city);
+        $newOrderCheckout = session('new_order_checkout');
+        $items = $newOrderCheckout
+            ? collect($newOrderCheckout['items'] ?? [])
+            : $this->cartService->getCartItems();
+        $resolved = $shippingService->calculateForItems([$request->area, $request->city], $items);
 
         return response()->json([
             'success'       => true,
-            'shipping_cost' => $resolved['rate'] ? (float) $resolved['rate']->rate : 0,
+            'shipping_cost' => (float) $resolved['shipping_cost'],
             'zone_name'     => $resolved['zone']->name ?? 'Standard',
+            'breakdown'     => $resolved['breakdown'],
         ]);
     }
 

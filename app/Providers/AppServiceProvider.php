@@ -3,6 +3,7 @@
 namespace App\Providers;
 
 use App\Models\Category;
+use App\Models\CompareList;
 use App\Models\WebsiteSetting;
 use App\Services\MobileDealFeed;
 use App\View\Composers\SuperAdminHeaderComposer;
@@ -75,6 +76,14 @@ class AppServiceProvider extends ServiceProvider
                 $view->with('cartCount', app(\App\Services\CartService::class)->getCartCount());
             } catch (\Throwable $e) {
                 $view->with('cartCount', 0);
+            }
+
+            try {
+                $view->with('compareCount', auth()->check()
+                    ? CompareList::where('user_id', auth()->id())->count()
+                    : 0);
+            } catch (\Throwable $e) {
+                $view->with('compareCount', 0);
             }
         });
 

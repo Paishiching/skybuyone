@@ -64,18 +64,26 @@ class CartController extends Controller
                 $validated['ac_spec'] ?? null
             );
 
-            return response()->json([
-                'success'    => true,
-                'message'    => 'Product added to cart.',
-                'cart_count' => $this->cartService->getCartCount(),
-            ]);
+            if ($request->expectsJson()) {
+                return response()->json([
+                    'success'    => true,
+                    'message'    => 'Product added to cart.',
+                    'cart_count' => $this->cartService->getCartCount(),
+                ]);
+            }
+
+            return back()->with('success', 'Product added to cart.');
         } catch (\Throwable $e) {
             Log::error('Add to cart failed: ' . $e->getMessage());
 
-            return response()->json([
-                'success' => false,
-                'message' => $e->getMessage(),
-            ], 422);
+            if ($request->expectsJson()) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Could not add this product to your cart.',
+                ], 422);
+            }
+
+            return back()->with('error', 'Could not add this product to your cart.');
         }
     }
 

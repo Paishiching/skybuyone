@@ -12,7 +12,7 @@ class BrandController extends Controller
     {
         $brands = Brand::query()
             ->where('status', true)
-            ->whereHas('products', fn ($query) => $query->where('status', 1))
+            ->whereHas('products', fn ($query) => $query->active())
             ->orderBy('name')
             ->paginate(48);
 

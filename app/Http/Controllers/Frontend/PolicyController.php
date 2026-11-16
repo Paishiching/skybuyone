@@ -30,4 +30,9 @@ class PolicyController extends Controller
     {
         return view('frontend.policies.faq');
     }
+
+    public function privacy()
+    {
+        return view('frontend.policies.privacy');
+    }
 }

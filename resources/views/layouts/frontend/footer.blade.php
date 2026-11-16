@@ -181,6 +181,7 @@
                     <li><a href="{{ route('policy.payment') }}">Secure Payment</a></li>
                     <li><a href="{{ route('policy.support') }}">Support</a></li>
                     <li><a href="{{ route('policy.faq') }}">FAQ</a></li>
+                    <li><a href="{{ route('policy.privacy') }}">Privacy Policy</a></li>
                     <li><a href="{{ route('warranty.index') }}">Warranty</a></li>
                 </ul>
             </div>

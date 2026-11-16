@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Models\ShippingRate;
 use App\Models\ShippingZone;
+use App\Models\Product;
 use Illuminate\Database\Eloquent\Collection;
 
 class ShippingService
@@ -39,24 +40,105 @@ class ShippingService
     }
 
     /**
+     * Resolve delivery charges for the actual cart/order lines. Product rules
+     * override the zone default; unmatched items keep the existing flat rate.
+     * A specific rule is charged per unit. The zone default is charged once.
+     */
+    public function calculateForItems(string|array|null $region, iterable $items): array
+    {
+        $zone = $this->matchZone($region) ?? $this->fallbackZone();
+        if (! $zone) {
+            return ['zone' => null, 'rate' => null, 'shipping_cost' => 0.0, 'breakdown' => []];
+        }
+
+        $rates = $zone->shippingRates()->get();
+        $defaultRate = $rates
+            ->filter(fn (ShippingRate $rate) => ! $rate->category_id && ! $rate->sub_category_id && ! trim((string) $rate->product_keyword))
+            ->sortBy('rate')
+            ->first();
+
+        $lines = collect($items);
+        $ids = $lines->map(fn ($item) => is_array($item) ? (int) ($item['product_id'] ?? 0) : (int) ($item->product_id ?? 0))
+            ->filter()->unique()->values();
+        $products = Product::with(['category', 'subCategory', 'productSpecifications'])->whereIn('id', $ids)->get()->keyBy('id');
+
+        $total = 0.0;
+        $hasUnmatchedLines = false;
+        $breakdown = [];
+
+        foreach ($lines as $item) {
+            $productId = is_array($item) ? (int) ($item['product_id'] ?? 0) : (int) ($item->product_id ?? 0);
+            $quantity = max(1, (int) (is_array($item) ? ($item['quantity'] ?? 1) : ($item->quantity ?? 1)));
+            $product = $products->get($productId);
+            if (! $product) {
+                $hasUnmatchedLines = true;
+                continue;
+            }
+
+            $searchText = mb_strtolower(implode(' ', array_filter([
+                $product->name,
+                $product->category?->name,
+                $product->subCategory?->name,
+                ...$product->productSpecifications->flatMap(fn ($spec) => [$spec->name, $spec->value])->all(),
+            ])));
+
+            $match = $rates->filter(function (ShippingRate $rate) use ($product, $searchText) {
+                if ($rate->category_id && (int) $rate->category_id !== (int) $product->category_id) return false;
+                if ($rate->sub_category_id && (int) $rate->sub_category_id !== (int) $product->sub_category_id) return false;
+                $keyword = mb_strtolower(trim((string) $rate->product_keyword));
+                return $keyword === '' || str_contains($searchText, $keyword);
+            })->filter(fn (ShippingRate $rate) => $rate->category_id || $rate->sub_category_id || trim((string) $rate->product_keyword))
+                ->sortByDesc(fn (ShippingRate $rate) => ($rate->category_id ? 4 : 0) + ($rate->sub_category_id ? 8 : 0) + (trim((string) $rate->product_keyword) !== '' ? 2 : 0))
+                ->first();
+
+            if ($match) {
+                $lineTotal = (float) $match->rate * $quantity;
+                $total += $lineTotal;
+                $breakdown[] = ['name' => $match->name, 'amount' => $lineTotal, 'quantity' => $quantity];
+            } else {
+                $hasUnmatchedLines = true;
+            }
+        }
+
+        // Existing zone rates remain a single flat fee for the unmatched cart lines.
+        if ($hasUnmatchedLines && $defaultRate) {
+            $total += (float) $defaultRate->rate;
+            $breakdown[] = ['name' => $defaultRate->name, 'amount' => (float) $defaultRate->rate, 'quantity' => 1];
+        }
+
+        return [
+            'zone' => $zone,
+            'rate' => $defaultRate,
+            'shipping_cost' => round($total, 2),
+            'breakdown' => $breakdown,
+        ];
+    }
+
+    /**
      * নির্দিষ্ট region (city/district নাম) কোন zone-এর মধ্যে পড়ে, সেটা বের করা।
      * Case-insensitive ম্যাচ করা হয় ("dhaka" == "Dhaka")।
      */
-    protected function matchZone(?string $region): ?ShippingZone
+    protected function matchZone(string|array|null $region): ?ShippingZone
     {
-        if (empty($region)) {
+        $regions = collect(is_array($region) ? $region : [$region])
+            ->filter(fn ($value) => is_string($value) && trim($value) !== '')
+            ->map(fn ($value) => trim($value));
+
+        if ($regions->isEmpty()) {
             return null;
         }
 
-        $region = trim($region);
-
-        return ShippingZone::where('status', true)
-            ->get()
-            ->first(function (ShippingZone $zone) use ($region) {
-                return collect($zone->regions ?? [])->contains(
-                    fn ($r) => strcasecmp(trim($r), $region) === 0
-                );
+        $zones = ShippingZone::where('status', true)->get();
+        foreach ($regions as $region) {
+            $match = $zones->first(function (ShippingZone $zone) use ($region) {
+                // Older zones may have no regions configured; their zone name still identifies the destination.
+                $zoneRegions = collect($zone->regions ?? [])->push($zone->name);
+                return $zoneRegions->contains(fn ($zoneRegion) => strcasecmp(trim((string) $zoneRegion), $region) === 0);
             });
+            if ($match) return $match;
+        }
+
+        return null;
     }
 
     /**

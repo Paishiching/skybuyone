@@ -30,8 +30,7 @@
         $avgRaw      = $product->reviews->avg('rating') ?? 0;
         $avgRating   = (int) round($avgRaw);
 
-        // Questions (questions er data/relation thakle ekhane count boshan)
-        $questionCount = 0;
+        $questionCount = $product->questions->count();
 
         // right sidebar products
         $sideProducts = $relatedProducts->take(8);
@@ -92,10 +91,12 @@
         }
 
         foreach ($product->offerImages as $offerImg) {
-            $slides[] = ['type' => 'image', 'src' => asset('storage/' . $offerImg->image_path)];
+            $slides[] = ['type' => 'image', 'src' => asset('storage/' . $offerImg->image_path), 'description' => $offerImg->description];
         }
 
         $hasSponsored = count($slides) > 0;
+        $videoSlides = array_values(array_filter($slides, fn ($slide) => $slide['type'] !== 'image'));
+        $offerSlides = array_values(array_filter($slides, fn ($slide) => $slide['type'] === 'image'));
     @endphp
 
     <div class="pd-page">
@@ -300,10 +301,10 @@
                     {{-- section nav (click = scroll to section) --}}
                     <div class="pd-tabs" id="pdTabs">
                         @if($hasSponsored)
-                            <button type="button" class="pd-tab-sponsored" id="sponsoredBtn">
+                            <a class="pd-tab-sponsored" href="#sec-sponsored">
                                 <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4 6.1 20.5l1.2-6.5L2.5 9.4l6.6-.9z"/></svg>
-                                Sponsored
-                            </button>
+                                Socket
+                            </a>
                         @endif
                         <a class="active" href="#sec-spec">Specification</a>
                         <a href="#sec-desc">Description</a>
@@ -311,6 +312,33 @@
                         <a href="#sec-reviews">Reviews</a>
                         <a class="pd-chat-now pd-chat-now--desktop" href="{{ $productChatUrl }}" target="_blank" rel="noopener noreferrer"><span>Chat Now</span></a>
                     </div>
+
+                    @if($hasSponsored)
+                        <section class="pd-card pd-section" id="sec-sponsored">
+                            <h3 class="pd-h">Socket</h3>
+                            <div class="pd-sponsored-list">
+                                @foreach($videoSlides as $s)
+                                    <article class="pd-sponsored-item">
+                                        @if($s['type'] === 'embed')
+                                            <div class="pd-sponsored-video"><iframe src="{{ $s['src'] }}" title="Sponsored video {{ $loop->iteration }}" allow="accelerometer; encrypted-media; picture-in-picture; fullscreen" allowfullscreen loading="lazy"></iframe></div>
+                                        @else
+                                            <div class="pd-sponsored-video"><video src="{{ $s['src'] }}" controls preload="metadata" playsinline></video></div>
+                                        @endif
+                                    </article>
+                                @endforeach
+                                @if(count($offerSlides))
+                                    <div class="pd-sponsored-images">
+                                        @foreach($offerSlides as $s)
+                                            <article class="pd-sponsored-item">
+                                                <img class="pd-sponsored-image" src="{{ $s['src'] }}" alt="Sponsored offer {{ $loop->iteration }}" loading="lazy">
+                                                @if(!empty($s['description']))<p class="pd-sponsored-description">{{ $s['description'] }}</p>@endif
+                                            </article>
+                                        @endforeach
+                                    </div>
+                                @endif
+                            </div>
+                        </section>
+                    @endif
 
                     {{-- ---------- Specification ---------- --}}
                     <section class="pd-card pd-section" id="sec-spec">
@@ -350,22 +378,38 @@
                                 <h3 class="pd-h">Questions ({{ $questionCount }})</h3>
                                 <p class="pd-sub">Have question about this product? Get specific details about this product from expert.</p>
                             </div>
-                            <button type="button" class="pd-outline-btn" id="askToggle">Ask Question</button>
+                                <button type="button" class="pd-outline-btn" id="askToggle" onclick="document.getElementById('askForm').classList.toggle('is-open')">Ask Question</button>
                         </div>
 
-                        <form action="#" method="POST" class="pd-form pd-collapsible" id="askForm">
+                        @if(session('question_success'))
+                            <div class="alert alert-success" role="status">{{ session('question_success') }}</div>
+                        @endif
+
+                        <form action="{{ route('products.questions.store', $product->slug) }}" method="POST" class="pd-form pd-collapsible {{ $errors->has('question') ? 'is-open' : '' }}" id="askForm">
                             @csrf
-                            <input type="hidden" name="product_id" value="{{ $product->id }}">
-                            <textarea name="question" rows="3" placeholder="Write your question"></textarea>
+                            @error('question')<div class="alert alert-danger" role="alert">{{ $message }}</div>@enderror
+                            <textarea name="question" rows="3" maxlength="2000" placeholder="Write your question" required>{{ old('question') }}</textarea>
                             <button type="submit" class="pd-btn pd-btn-buy pd-btn-auto">Submit Question</button>
                         </form>
 
-                        <div class="pd-empty">
-                            <span class="pd-empty-ico">
-                                <svg viewBox="0 0 24 24" fill="currentColor"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20.5l1.3-4.7A8 8 0 1 1 21 12z"/><circle cx="8.5" cy="12" r="1.2" fill="#fff"/><circle cx="12.5" cy="12" r="1.2" fill="#fff"/><circle cx="16.5" cy="12" r="1.2" fill="#fff"/></svg>
-                            </span>
-                            <p>There are no questions asked yet. Be the first one to ask a question.</p>
-                        </div>
+                        @if($questionCount)
+                            <div class="pd-question-list">
+                                @foreach($product->questions as $question)
+                                    <article class="pd-question-item">
+                                        <strong>{{ $question->user?->name ?? 'Guest' }}</strong>
+                                        <p>{{ $question->question }}</p>
+                                        <small>{{ optional($question->created_at)->format('F j, Y') }}</small>
+                                    </article>
+                                @endforeach
+                            </div>
+                        @else
+                            <div class="pd-empty">
+                                <span class="pd-empty-ico">
+                                    <svg viewBox="0 0 24 24" fill="currentColor"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20.5l1.3-4.7A8 8 0 1 1 21 12z"/><circle cx="8.5" cy="12" r="1.2" fill="#fff"/><circle cx="12.5" cy="12" r="1.2" fill="#fff"/><circle cx="16.5" cy="12" r="1.2" fill="#fff"/></svg>
+                                </span>
+                                <p>There are no questions asked yet. Be the first one to ask a question.</p>
+                            </div>
+                        @endif
                     </section>
 
                     {{-- ---------- Reviews ---------- --}}
@@ -375,29 +419,41 @@
                                 <h3 class="pd-h">Reviews ({{ $reviewCount }})</h3>
                                 <p class="pd-sub">Ratings &amp; Reviews of {{ $product->name }}</p>
                             </div>
-                            <button type="button" class="pd-outline-btn" id="reviewToggle">Write a Review</button>
+                            <button type="button" class="pd-outline-btn" id="reviewToggle" onclick="document.getElementById('reviewDialog').showModal()">Write a Review</button>
                         </div>
 
-                        <form action="#" method="POST" class="pd-form pd-collapsible" id="reviewForm">
-                            @csrf
-                            <input type="hidden" name="product_id" value="{{ $product->id }}">
-                            <input type="hidden" name="rating" id="ratingInput" value="">
+                        @if(session('success'))
+                            <div class="alert alert-success" role="status">{{ session('success') }}</div>
+                        @endif
 
-                            <div class="pd-star-pick">
-                                <span>Your rating:</span>
-                                <span class="pd-stars" id="starPick">
-                                    @for ($i = 1; $i <= 5; $i++)
-                                        <button type="button" class="pd-star" data-value="{{ $i }}" aria-label="{{ $i }} star">{!! $starSvg !!}</button>
-                                    @endfor
-                                </span>
+                        <dialog class="pd-review-dialog" id="reviewDialog" aria-labelledby="reviewDialogTitle">
+                            <div class="pd-review-dialog-head">
+                                <h3 class="pd-h" id="reviewDialogTitle">Write a Review</h3>
+                                <button type="button" class="pd-review-dialog-close" id="closeReviewDialog" aria-label="Close" onclick="document.getElementById('reviewDialog').close()">&times;</button>
                             </div>
-                            <div class="row g-2">
-                                <div class="col-md-6"><input type="text" name="name" placeholder="Name"></div>
-                                <div class="col-md-6"><input type="email" name="email" placeholder="Email"></div>
-                                <div class="col-12"><textarea name="comment" rows="4" placeholder="Message"></textarea></div>
-                                <div class="col-12"><button type="submit" class="pd-btn pd-btn-buy pd-btn-auto">Submit Review</button></div>
-                            </div>
-                        </form>
+                            <form action="{{ route('products.reviews.store', $product->slug) }}" method="POST" class="pd-form" id="reviewForm">
+                                @csrf
+                                <input type="hidden" name="rating" id="ratingInput" value="{{ old('rating') }}">
+                                @if($errors->any())
+                                    <div class="alert alert-danger" role="alert">{{ $errors->first() }}</div>
+                                @endif
+
+                                <div class="pd-star-pick">
+                                    <span>Your rating:</span>
+                                    <span class="pd-stars" id="starPick">
+                                        @for ($i = 1; $i <= 5; $i++)
+                                            <button type="button" class="pd-star {{ (int) old('rating', 0) >= $i ? 'on' : '' }}" data-value="{{ $i }}" aria-label="{{ $i }} star" aria-pressed="{{ (int) old('rating', 0) >= $i ? 'true' : 'false' }}" onclick="var rating={{ $i }};document.getElementById('ratingInput').value=rating;this.parentElement.querySelectorAll('.pd-star').forEach(function(star){var selected=Number(star.dataset.value)<=rating;star.classList.toggle('on',selected);star.setAttribute('aria-pressed',selected?'true':'false')})">{!! $starSvg !!}</button>
+                                        @endfor
+                                    </span>
+                                </div>
+                                <div class="row g-2">
+                                    <div class="col-md-6"><input type="text" name="name" placeholder="Name" value="{{ old('name', auth()->user()->name ?? '') }}" required></div>
+                                    <div class="col-md-6"><input type="email" name="email" placeholder="Email" value="{{ old('email', auth()->user()->email ?? '') }}" required></div>
+                                    <div class="col-12"><textarea name="comment" rows="4" placeholder="Message" required>{{ old('comment') }}</textarea></div>
+                                    <div class="col-12"><button type="submit" class="pd-btn pd-btn-buy pd-btn-auto">Submit Review</button></div>
+                                </div>
+                            </form>
+                        </dialog>
 
                         {{-- summary --}}
                         <div class="pd-rating-box">
@@ -440,7 +496,7 @@
                                         </span>
                                         <div class="pd-review-body">
                                             <div class="pd-review-head">
-                                                <strong>{{ $review->customer_name ?? 'Anonymous' }}</strong>
+                                                <strong>{{ $review->customer_name ?? $review->customer?->name ?? 'Anonymous' }}</strong>
                                                 <span class="pd-review-meta">
                                                     <span class="pd-stars pd-stars-sm">
                                                         @for ($i = 1; $i <= 5; $i++)
@@ -467,10 +523,17 @@
                     <div class="col-lg-3">
                         <aside class="pd-card pd-side">
                             <h4 class="pd-side-title">Related Products</h4>
-                            <div class="pd-side-list">
-                                @foreach($sideProducts as $sideProduct)
-                                    @include('frontend.partials.product-card', ['product' => $sideProduct])
-                                @endforeach
+                            <div class="pd-side-list eb-prod-marquee" style="--prod-dur: {{ max(20, $sideProducts->count() * 24) }}s">
+                                <div class="eb-prod-track">
+                                    @foreach(range(1, 12) as $copy)
+                                        @php($duplicate = $copy > 6)
+                                        <div class="eb-prod-group {{ $duplicate ? 'pd-related-group-copy' : '' }}" @if($duplicate) aria-hidden="true" @endif>
+                                            @foreach($sideProducts as $sideProduct)
+                                                @include('frontend.partials.product-card', ['product' => $sideProduct, 'showChatNow' => true, 'duplicate' => $duplicate])
+                                            @endforeach
+                                        </div>
+                                    @endforeach
+                                </div>
                             </div>
                         </aside>
                     </div>
@@ -604,29 +667,14 @@
                         @endforeach
                     </div>
                     <div class="pd-emi-plan-panels">
-                        @foreach($emiBanks as $bankName => $plans)
-                            <section class="pd-emi-bank-panel {{ $loop->first ? 'is-active' : '' }}" data-bank-panel="{{ $loop->index }}" role="tabpanel">
-                                <h3>{{ $bankName }}</h3>
-                                @foreach($plans as $plan)
-                                    @php
-                                        $price = (float) $unitPrice;
-                                        $convenienceFee = $price * ((float) $plan->fee_percentage / 100);
-                                        $totalPayable = $price + $convenienceFee;
-                                        $monthly = $totalPayable / max(1, (int) $plan->tenure_months);
-                                    @endphp
-                                    <div class="pd-emi-plan-option {{ $loop->first ? 'is-expanded' : '' }}">
-                                        <button type="button" class="pd-emi-plan-toggle" aria-expanded="{{ $loop->first ? 'true' : 'false' }}">
-                                            <span>{{ $plan->tenure_months }} EMIs <small>Convenience Fee ({{ number_format((float) $plan->fee_percentage, 2) }}%)</small></span>
-                                            <b>৳ {{ number_format($monthly, 2) }}/M <i aria-hidden="true">⌄</i></b>
-                                        </button>
-                                        <div class="pd-emi-plan-details" @if(!$loop->first) hidden @endif>
-                                            <span>Price <b>৳ {{ number_format($price, 2) }}</b></span>
-                                            <span>Convenience Fee <b>৳ {{ number_format($convenienceFee, 2) }}</b></span>
-                                            <span class="is-total">Total Amount Payable <b>৳ {{ number_format($totalPayable, 2) }}</b></span>
-                                        </div>
-                                    </div>
-                                @endforeach
-                            </section>
+                        @foreach($emiBanks as $bankIndex => $plans)
+                            @include('frontend.products.partials.emi-bank-panel', [
+                                'bankName' => $bankIndex,
+                                'plans' => $plans,
+                                'bankPanelIndex' => $loop->index,
+                                'isActiveBank' => $loop->first,
+                                'unitPrice' => $unitPrice,
+                            ])
                         @endforeach
                     </div>
                 </div>
@@ -635,51 +683,6 @@
             <script>
                 (function(){var dialog=document.getElementById('emiPlansDialog'),open=document.getElementById('openEmiPlans'),close=document.getElementById('closeEmiPlans');if(!dialog||!open||!close)return;open.addEventListener('click',function(){if(dialog.showModal)dialog.showModal();});close.addEventListener('click',function(){dialog.close();});dialog.addEventListener('click',function(event){if(event.target===dialog)dialog.close();});dialog.querySelectorAll('.pd-emi-bank').forEach(function(button){button.addEventListener('click',function(){var key=this.dataset.bank;dialog.querySelectorAll('.pd-emi-bank').forEach(function(item){var active=item===button;item.classList.toggle('is-active',active);item.setAttribute('aria-selected',active?'true':'false');});dialog.querySelectorAll('.pd-emi-bank-panel').forEach(function(panel){panel.classList.toggle('is-active',panel.dataset.bankPanel===key);});});});dialog.querySelectorAll('.pd-emi-plan-toggle').forEach(function(button){button.addEventListener('click',function(){var option=this.closest('.pd-emi-plan-option'),panel=option.parentElement;panel.querySelectorAll('.pd-emi-plan-option').forEach(function(item){var expanded=item===option?!item.classList.contains('is-expanded'):false;item.classList.toggle('is-expanded',expanded);var toggle=item.querySelector('.pd-emi-plan-toggle'),details=item.querySelector('.pd-emi-plan-details');toggle.setAttribute('aria-expanded',expanded?'true':'false');details.hidden=!expanded;});});});})();
             </script>
-        @endif
-
-        {{-- ================= SPONSORED POPUP (video + offer images) ================= --}}
-        @if($hasSponsored)
-            <div class="pd-modal" id="spModal" aria-hidden="true">
-                <div class="pd-modal-box" role="dialog" aria-modal="true" aria-label="Sponsored offers">
-                    <button type="button" class="pd-modal-x" id="spClose" aria-label="Close">&times;</button>
-                    <h4 class="pd-modal-title">Sponsored Offers</h4>
-
-                    <div class="pd-sp-stage">
-                        @if(count($slides) > 1)
-                            <button type="button" class="pd-sp-nav pd-sp-prev" id="spPrev" aria-label="Previous">&#8249;</button>
-                            <button type="button" class="pd-sp-nav pd-sp-next" id="spNext" aria-label="Next">&#8250;</button>
-                        @endif
-
-                        <div class="pd-sp-slides">
-                            @foreach($slides as $s)
-                                <div class="pd-sp-slide {{ $loop->first ? 'is-on' : '' }}">
-                                    @if($s['type'] === 'embed')
-                                        <iframe data-src="{{ $s['src'] }}" title="Sponsored video" allow="accelerometer; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>
-                                    @elseif($s['type'] === 'file')
-                                        <video data-src="{{ $s['src'] }}" controls preload="none" playsinline></video>
-                                    @else
-                                        <img src="{{ $s['src'] }}" alt="Offer {{ $loop->iteration }}" loading="lazy">
-                                    @endif
-                                </div>
-                            @endforeach
-                        </div>
-                    </div>
-
-                    @if(count($slides) > 1)
-                        <div class="pd-sp-thumbs">
-                            @foreach($slides as $s)
-                                <button type="button" class="pd-sp-thumb {{ $loop->first ? 'active' : '' }}" aria-label="Slide {{ $loop->iteration }}">
-                                    @if($s['type'] === 'image')
-                                        <img src="{{ $s['src'] }}" alt="">
-                                    @else
-                                        <svg class="pd-sp-play" viewBox="0 0 24 24" fill="currentColor" width="28" height="28"><path d="M8 5v14l11-7z"/></svg>
-                                    @endif
-                                </button>
-                            @endforeach
-                        </div>
-                    @endif
-                </div>
-            </div>
         @endif
 
     </div>
@@ -898,9 +901,17 @@
                     form.classList.toggle('is-open');
                 });
             }
-            bindToggle('askToggle', 'askForm');
-            bindToggle('reviewToggle', 'reviewForm');
-
+            var reviewDialog = document.getElementById('reviewDialog');
+            var reviewOpenButton = document.getElementById('reviewToggle');
+            var reviewCloseButton = document.getElementById('closeReviewDialog');
+            if (reviewDialog && reviewOpenButton && reviewCloseButton) {
+                reviewDialog.addEventListener('click', function (event) {
+                    if (event.target === reviewDialog) reviewDialog.close();
+                });
+                @if($errors->any())
+                    reviewDialog.showModal();
+                @endif
+            }
             // ---------- Review star picker ----------
             var starPick = document.getElementById('starPick');
             var ratingInput = document.getElementById('ratingInput');
@@ -928,88 +939,6 @@
                     }
                 });
             }
-        })();
-    </script>
-
-    {{-- ================= Sponsored popup script ================= --}}
-    <script>
-        (function () {
-            var btn   = document.getElementById('sponsoredBtn');
-            var modal = document.getElementById('spModal');
-            if (!btn || !modal) return;
-
-            var slides = Array.prototype.slice.call(modal.querySelectorAll('.pd-sp-slide'));
-            var thumbs = Array.prototype.slice.call(modal.querySelectorAll('.pd-sp-thumb'));
-            var cur = 0;
-
-            // video ba iframe khali kore (close korle video bondho hoye jay)
-            function stopMedia() {
-                slides.forEach(function (s) {
-                    var f = s.querySelector('iframe');
-                    if (f) f.removeAttribute('src');
-                    var v = s.querySelector('video');
-                    if (v) v.pause();
-                });
-            }
-
-            function show(i) {
-                cur = (i + slides.length) % slides.length;
-
-                slides.forEach(function (s, k) {
-                    var on = (k === cur);
-                    s.classList.toggle('is-on', on);
-
-                    var f = s.querySelector('iframe');
-                    if (f) {
-                        if (on) { if (!f.getAttribute('src')) f.setAttribute('src', f.getAttribute('data-src')); }
-                        else    { f.removeAttribute('src'); }
-                    }
-
-                    var v = s.querySelector('video');
-                    if (v) {
-                        if (on) { if (!v.getAttribute('src')) v.setAttribute('src', v.getAttribute('data-src')); }
-                        else    { v.pause(); }
-                    }
-                });
-
-                thumbs.forEach(function (t, k) { t.classList.toggle('active', k === cur); });
-            }
-
-            function open() {
-                modal.classList.add('is-open');
-                modal.setAttribute('aria-hidden', 'false');
-                document.body.style.overflow = 'hidden';
-                show(0);
-            }
-
-            function close() {
-                modal.classList.remove('is-open');
-                modal.setAttribute('aria-hidden', 'true');
-                document.body.style.overflow = '';
-                stopMedia();
-            }
-
-            btn.addEventListener('click', open);
-            document.getElementById('spClose').addEventListener('click', close);
-
-            var prev = document.getElementById('spPrev');
-            var next = document.getElementById('spNext');
-            if (prev) prev.addEventListener('click', function () { show(cur - 1); });
-            if (next) next.addEventListener('click', function () { show(cur + 1); });
-
-            thumbs.forEach(function (t, k) {
-                t.addEventListener('click', function () { show(k); });
-            });
-
-            // bahire click korle bondho
-            modal.addEventListener('click', function (e) { if (e.target === modal) close(); });
-
-            document.addEventListener('keydown', function (e) {
-                if (!modal.classList.contains('is-open')) return;
-                if (e.key === 'Escape') close();
-                if (e.key === 'ArrowLeft')  show(cur - 1);
-                if (e.key === 'ArrowRight') show(cur + 1);
-            });
         })();
     </script>
 

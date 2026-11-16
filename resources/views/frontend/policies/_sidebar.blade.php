@@ -129,6 +129,7 @@
         'policy.support'  => ['24/7 Support', 'ion-headphone'],
         'policy.payment'  => ['100% Secure Payment', 'ion-locked'],
         'policy.faq'      => ['FAQ & Guarantee', 'ion-help-buoy'],
+        'policy.privacy'  => ['Privacy Policy', 'ion-document-text'],
     ];
 @endphp
 

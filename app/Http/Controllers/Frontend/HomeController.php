@@ -19,7 +19,7 @@ class HomeController extends Controller
 {
     public function index()
     {
-        $homeData = Cache::remember('storefront.home.data.v2', now()->addSeconds(45), function () {
+        $homeData = Cache::remember('storefront.home.data.v3', now()->addSeconds(45), function () {
             // ---------- Banners (Admin > Banners e position onujayi) ----------
             $heroMain = Banner::active()->position('hero_main')->ordered()->get();
 
@@ -59,7 +59,7 @@ class HomeController extends Controller
             $categorySections = $this->buildCategorySections($rootCategories);
             $featuredBrands = Brand::query()
                 ->where('status', true)
-                ->whereHas('products', fn ($query) => $query->where('status', 1))
+                ->whereHas('products', fn ($query) => $query->active())
                 ->orderBy('name')
                 ->limit(24)
                 ->get(['id', 'name', 'slug', 'logo']);
@@ -257,7 +257,7 @@ class HomeController extends Controller
     private function baseProducts()
     {
         $query = Product::query()
-            ->where('status', 1)
+            ->active()
             ->with('primaryImage')
             ->withCount('reviews');
 

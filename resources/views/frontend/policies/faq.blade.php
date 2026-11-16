@@ -90,6 +90,13 @@
                 ['Can I change or cancel my order?', 'Yes, before it is shipped. Contact support as soon as possible with your order number.'],
                 ['How can I reach customer support?', 'Our team is available 24/7 by phone, WhatsApp and live chat. Emails get a reply within 24 hours.'],
             ],
+            'Shopping & Product Help' => [
+                ['What products are available at Buydor BD?', 'Buydor BD offers electronics and home appliances, including televisions, air conditioners, refrigerators, freezers, washing machines, kitchen and small home appliances, audio products, gadgets and lifestyle essentials.'],
+                ['Are the products sold by Buydor BD genuine?', 'We aim to source products through trusted and authorized supply channels. Check the warranty and service coverage on each product page. You may also contact the brand with the product serial number to verify authenticity and warranty where that service is available.'],
+                ['Does Buydor BD deliver outside Khulna?', 'We aim to serve customers across Bangladesh. Delivery availability, estimated time and charges depend on the product and destination. Contact customer support before ordering large appliances or arranging delivery to a remote location.'],
+                ['How can I choose the right home appliance?', 'Consider your available space, household size, capacity needs, energy efficiency, features, warranty and budget. Compare product specifications or contact our support team for help.'],
+                ['How can I verify a product warranty?', 'Check the warranty details on the product page and keep your invoice and warranty documents. You can also contact the brand with the product serial number and other required information.'],
+            ],
         ];
     @endphp
 

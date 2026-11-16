@@ -1,13 +1,25 @@
 <section class="eb-seo">
     <div class="container">
-        <h1>About Buydor BD</h1>
-        <h2>Your Trusted Destination for Electronics &amp; Home Appliances in Bangladesh</h2>
-        <p>Welcome to Buydor BD, your one-stop online destination for quality electronics, home appliances, and modern lifestyle essentials in Bangladesh.</p>
-        <p>At Buydor BD, we believe shopping for technology and everyday essentials should be simple, convenient, and reliable. That is why we bring together a wide selection of products, including smartphones, entertainment devices, major home appliances, kitchen essentials, and everyday lifestyle products—all under one digital roof.</p>
-        <p>Our journey began on November 1, 2026, with a clear vision: to make modern technology and quality electronic products more accessible to customers across Bangladesh.</p>
-        <p>We are committed to providing a seamless shopping experience through competitive pricing, authentic products sourced from reliable official channels, official manufacturer warranties, dependable delivery services, and dedicated customer support.</p>
-        <p>Whether you are upgrading your home, equipping your office, or looking for the latest technology, Buydor BD helps you explore product options, compare essential features, and make informed purchasing decisions that suit your needs and budget.</p>
-        <p>From discovering the right product to receiving your order and accessing after-sales assistance, we strive to make every step of your shopping journey smooth, transparent, and dependable.</p>
+        <h1>Explore Electronics &amp; Home Appliances at Buydor BD</h1>
+        <h2>Find the Right Products for Your Home, Work and Everyday Needs</h2>
+        <p>Every home and lifestyle has unique needs. Whether you are setting up a new home, enhancing your entertainment experience, upgrading an existing appliance, or searching for practical everyday gadgets, Buydor BD helps you discover products that fit your preferences, requirements and budget.</p>
+        <p>Our online store brings together an extensive selection of electronics and home appliances, thoughtfully organized into convenient categories. Browse different product ranges, compare specifications, explore innovative features and find the right solutions for your everyday needs.</p>
+
+        <h3>Explore Our Product Categories</h3>
+        <ul>
+            <li><strong>Televisions &amp; Entertainment</strong> — Explore televisions with different screen sizes, display technologies, resolutions and smart capabilities.</li>
+            <li><strong>Air Conditioners</strong> — Discover cooling solutions for bedrooms, living rooms, offices and commercial spaces.</li>
+            <li><strong>Refrigerators &amp; Freezers</strong> — Choose from different storage capacities, door designs, cooling technologies and configurations.</li>
+            <li><strong>Washing Machines</strong> — Explore front-load and top-load machines with a range of capacities and washing technologies.</li>
+            <li><strong>Kitchen Appliances</strong> — Find appliances that simplify cooking, food preparation and everyday kitchen tasks.</li>
+            <li><strong>Small Home Appliances</strong> — Discover convenient products that support daily tasks and home comfort.</li>
+        </ul>
+        <p>With a variety of product categories available in one convenient online destination, you can find household appliances, modern technology and everyday accessories without visiting multiple stores.</p>
+
+        <h2>Upgrade Your Lifestyle with Buydor BD</h2>
+        <p>Discover a smarter way to shop for electronics and home appliances. Explore products from leading brands, compare essential features, find deals and choose solutions that complement your home, workplace and everyday lifestyle.</p>
+        <p>We strive to make online shopping convenient through a carefully selected product range, transparent product information, warranty guidance, dependable delivery and responsive customer assistance.</p>
+        <p>Whether you are planning a complete home upgrade or looking for your next essential gadget, Buydor BD brings your shopping needs together in one destination.</p>
         <p><strong>Buydor BD — Everything You Need, All in One Place.</strong></p>
     </div>
 </section>

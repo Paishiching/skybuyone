@@ -3,7 +3,12 @@
 @section('title','Wishlist')
 
 @section('content')
-    @php $currency = '$'; @endphp
+    <style>
+        .wishlist-add-cart{min-width:120px;height:44px;padding:0 16px;border:0;border-radius:10px;background:#2a3582;color:#fff;font-size:14px;font-weight:700;letter-spacing:.2px;cursor:pointer;transition:background .2s ease}
+        .wishlist-add-cart:hover{background:#fd6801}
+        .wishlist-add-cart:focus-visible{outline:3px solid rgba(253,104,1,.35);outline-offset:2px}
+    </style>
+    @php $currency = '৳ '; @endphp
 
     <!-- Breadcrumb Area Start -->
     <div class="breadcrumb-area">
@@ -55,14 +60,8 @@
                                     @php
                                         $product = $item->product;
 
-                                        // Image priority: primaryImage -> thumbnail -> placeholder
-                                        $imagePath = $product->primaryImage->image_path
-                                            ?? $product->thumbnail
-                                            ?? null;
-
-                                        $image = $imagePath
-                                            ? asset($imagePath)
-                                            : asset('frontend/assets/images/product-image/2-1.jpg');
+                                        // Resolves uploaded storage paths, external URLs and missing-image fallback.
+                                        $image = $product->display_image;
 
                                         $unitPrice = $product->is_on_sale
                                             ? $product->discount_price
@@ -71,7 +70,7 @@
                                     <tr data-price="{{ $unitPrice }}">
                                         <td class="product-thumbnail">
                                             <a href="{{ route('products.details', $product->slug) }}">
-                                                <img class="img-responsive" src="{{ $image }}" alt="{{ $product->name }}" style="max-width:80px;" />
+                                                <img class="img-responsive" src="{{ $image }}" alt="{{ $product->name }}" style="width:80px;height:80px;object-fit:contain;" />
                                             </a>
                                         </td>
                                         <td class="product-name">
@@ -96,7 +95,7 @@
                                             <form id="add-to-cart-{{ $item->id }}" action="{{ route('cart.add') }}" method="POST">
                                                 @csrf
                                                 <input type="hidden" name="product_id" value="{{ $product->id }}">
-                                                <button type="submit" style="background:none;border:0;padding:0;cursor:pointer;">add to cart</button>
+                                                <button type="submit" class="wishlist-add-cart">Add To Cart</button>
                                             </form>
                                         </td>
                                         <td class="product-remove">

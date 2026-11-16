@@ -13,6 +13,9 @@ class ShippingRate extends Model
 
     protected $fillable = [
         'shipping_zone_id',
+        'category_id',
+        'sub_category_id',
+        'product_keyword',
         'name',
         'rate',
     ];
@@ -24,5 +27,15 @@ class ShippingRate extends Model
     public function shippingZone()
     {
         return $this->belongsTo(ShippingZone::class, 'shipping_zone_id');
+    }
+
+    public function category()
+    {
+        return $this->belongsTo(Category::class, 'category_id');
+    }
+
+    public function subCategory()
+    {
+        return $this->belongsTo(Category::class, 'sub_category_id');
     }
 }

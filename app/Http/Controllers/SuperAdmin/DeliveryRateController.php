@@ -3,6 +3,9 @@
 namespace App\Http\Controllers\SuperAdmin;
 
 use App\Http\Controllers\Controller;
+use App\Models\Category;
+use App\Models\Product;
+use App\Models\ProductSpecification;
 use App\Models\ShippingRate;
 use App\Models\ShippingZone;
 use Illuminate\Http\Request;
@@ -23,6 +26,7 @@ class DeliveryRateController extends Controller
 
         $rates = $query->paginate(20)->withQueryString();
         $zones = ShippingZone::orderBy('name')->get();
+        $rates->load(['category', 'subCategory']);
 
         $stats = [
             'total' => ShippingRate::count(),
@@ -36,14 +40,20 @@ class DeliveryRateController extends Controller
     {
         $rate = new ShippingRate();
         $zones = ShippingZone::where('status', true)->orderBy('name')->get();
+        $categories = Category::whereNull('parent_id')->orderBy('name')->get();
+        $subCategories = Category::whereNotNull('parent_id')->orderBy('name')->get();
+        $productMatchOptions = $this->buildProductMatchOptions();
 
-        return view('superadmin.delivery-rates.create', compact('rate', 'zones'));
+        return view('superadmin.delivery-rates.create', compact('rate', 'zones', 'categories', 'subCategories', 'productMatchOptions'));
     }
 
     public function store(Request $request)
     {
         $validated = $request->validate([
             'shipping_zone_id' => 'required|exists:shipping_zones,id',
+            'category_id'      => 'nullable|exists:categories,id',
+            'sub_category_id'  => 'nullable|exists:categories,id',
+            'product_keyword'  => 'nullable|string|max:120',
             'name'             => 'required|string|max:100',
             'rate'             => 'required|numeric|min:0',
         ]);
@@ -63,14 +73,59 @@ class DeliveryRateController extends Controller
     public function edit(ShippingRate $deliveryRate)
     {
         $zones = ShippingZone::orderBy('name')->get();
+        $categories = Category::whereNull('parent_id')->orderBy('name')->get();
+        $subCategories = Category::whereNotNull('parent_id')->orderBy('name')->get();
+        $productMatchOptions = $this->buildProductMatchOptions($deliveryRate->category_id, $deliveryRate->sub_category_id);
 
-        return view('superadmin.delivery-rates.edit', ['rate' => $deliveryRate, 'zones' => $zones]);
+        return view('superadmin.delivery-rates.edit', compact('deliveryRate', 'zones', 'categories', 'subCategories', 'productMatchOptions') + ['rate' => $deliveryRate]);
+    }
+
+    public function matchOptions(Request $request)
+    {
+        $data = $request->validate([
+            'category_id' => ['nullable', 'integer', 'exists:categories,id'],
+            'sub_category_id' => ['nullable', 'integer', 'exists:categories,id'],
+        ]);
+
+        return response()->json(['options' => $this->buildProductMatchOptions(
+            $data['category_id'] ?? null,
+            $data['sub_category_id'] ?? null,
+        )]);
+    }
+
+    private function buildProductMatchOptions(?int $categoryId = null, ?int $subCategoryId = null): array
+    {
+        $productFilter = function ($query) use ($categoryId, $subCategoryId) {
+            if ($categoryId) $query->where('category_id', $categoryId);
+            if ($subCategoryId) $query->where('sub_category_id', $subCategoryId);
+            $query->where('status', 'published');
+        };
+
+        $specificationValues = ProductSpecification::query()
+            ->whereNotNull('value')->where('value', '!=', '')
+            ->whereHas('product', $productFilter)
+            ->distinct()->orderBy('value')->limit(250)->pluck('value');
+
+        $productNames = Product::query()
+            ->whereNotNull('name')
+            ->where($productFilter)
+            ->orderBy('name')->limit(100)->pluck('name');
+
+        return $specificationValues->merge($productNames)
+            ->map(fn ($value) => trim((string) $value))
+            ->filter(fn ($value) => $value !== '' && mb_strlen($value) <= 120)
+            ->unique(fn ($value) => mb_strtolower($value))
+            ->sort(fn ($a, $b) => strcasecmp($a, $b))
+            ->values()->all();
     }
 
     public function update(Request $request, ShippingRate $deliveryRate)
     {
         $validated = $request->validate([
             'shipping_zone_id' => 'required|exists:shipping_zones,id',
+            'category_id'      => 'nullable|exists:categories,id',
+            'sub_category_id'  => 'nullable|exists:categories,id',
+            'product_keyword'  => 'nullable|string|max:120',
             'name'             => 'required|string|max:100',
             'rate'             => 'required|numeric|min:0',
         ]);

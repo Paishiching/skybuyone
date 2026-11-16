@@ -99,6 +99,16 @@
                     </ul>
                 </div>
 
+                <h3 class="sp-section-title">EMI Facilities and Exclusive Deals</h3>
+                <p class="sp-section-sub">Buydor BD aims to make shopping more convenient through selected offers and flexible payment opportunities.</p>
+                <div class="sp-note mb-5">
+                    <i class="ion-card"></i>
+                    <div>
+                        <h6>EMI, Discounts and Promotional Offers</h6>
+                        <p>Depending on product eligibility and available payment methods, customers may be able to use EMI facilities, seasonal discounts and special promotional deals. For current offers, EMI eligibility, payment options and applicable terms, check the product details and offer information before completing your purchase.</p>
+                    </div>
+                </div>
+
                 {{-- Payment problem --}}
                 <div class="sp-note mb-5">
                     <i class="ion-information-circled"></i>

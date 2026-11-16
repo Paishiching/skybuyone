@@ -527,7 +527,9 @@
                             ],
                             'Dhaka Suburb': [
                                 'Ashulia', 'Dhamrai', 'Hemayetpur', 'Keraniganj', 'Nawabganj', 'Savar', 'Zirabo'
-                            ]
+                            ],
+                            'Khulna': ['Khulna City', 'Khulna - Doulotpur', 'Khulna Fultola'],
+                            'Jashore': ['Jessore - Nowapara']
                         };
 
                         var divCities = {};     // division -> [city labels]
@@ -653,24 +655,35 @@
                         citySelect.addEventListener('change', function () {
                             cityHidden.value = cityIndex[this.value] || '';
                             fillAreas(this.value, '');
-                            if (mode === 'new') fetchShippingCost(cityHidden.value);
+                            if (mode === 'new') fetchShippingCost(cityHidden.value, areaHidden.value);
                         });
-                        areaSelect.addEventListener('change', function () { areaHidden.value = this.value; });
-                        areaText.addEventListener('input', function () { areaHidden.value = this.value; });
+                        var areaShippingTimer;
+                        areaSelect.addEventListener('change', function () {
+                            areaHidden.value = this.value;
+                            if (mode === 'new' && cityHidden.value) fetchShippingCost(cityHidden.value, areaHidden.value);
+                        });
+                        areaText.addEventListener('input', function () {
+                            areaHidden.value = this.value;
+                            if (mode === 'new' && cityHidden.value) {
+                                clearTimeout(areaShippingTimer);
+                                areaShippingTimer = setTimeout(function () { fetchShippingCost(cityHidden.value, areaHidden.value); }, 350);
+                            }
+                        });
 
                         // ---------- Shipping / delivery ----------
-                        function setDelivery(cost, city) {
+                        function setDelivery(cost, city, zoneName, breakdown) {
                             var box = document.getElementById('deliveryBox');
                             if (cost === null) {
                                 box.innerHTML = '<p class="ck-note">No delivery methods available.</p>';
                                 return;
                             }
-                            var insideDhaka = String(city || '').trim().toLowerCase() === 'dhaka';
-                            var deliveryArea = insideDhaka ? 'Inside Dhaka' : 'Outside Dhaka';
-                            var estimate = insideDhaka ? 'Estimated delivery: 24 to 48 hours' : 'Delivery time depends on location';
+                            var deliveryArea = zoneName || city || 'Selected area';
+                            var details = Array.isArray(breakdown) ? breakdown.map(function (line) {
+                                return '<small>' + esc(line.name) + ': ' + money(line.amount) + (Number(line.quantity) > 1 ? ' (' + Number(line.quantity) + ' items)' : '') + '</small>';
+                            }).join('') : '';
                             box.innerHTML = '<label class="ck-ship-option"><input type="radio" name="delivery_method" value="regular" checked>' +
-                                '<span class="ck-ship"><span class="ck-ship-copy"><strong>Regular Delivery <em>— ' + deliveryArea + '</em></strong>' +
-                                '<small>Home delivery · ' + estimate + '</small><small>' + esc(city) + '</small></span><b>' +
+                                '<span class="ck-ship"><span class="ck-ship-copy"><strong>Regular Delivery <em>— ' + esc(deliveryArea) + '</em></strong>' +
+                                '<small>Home delivery · charge based on your products and area</small><small>' + esc(city) + '</small>' + details + '</span><b>' +
                                 (cost === 0 ? 'Free' : money(cost)) + '</b></span></label>';
                         }
                         function updateGrandTotal(shippingCost) {
@@ -706,7 +719,7 @@
                                   document.getElementById('removeCheckoutCoupon').style.display='none'; updateCouponDisplay(0, 'Coupon removed.', true);
                               });
                         });
-                        function fetchShippingCost(city) {
+                        function fetchShippingCost(city, area) {
                             var el = document.getElementById('summaryShipping');
                             if (!city) {
                                 el.textContent = 'Select delivery city';
@@ -721,7 +734,7 @@
                                     'X-CSRF-TOKEN': csrfToken,
                                     'Accept': 'application/json'
                                 },
-                                body: JSON.stringify({ city: city })
+                                body: JSON.stringify({ city: city, area: area || '' })
                             })
                                 .then(function (res) { return res.json(); })
                                 .then(function (data) {
@@ -729,7 +742,7 @@
                                         var cost = parseFloat(data.shipping_cost);
                                         if (cost === 0) { el.innerHTML = '<span class="free">Free</span>'; }
                                         else { el.textContent = money(cost); }
-                                        setDelivery(cost, city);
+                                        setDelivery(cost, city, data.zone_name, data.breakdown);
                                         updateGrandTotal(cost);
                                     }
                                 });
@@ -775,7 +788,7 @@
                             fName.value = radio.getAttribute('data-name') || '';
                             fPhone.value = radio.getAttribute('data-phone') || '';
                             autoFilled = true;
-                            fetchShippingCost(radio.getAttribute('data-city'));
+                            fetchShippingCost(radio.getAttribute('data-city'), radio.getAttribute('data-address2'));
                         }
 
                         function bindSaved() {
@@ -926,7 +939,7 @@
                             pendingRadio.checked = true;
                             newRadio.checked = true;      // shipping_address_id = '' (new address)
                             autoFilled = false;
-                            fetchShippingCost(pendingData.city);
+                            fetchShippingCost(pendingData.city, pendingData.address_line2 || pendingData.address2 || '');
                         }
 
                         // ---------- Tabs ----------
@@ -940,7 +953,7 @@
                             if (m === 'new') {
                                 newRadio.checked = true;
                                 if (autoFilled) { applyFields(pendingData); autoFilled = false; }
-                                fetchShippingCost(cityHidden.value);
+                                fetchShippingCost(cityHidden.value, areaHidden.value);
                             } else {
                                 if (pendingRadio && pendingRadio.checked) {
                                     selectPending();

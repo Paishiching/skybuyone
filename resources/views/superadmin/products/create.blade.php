@@ -364,13 +364,12 @@
                                 </div>
 
                                 <div class="mb-0">
-                                    <label for="offer_images" class="form-label">Offer Images (max 5)</label>
-                                    <input type="file" name="offer_images[]" id="offer_images" accept="image/*" multiple
-                                           class="form-control @error('offer_images') is-invalid @enderror">
-                                    <small class="text-muted">3 theke 5 ta image, proti image max 2MB</small>
+                                    <label class="form-label">Offer Images (max 5)</label>
+                                    <div id="offerRows" class="d-flex flex-column gap-2"></div>
+                                    <button type="button" class="btn btn-outline-primary btn-sm mt-2" id="addOfferRow">+ Add offer image</button>
+                                    <small class="text-muted d-block mt-1">Each row contains one image and its description. Image max 2MB.</small>
                                     @error('offer_images') <div class="invalid-feedback d-block">{{ $message }}</div> @enderror
                                     @error('offer_images.*') <div class="invalid-feedback d-block">{{ $message }}</div> @enderror
-                                    <div id="offerPreview" class="d-flex flex-wrap gap-2 mt-2"></div>
                                 </div>
                             </div>
                         </div>
@@ -881,37 +880,6 @@
     (()=>{const body=document.getElementById('emiPlanRows'),add=document.getElementById('addEmiPlan'),empty=document.getElementById('emiPlanEmpty');if(!body||!add)return;const refresh=()=>empty.hidden=body.querySelectorAll('.emi-plan-row').length>0;add.addEventListener('click',()=>{const i=Date.now();const tr=document.createElement('tr');tr.className='emi-plan-row';tr.innerHTML='<td><input class="form-control form-control-sm" name="emi_plans['+i+'][bank_name]" maxlength="150" placeholder="Bank name" required></td><td><input class="form-control form-control-sm" type="number" name="emi_plans['+i+'][tenure_months]" min="1" max="120" placeholder="6" required></td><td><input class="form-control form-control-sm" type="number" name="emi_plans['+i+'][fee_percentage]" min="0" max="100" step="0.01" value="0" required></td><td><input type="hidden" name="emi_plans['+i+'][is_active]" value="0"><input class="form-check-input" type="checkbox" name="emi_plans['+i+'][is_active]" value="1" checked></td><td><button type="button" class="btn btn-outline-danger btn-sm remove-emi-plan" aria-label="Remove plan"><i class="bx bx-trash"></i></button></td>';body.appendChild(tr);refresh();tr.querySelector('input').focus();});body.addEventListener('click',e=>{const button=e.target.closest('.remove-emi-plan');if(button){button.closest('tr').remove();refresh();}});refresh();})();
     </script>
     <script>
-        (function () {
-            var input = document.getElementById('offer_images');
-            if (!input) return;
-
-            var box = document.getElementById('offerPreview');
-            var max = 5;
-
-            function remaining() {
-                var existing = document.querySelectorAll('.offer-existing').length;
-                var removed  = document.querySelectorAll('.offer-remove:checked').length;
-                return max - (existing - removed);
-            }
-
-            function render() {
-                box.innerHTML = '';
-                Array.prototype.forEach.call(input.files, function (f) {
-                    var img = document.createElement('img');
-                    img.src = URL.createObjectURL(f);
-                    img.style.cssText = 'width:80px;height:80px;object-fit:cover;border-radius:6px';
-                    box.appendChild(img);
-                });
-            }
-
-            input.addEventListener('change', function () {
-                var left = remaining();
-                if (input.files.length > left) {
-                    alert('Maximum ' + max + ' ta image rakha jabe. Ekhon aro ' + Math.max(left, 0) + ' ta add korte parben.');
-                    input.value = '';
-                }
-                render();
-            });
-        })();
+    (()=>{const rows=document.getElementById('offerRows'),add=document.getElementById('addOfferRow');if(!rows||!add)return;let next=0;const addRow=()=>{if(rows.children.length>=5){alert('Maximum 5 offer images allowed.');return;}const i=next++,row=document.createElement('div');row.className='border rounded p-2 d-flex flex-wrap align-items-center gap-2 offer-upload-row';row.innerHTML='<input type="file" name="offer_images['+i+']" accept="image/*" class="form-control" style="flex:1 1 220px"><textarea name="offer_descriptions['+i+']" class="form-control" rows="2" maxlength="1000" placeholder="Description for this image" style="flex:2 1 260px"></textarea><button type="button" class="btn btn-outline-danger btn-sm remove-offer-row">Remove</button>';row.querySelector('.remove-offer-row').addEventListener('click',()=>row.remove());rows.appendChild(row);};add.addEventListener('click',addRow);})();
     </script>
 @endpush

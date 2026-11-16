@@ -143,7 +143,7 @@
                                 @if ($product->productImages->count())
                                     <div class="mb-0">
                                         <label class="form-label fw-semibold">Current Gallery Images</label>
-                                        <div class="d-flex flex-wrap gap-3">
+                                        <div class="d-flex flex-column gap-2">
                                             @foreach ($product->productImages as $image)
                                                 <div class="position-relative">
                                                     <img src="{{ asset('storage/' . $image->image_path) }}" style="width:90px;height:90px;object-fit:cover;border-radius:6px;">
@@ -424,8 +424,9 @@
                                         <label class="form-label fw-semibold">Current Offer Images</label>
                                         <div class="d-flex flex-wrap gap-3">
                                             @foreach ($product->offerImages as $oimg)
-                                                <div class="offer-existing text-center">
+                                                <div class="offer-existing border rounded p-2 d-flex flex-wrap align-items-center gap-2">
                                                     <img src="{{ asset('storage/' . $oimg->image_path) }}" style="width:90px;height:90px;object-fit:cover;border-radius:6px;">
+                                                    <textarea class="form-control form-control-sm" style="flex:1 1 260px" name="existing_offer_descriptions[{{ $oimg->id }}]" rows="2" maxlength="1000" placeholder="Description for this offer">{{ old('existing_offer_descriptions.' . $oimg->id, $oimg->description) }}</textarea>
                                                     <div class="form-check mt-1 d-flex justify-content-center gap-1">
                                                         <input class="form-check-input offer-remove" type="checkbox" name="remove_offer_images[]" value="{{ $oimg->id }}" id="rm_offer_{{ $oimg->id }}">
                                                         <label class="form-check-label small text-danger" for="rm_offer_{{ $oimg->id }}">Remove</label>
@@ -437,13 +438,12 @@
                                 @endif
 
                                 <div class="mb-0">
-                                    <label for="offer_images" class="form-label">Add Offer Images (total max 5)</label>
-                                    <input type="file" name="offer_images[]" id="offer_images" accept="image/*" multiple
-                                           class="form-control @error('offer_images') is-invalid @enderror">
-                                    <small class="text-muted">Proti image max 2MB</small>
+                                    <label class="form-label">Add Offer Images (total max 5)</label>
+                                    <div id="offerRows" class="d-flex flex-column gap-2"></div>
+                                    <button type="button" class="btn btn-outline-primary btn-sm mt-2" id="addOfferRow">+ Add offer image</button>
+                                    <small class="text-muted d-block mt-1">Each row contains one image and its description. Image max 2MB.</small>
                                     @error('offer_images') <div class="invalid-feedback d-block">{{ $message }}</div> @enderror
                                     @error('offer_images.*') <div class="invalid-feedback d-block">{{ $message }}</div> @enderror
-                                    <div id="offerPreview" class="d-flex flex-wrap gap-2 mt-2"></div>
                                 </div>
                             </div>
                         </div>
@@ -936,38 +936,7 @@
         })();
     </script>
 
-        <script>
-        (function () {
-            var input = document.getElementById('offer_images');
-            if (!input) return;
-
-            var box = document.getElementById('offerPreview');
-            var max = 5;
-
-            function remaining() {
-                var existing = document.querySelectorAll('.offer-existing').length;
-                var removed  = document.querySelectorAll('.offer-remove:checked').length;
-                return max - (existing - removed);
-            }
-
-            function render() {
-                box.innerHTML = '';
-                Array.prototype.forEach.call(input.files, function (f) {
-                    var img = document.createElement('img');
-                    img.src = URL.createObjectURL(f);
-                    img.style.cssText = 'width:80px;height:80px;object-fit:cover;border-radius:6px';
-                    box.appendChild(img);
-                });
-            }
-
-            input.addEventListener('change', function () {
-                var left = remaining();
-                if (input.files.length > left) {
-                    alert('Maximum ' + max + ' ta image rakha jabe. Ekhon aro ' + Math.max(left, 0) + ' ta add korte parben.');
-                    input.value = '';
-                }
-                render();
-            });
-        })();
+    <script>
+    (()=>{const rows=document.getElementById('offerRows'),add=document.getElementById('addOfferRow');if(!rows||!add)return;let next=0;const count=()=>document.querySelectorAll('.offer-existing').length-document.querySelectorAll('.offer-remove:checked').length+rows.children.length;const update=()=>add.disabled=count()>=5;const addRow=()=>{if(count()>=5){alert('Maximum 5 offer images allowed.');return;}const i=next++,row=document.createElement('div');row.className='border rounded p-2 d-flex flex-wrap align-items-center gap-2 offer-upload-row';row.innerHTML='<input type="file" name="offer_images['+i+']" accept="image/*" class="form-control" style="flex:1 1 220px"><textarea name="offer_descriptions['+i+']" class="form-control" rows="2" maxlength="1000" placeholder="Description for this image" style="flex:2 1 260px"></textarea><button type="button" class="btn btn-outline-danger btn-sm remove-offer-row">Remove</button>';row.querySelector('.remove-offer-row').addEventListener('click',()=>{row.remove();update();});rows.appendChild(row);update();};add.addEventListener('click',addRow);document.querySelectorAll('.offer-remove').forEach(x=>x.addEventListener('change',update));update();})();
     </script>
 @endpush

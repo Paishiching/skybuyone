@@ -15,8 +15,15 @@ class Review extends Model
         'product_id',
         'customer_id',
         'order_item_id',
+        'customer_name',
+        'customer_email',
+        'rating',
         'comment',
         'status',
+    ];
+
+    protected $casts = [
+        'rating' => 'integer',
     ];
 
     public function product()

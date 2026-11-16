@@ -106,6 +106,8 @@ class ProductController extends Controller
             'sponsored_video_url'        => ['nullable', 'url', 'max:500'],
             'offer_images'               => ['nullable', 'array', 'max:5'],
             'offer_images.*'             => ['image', 'max:2048'],
+            'offer_descriptions'         => ['nullable', 'array', 'max:5'],
+            'offer_descriptions.*'       => ['nullable', 'string', 'max:1000'],
             'emi_plans'                  => ['nullable', 'array', 'max:40'],
             'emi_plans.*.bank_name'      => ['required', 'string', 'max:150'],
             'emi_plans.*.tenure_months'  => ['required', 'integer', 'min:1', 'max:120'],
@@ -271,6 +273,10 @@ class ProductController extends Controller
             'sponsored_video_url'        => ['nullable', 'url', 'max:500'],
             'offer_images'               => ['nullable', 'array', 'max:5'],
             'offer_images.*'             => ['image', 'max:2048'],
+            'offer_descriptions'         => ['nullable', 'array', 'max:5'],
+            'offer_descriptions.*'       => ['nullable', 'string', 'max:1000'],
+            'existing_offer_descriptions'   => ['nullable', 'array'],
+            'existing_offer_descriptions.*' => ['nullable', 'string', 'max:1000'],
             'remove_offer_images'        => ['nullable', 'array'],
             'remove_offer_images.*'      => ['integer'],
             'emi_plans'                  => ['nullable', 'array', 'max:40'],
@@ -297,6 +303,9 @@ class ProductController extends Controller
         DB::beginTransaction();
 
         try {
+            foreach (($validated['existing_offer_descriptions'] ?? []) as $offerId => $description) {
+                $product->offerImages()->whereKey((int) $offerId)->update(['description' => $description]);
+            }
             $oldThumbnail = $product->thumbnail;
             $thumbnailPath = $oldThumbnail;
 
@@ -462,6 +471,7 @@ class ProductController extends Controller
 
             $product->offerImages()->create([
                 'image_path' => $path,
+                'description' => $request->input("offer_descriptions.{$i}"),
                 'sort_order' => $startOrder + $i,
             ]);
         }

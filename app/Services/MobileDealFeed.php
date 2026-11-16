@@ -19,9 +19,9 @@ class MobileDealFeed
     {
         $page = max(1, $page);
 
-        return Cache::remember("mobile_deal_feed.v1.page.{$page}", now()->addMinutes(5), function () use ($page) {
+        return Cache::remember("mobile_deal_feed.v2.page.{$page}", now()->addMinutes(5), function () use ($page) {
             $products = Product::query()
-                ->where('status', true)
+                ->active()
                 ->whereNotNull('slug')
                 ->where('slug', '<>', '')
                 ->where(function ($query) {

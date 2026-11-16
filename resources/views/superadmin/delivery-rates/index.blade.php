@@ -23,6 +23,16 @@
                 </div>
             </div>
 
+            <div class="alert alert-info border-0 shadow-sm">
+                <div class="fw-bold mb-1"><i class="bx bx-info-circle"></i> Product-based delivery setup</div>
+                <ol class="mb-0 ps-3 small">
+                    <li><a href="{{ route('superadmin.shipping-zones.index') }}" class="alert-link">Create delivery zones</a>: add the exact local region names <code>Khulna City</code>, <code>Khulna - Doulotpur</code>, <code>Khulna Fultola</code>, <code>Jessore - Nowapara</code> to one zone. Create an “Outside Khulna” zone and put <code>OTHERS</code> in its regions for the fallback.</li>
+                    <li>Click <b>Add Rate</b>, choose the zone, then set category, subcategory or a product-name/specification keyword (for example <code>43</code> or <code>double door</code>) and the charge.</li>
+                    <li>Create a separate rate for every product size/type in each zone. Leave product matching blank only for a general zone-wide fallback rate.</li>
+                </ol>
+                <div class="small mt-2">Specific product rates are charged per unit. A zone-wide fallback rate is charged once for unmatched cart items.</div>
+            </div>
+
             @if (session('success'))
                 <div class="alert alert-success alert-dismissible fade show" role="alert">
                     {{ session('success') }}
@@ -96,6 +106,7 @@
                                 <th>ID#</th>
                                 <th>Name</th>
                                 <th>Zone</th>
+                                <th>Applies to</th>
                                 <th>Rate</th>
                                 <th>Created</th>
                                 <th class="text-end">Actions</th>
@@ -107,6 +118,13 @@
                                     <td>#{{ $rate->id }}</td>
                                     <td class="fw-bold">{{ $rate->name }}</td>
                                     <td>{{ $rate->shippingZone->name ?? '—' }}</td>
+                                    <td class="small">
+                                        @if($rate->category || $rate->subCategory || $rate->product_keyword)
+                                            {{ $rate->category->name ?? 'Any category' }}{{ $rate->subCategory ? ' › ' . $rate->subCategory->name : '' }}{{ $rate->product_keyword ? ' · contains: ' . $rate->product_keyword : '' }}
+                                        @else
+                                            <span class="text-muted">Zone default</span>
+                                        @endif
+                                    </td>
                                     <td>{{ number_format($rate->rate, 2) }}</td>
                                     <td class="small text-muted">{{ $rate->created_at->format('d M Y') }}</td>
                                     <td class="text-end">

@@ -6,7 +6,7 @@ use Illuminate\Database\Eloquent\Model;
 
 class ProductOfferImage extends Model
 {
-    protected $fillable = ['product_id', 'image_path', 'sort_order'];
+    protected $fillable = ['product_id', 'image_path', 'description', 'sort_order'];
 
     public function product()
     {

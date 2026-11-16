@@ -119,12 +119,13 @@
                 <div class="eb-sec-head">
                     <h2>Hot Deals</h2>
                 </div>
-                <div class="eb-prod-marquee" style="--prod-dur: {{ max(20, $hotDeals->count() * 4) }}s">
+                <div class="eb-prod-marquee" style="--prod-dur: {{ max(20, $hotDeals->count() * 24) }}s">
                     <div class="eb-prod-track">
-                        @foreach([false, true] as $duplicate)
+                        @foreach(range(1, 12) as $copy)
+                            @php($duplicate = $copy > 6)
                             <div class="eb-prod-group" @if($duplicate) aria-hidden="true" @endif>
                                 @foreach($hotDeals as $product)
-                                    @include('frontend.partials.product-card', ['product' => $product, 'duplicate' => $duplicate])
+                                    @include('frontend.partials.product-card', ['product' => $product, 'duplicate' => $duplicate, 'showChatNow' => true])
                                 @endforeach
                             </div>
                         @endforeach
@@ -145,12 +146,13 @@
                         <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 2l4 4-4 4"/></svg>
                     </a>
                 </div>
-                <div class="eb-prod-marquee" style="--prod-dur: {{ max(20, $category->sectionProducts->count() * 4) }}s">
+                <div class="eb-prod-marquee" style="--prod-dur: {{ max(20, $category->sectionProducts->count() * 24) }}s">
                     <div class="eb-prod-track">
-                        @foreach([false, true] as $duplicate)
+                        @foreach(range(1, 12) as $copy)
+                            @php($duplicate = $copy > 6)
                             <div class="eb-prod-group" @if($duplicate) aria-hidden="true" @endif>
                                 @foreach($category->sectionProducts as $product)
-                                    @include('frontend.partials.product-card', ['product' => $product, 'duplicate' => $duplicate])
+                                    @include('frontend.partials.product-card', ['product' => $product, 'duplicate' => $duplicate, 'showChatNow' => true])
                                 @endforeach
                             </div>
                         @endforeach

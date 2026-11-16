@@ -168,6 +168,7 @@ Route::prefix('superadmin')->name('superadmin.')->middleware(['auth', 'route.per
     // Delivery
     Route::resource('couriers', CourierController::class);
     Route::resource('shipping-zones', ShippingZoneController::class);
+    Route::get('delivery-rates/match-options', [DeliveryRateController::class, 'matchOptions'])->name('delivery-rates.match-options');
     Route::resource('delivery-rates', DeliveryRateController::class);
     Route::get('shipment-tracking', [ShipmentTrackingController::class, 'index'])->name('shipment-tracking.index');
     Route::get('shipment-tracking/{shipment}', [ShipmentTrackingController::class, 'show'])->name('shipment-tracking.show');

@@ -4,5 +4,5 @@
 @php $colClass = $colClass ?? 'col-6 col-sm-6 col-md-4 col-xl-3'; @endphp
 
 <div class="{{ $colClass }} eb-shop-col">
-    @include('frontend.partials.product-card', ['product' => $product])
+    @include('frontend.partials.product-card', ['product' => $product, 'showChatNow' => true])
 </div>

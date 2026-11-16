@@ -328,6 +328,11 @@ class Product extends Model
         return $this->hasMany(Review::class, 'product_id');
     }
 
+    public function questions()
+    {
+        return $this->hasMany(ProductQuestion::class, 'product_id')->latest();
+    }
+
     public function productVideos()
     {
         return $this->hasMany(ProductVideo::class, 'product_id');

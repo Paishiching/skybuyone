@@ -20,6 +20,9 @@
 
     $detail   = route('products.details', $product->slug);
     $fallback = asset('frontend/assets/images/imageIcon/image.jpg');
+    $whatsappNumber = preg_replace('/[^0-9]/', '', (string) ($site->whatsapp_number ?? ''));
+    $whatsappMessage = 'Hello, I want to know more about ' . $product->name . ($product->sku ? ' (SKU: ' . $product->sku . ')' : '') . '. ' . $detail;
+    $whatsappUrl = 'https://wa.me/' . $whatsappNumber . '?text=' . rawurlencode($whatsappMessage);
 @endphp
 
 <article class="eb-pc" data-pid="{{ $product->id }}">
@@ -60,6 +63,9 @@
             @endfor
         </span>
         <span class="eb-rate-count">({{ $reviews }})</span>
+        @if($showChatNow ?? false)
+            <a class="eb-pc-chat-now" href="{{ $whatsappUrl }}" target="_blank" rel="noopener noreferrer" aria-label="Chat about {{ $product->name }} on WhatsApp" @if($duplicate ?? false) tabindex="-1" @endif>Chat Now</a>
+        @endif
     </div>
 
     {{-- SKU : rating-er niche alada line, click korle specification popup --}}

@@ -56,6 +56,12 @@ Route::group([], function () {
     Route::get('/categories-index', [CategoryController::class, 'index'])->name('categories.index');
     Route::get('/categories-shop', [CategoryController::class, 'shop'])->name('categories.shop');
     Route::get('/products-details/{product:slug}', [ProductController::class, 'show'])->name('products.details');
+    Route::post('/products-details/{product:slug}/reviews', [ReviewController::class, 'store'])
+        ->middleware('throttle:5,1')
+        ->name('products.reviews.store');
+    Route::post('/products-details/{product:slug}/questions', [ProductController::class, 'storeQuestion'])
+        ->middleware('throttle:5,1')
+        ->name('products.questions.store');
       Route::get('/product-specs', function (\Illuminate\Http\Request $request) {
         $ids = collect(explode(',', (string) $request->query('ids')))
             ->map(fn ($i) => (int) $i)->filter()->unique()->take(100)->values();
@@ -105,6 +111,7 @@ Route::group([], function () {
     Route::get('/policy/support', [PolicyController::class, 'support'])->name('policy.support');
     Route::get('/policy/secure-payment', [PolicyController::class, 'payment'])->name('policy.payment');
     Route::get('/policy/faq', [PolicyController::class, 'faq'])->name('policy.faq');
+    Route::get('/policy/privacy', [PolicyController::class, 'privacy'])->name('policy.privacy');
 
     Route::get('/checkout-index', [CheckoutController::class, 'index'])->name('checkout.index');
     Route::post('/checkout/coupon/apply', [CheckoutController::class, 'applyCoupon'])->name('checkout.coupon.apply');

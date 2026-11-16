@@ -98,8 +98,8 @@ class OrderService
             $address = $this->resolveShippingAddress($data, $customerId);
 
             // ---- ২. Shipping zone + cost বের করা ----
-            $shipping     = $this->shippingService->resolve($address->city);
-            $shippingCost = $shipping['rate'] ? (float) $shipping['rate']->rate : 0.0;
+            $shipping = $this->shippingService->calculateForItems([$address->address_line2, $address->city], $orderLines);
+            $shippingCost = (float) $shipping['shipping_cost'];
 
             // ---- ৩. Totals ক্যালকুলেট ----
             $grandTotal = $subtotal - $discount + $shippingCost;
