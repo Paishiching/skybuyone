@@ -9,7 +9,7 @@
 
 {{-- Inbox preview text --}}
 <div style="display:none;max-height:0;overflow:hidden;opacity:0;">
-    Your verification code is {{ $code }}. It expires in {{ $minutes }} minutes.
+    Your {{ $siteName }} verification code is below. It expires in {{ $minutes }} minutes.
 </div>
 
 <table width="100%" cellpadding="0" cellspacing="0" role="presentation" style="background:#f1f2f8;padding:30px 12px;">
@@ -31,19 +31,19 @@
                 <tr>
                     <td style="padding:10px 32px 8px;color:#2a3582;font-size:15px;line-height:1.7;">
                         <h2 style="margin:10px 0 12px;font-size:20px;color:#2a3582;">Hello!</h2>
-                        <p style="margin:0 0 6px;">Use this 6-digit code to verify your account:</p>
+                        <p style="margin:0 0 6px;">Your {{ $siteName }} verification code is:</p>
                     </td>
                 </tr>
 
-                {{-- OTP code : ek click e puro select hoy --}}
+                {{-- Keep the code as one uninterrupted text node so mail clients can detect it as an OTP. --}}
                 <tr>
                     <td align="center" style="padding:6px 32px 4px;">
-                        <div style="display:inline-block;background:#fff4ec;border:2px dashed #fd6801;border-radius:10px;padding:14px 30px;font-size:34px;font-weight:700;letter-spacing:10px;color:#2a3582;-webkit-user-select:all;user-select:all;cursor:pointer;">{{ $code }}</div>
+                        <span style="display:inline-block;background:#fff4ec;border:2px dashed #fd6801;border-radius:10px;padding:14px 30px;font-family:monospace;font-size:34px;font-weight:700;color:#2a3582;-webkit-user-select:all;user-select:all;">{{ $code }}</span>
                     </td>
                 </tr>
                 <tr>
-                    <td align="center" style="padding:6px 32px 0;color:#6b7280;font-size:12px;">
-                        In Gmail, tap Copy code if shown. Then return to Buydor and tap Paste code.
+                    <td align="center" style="padding:6px 32px 0;color:#6b7280;font-size:12px;line-height:1.6;">
+                        Tap and hold the code to select and copy it. Gmail may also show a Copy code shortcut. Then return to Buydor and tap Paste code.
                     </td>
                 </tr>
 

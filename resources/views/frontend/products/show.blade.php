@@ -4,7 +4,7 @@
 
 @section('content')
     {{-- product-card partial (.eb-pc) er style --}}
-    <link rel="stylesheet" href="{{ asset('/') }}frontend/assets/css/eb-home.css?v=23">
+    <link rel="stylesheet" href="{{ asset('/') }}frontend/assets/css/eb-home.css?v=30">
     {{-- product details page er style --}}
     <link rel="stylesheet" href="{{ asset('/') }}frontend/assets/css/eb-product.css?v=16">
 
@@ -250,6 +250,7 @@
                                     @if($inStock)
                                         <span class="pd-avail">{{ $stockQty }} available</span>
                                     @endif
+                                    <a class="pd-chat-now pd-chat-now--quantity" href="{{ $productChatUrl }}" target="_blank" rel="noopener noreferrer" aria-label="Chat about {{ $product->name }} on WhatsApp"><span>Chat Now</span></a>
                                 </div>
 
                                 <div class="pd-share">
@@ -942,5 +943,8 @@
             }
         })();
     </script>
+
+    {{-- related products : mobile e swipe / auto-slide --}}
+    <script src="{{ asset('/') }}frontend/assets/js/eb-marquee.js?v=2"></script>
 
 @endsection

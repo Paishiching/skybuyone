@@ -2,9 +2,7 @@
 
 Hello,
 
-Use this 6-digit code to verify your Buydor account:
-
-{{ $code }}
+Your {{ $siteName }} verification code is: {{ $code }}
 
 This code expires in {{ $minutes }} minutes. If you did not request it, you can ignore this email.
 

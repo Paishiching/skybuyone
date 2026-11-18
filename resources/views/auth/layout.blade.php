@@ -1,6 +1,27 @@
 @php
-    // Header navy, tai white-text logo (logo) age, na thakle logo_dark
-    $authLogoPth = isset($site) ? ($site->logo ?: $site->logo_dark) : null;
+    // Header navy, tai white-text logo (logo) age, na thakle logo_dark.
+    // Je file ta server e sotti ache shetai nibe (file na thakle broken icon dekhabe na).
+    $authLogoPth = null;
+    if (isset($site)) {
+        foreach ([$site->logo, $site->logo_dark] as $candidate) {
+            if (empty($candidate)) {
+                continue;
+            }
+            $candidate = ltrim((string) $candidate, '/');
+            $found = file_exists(public_path('storage/' . $candidate));
+            if (! $found) {
+                try {
+                    $found = \Illuminate\Support\Facades\Storage::disk('public')->exists($candidate);
+                } catch (\Throwable $e) {
+                    $found = false;
+                }
+            }
+            if ($found) {
+                $authLogoPth = $candidate;
+                break;
+            }
+        }
+    }
     $authLogo    = $authLogoPth ? asset('storage/' . $authLogoPth) : null;
     $authName    = (isset($site) && $site->site_name) ? $site->site_name : config('app.name', 'Buydor');
     $faviconUrl  = (isset($site) && !empty($site->favicon))
@@ -83,7 +104,8 @@
                 <div class="au-top">
                     <a href="{{ route('homes') }}" style="text-decoration:none;display:inline-block;">
                         @if($authLogo)
-                            <img src="{{ $authLogo }}" alt="{{ $authName }}">
+                            <img src="{{ $authLogo }}" alt="{{ $authName }}" onerror="this.style.display='none';this.nextElementSibling.style.display='inline';">
+                            <span class="au-sitename" style="display:none">{{ $authName }}</span>
                         @else
                             <span class="au-sitename">{{ $authName }}</span>
                         @endif

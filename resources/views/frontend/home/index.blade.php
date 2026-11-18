@@ -4,7 +4,7 @@
 
 @section('content')
 
-    <link rel="stylesheet" href="{{ asset('/') }}frontend/assets/css/eb-home.css?v=23">
+    <link rel="stylesheet" href="{{ asset('/') }}frontend/assets/css/eb-home.css?v=30">
 
     {{-- ================= HERO : main slider + side sliders (desktop 2 tile, mobile 4 tile) ================= --}}
     @php
@@ -253,6 +253,8 @@
             });
         });
     </script>
+
+    <script src="{{ asset('/') }}frontend/assets/js/eb-marquee.js?v=1"></script>
 
     @include('frontend.partials.static-area')
 

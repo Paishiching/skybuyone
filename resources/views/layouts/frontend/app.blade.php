@@ -537,7 +537,7 @@
 <!-- cart popup end -->
 
 <!-- Main Activation JS -->
- @include('frontend.partials.spec-popover')
+ {{-- @include('frontend.partials.spec-popover') --}}
  
 <script src="{{asset('/')}}frontend/assets/js/main.js"></script>
 @stack('scripts')

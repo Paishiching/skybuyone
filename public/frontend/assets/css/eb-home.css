@@ -290,3 +290,139 @@ a.eb-feat:hover h4{color:var(--eb-orange)}
     .eb-seo{padding:24px 0 30px}
     .eb-seo p,.eb-seo li{font-size:14px;text-align:left}
 }
+
+/* =====================================================================
+   Product card v2 : SKU + price + button ek card er vitore, hover e spec panel
+   (ei block ta file er sheshe thakte hobe, upor er .eb-pc rule gulo override kore)
+   ===================================================================== */
+.eb-pc{padding:0;overflow:visible;display:block;align-self:flex-start;background:transparent;border-radius:12px}
+.eb-pc:hover,.eb-pc:focus-within{transform:none;box-shadow:none;z-index:60}
+.eb-pc-body{position:relative;background:#fff;border-radius:12px;padding:12px 14px 12px;display:flex;flex-direction:column;transition:box-shadow .25s ease}
+.eb-pc:hover .eb-pc-body,.eb-pc:focus-within .eb-pc-body{box-shadow:0 10px 26px rgba(var(--eb-navy-rgb),.12)}
+
+.eb-pc-actions{top:10px;right:10px}
+.eb-pc-img{height:170px;margin:30px 0 10px}
+
+.eb-pc-name{margin:0 0 4px;font-size:15px;line-height:22px;height:44px}
+.eb-pc-brand{font-size:13px;line-height:18px;height:18px;color:rgba(var(--eb-navy-rgb),.55);margin-bottom:6px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+
+.eb-pc-stock{display:flex;align-items:center;gap:6px;font-size:14px;font-weight:600;line-height:20px;height:20px;margin-bottom:6px}
+.eb-pc-stock svg{width:16px;height:16px}
+.eb-pc-stock.is-in{color:#1c1c1c}
+.eb-pc-stock.is-in svg{color:var(--eb-orange)}
+.eb-pc-stock.is-out{color:#c0392b}
+
+.eb-pc-price{display:flex;align-items:baseline;flex-wrap:nowrap;gap:6px;min-height:28px;margin-bottom:6px;white-space:nowrap}
+.eb-pc-old{font-size:13px;color:rgba(var(--eb-navy-rgb),.55);text-decoration:line-through}
+.eb-pc-now{font-size:18px;font-weight:700;color:var(--eb-orange);line-height:1.2}
+.eb-pc-vat{font-size:11px;color:rgba(var(--eb-navy-rgb),.6)}
+
+.eb-pc-rate{margin-bottom:8px}
+
+.eb-pc-addcart{display:flex;align-items:center;justify-content:center;height:38px;border-radius:6px;background:var(--eb-orange);color:#fff!important;font-size:13px;font-weight:700;transition:background .2s;cursor:pointer}
+.eb-pc-addcart:hover{background:var(--eb-navy);color:#fff}
+
+.eb-pc-sku{margin-top:10px;font-size:13px;font-weight:700;color:var(--eb-navy);line-height:18px;height:18px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.eb-pc-sku span{font-weight:400;color:rgba(var(--eb-navy-rgb),.5)}
+
+/* spec panel : card er niche overlay hoye khole */
+.eb-pc-specs{display:none;position:absolute;left:0;right:0;top:100%;background:#fff;border-radius:0 0 12px 12px;padding:10px 14px 14px;box-shadow:0 14px 26px rgba(var(--eb-navy-rgb),.14);border-top:1px solid var(--eb-line);max-height:300px;overflow:hidden;z-index:61}
+.eb-pc-specs .eb-pcs-row{display:block;margin:0 0 3px;padding:0;font-size:13px;font-weight:400;line-height:1.5;letter-spacing:0;text-transform:none;color:rgba(var(--eb-navy-rgb),.6)}
+.eb-pc-specs .eb-pcs-row b{color:var(--eb-navy);font-weight:500;font-size:inherit;letter-spacing:0}
+/* prothome 5ta spec, baki gulo dot click korle */
+.eb-pc-specs .eb-pcs-more{display:none}
+.eb-pc-specs.is-expanded .eb-pcs-more{display:block}
+.eb-pc-specs.is-expanded{max-height:320px;overflow-y:auto;scrollbar-width:thin}
+.eb-pcs-dots{display:flex;align-items:center;justify-content:center;gap:4px;width:100%;margin:4px 0 0;padding:6px 0 2px;background:none;border:0;cursor:pointer}
+.eb-pcs-dots span{width:5px;height:5px;border-radius:50%;background:var(--eb-navy)}
+.eb-pcs-dots:hover span{background:var(--eb-orange)}
+.eb-pc-specs.is-expanded .eb-pcs-dots{display:none}
+@media (hover:hover){
+    .eb-pc:hover .eb-pc-specs,.eb-pc:focus-within .eb-pc-specs{display:block}
+    .eb-pc:hover .eb-pc-body,.eb-pc:focus-within .eb-pc-body{border-radius:12px 12px 0 0}
+}
+
+/* marquee overflow-y:hidden e panel clip hoto : hover e niche extra jayga dei, margin diye layout shift thamai */
+.eb-prod-group{align-items:flex-start}
+@media (hover:hover){
+    .eb-prod-marquee:hover,.eb-prod-marquee:focus-within{padding-bottom:340px;margin-bottom:-330px}
+}
+
+/* click / tap korle open (mobile + touch + desktop e pin) : JS .is-open ar marquee te .spec-open dey */
+.eb-pc.is-open{z-index:60}
+.eb-pc.is-open .eb-pc-specs{display:block}
+.eb-pc.is-open .eb-pc-body{border-radius:12px 12px 0 0;box-shadow:0 10px 26px rgba(var(--eb-navy-rgb),.12)}
+.eb-prod-marquee.spec-open{padding-bottom:340px;margin-bottom:-330px;z-index:70}
+.eb-prod-marquee.spec-open .eb-prod-track{animation-play-state:paused}
+.eb-pc-body{cursor:pointer}
+.eb-pc-body a{cursor:pointer}
+
+/* mobile : tap korle spec panel desktop er moto card er niche overlay hoye khole (niche er product sore na) */
+@media (max-width:767px){
+    .eb-pc,.eb-home-prod-marquee .eb-pc{padding:0}
+    .eb-pc-body{padding:10px 9px 10px}
+    .eb-pc-img,.eb-home-prod-marquee .eb-pc-img{height:clamp(120px,38vw,160px);margin-top:28px}
+    .eb-pc-name,.eb-home-prod-marquee .eb-pc-name{font-size:13px;line-height:19px;height:38px}
+    .eb-pc-now{font-size:16px}
+    .eb-pc-addcart{height:34px;font-size:12px}
+    .eb-pc.is-open .eb-pc-specs{padding:8px 10px 12px}
+    .eb-pc-specs .eb-pcs-row{font-size:12px}
+}
+
+/* =====================================================================
+   MOBILE FIX v29 : product card responsive
+   - "incl. VAT" ar "Out of stock" hide
+   - price row card er vitore thakbe (overflow nai)
+   - product image card er majkhane (horizontal + vertical)
+   - review (star + count) boro
+   (ei block shobar sheshe thakte hobe)
+   ===================================================================== */
+@media (max-width:767px){
+    /* hide */
+    .eb-pc-vat,
+    .eb-pc-stock,
+    .eb-pc-stock.is-out{display:none!important}
+
+    /* price : card er baire jabe na */
+    .eb-pc-price,
+    .eb-home-prod-marquee .eb-pc-price{flex-wrap:wrap;align-items:baseline;gap:2px 8px;min-height:0;margin-bottom:6px;white-space:normal}
+    .eb-pc-old,
+    .eb-home-prod-marquee .eb-pc-old{font-size:12px}
+    .eb-pc-now,
+    .eb-home-prod-marquee .eb-pc-now{font-size:17px;line-height:1.25}
+
+    /* product image : majkhane */
+    .eb-pc-img,
+    .eb-home-prod-marquee .eb-pc-img{display:flex;align-items:center;justify-content:center;width:100%;height:clamp(130px,40vw,170px);margin:30px 0 10px;padding:0;text-align:center}
+    .eb-pc-img a{display:flex;align-items:center;justify-content:center;width:100%;height:100%}
+    .eb-pc-img img,
+    .eb-home-prod-marquee .eb-pc-img img{display:block;margin:0 auto;width:auto;height:auto;max-width:100%;max-height:100%;object-fit:contain;object-position:center center}
+
+    /* review : boro */
+    .eb-pc-rate,
+    .eb-home-prod-marquee .eb-pc-rate{gap:5px;min-height:22px;margin-bottom:8px;align-items:center}
+    .eb-pc-rate .eb-stars,
+    .eb-home-prod-marquee .eb-pc-rate .eb-stars{gap:1px}
+    .eb-pc-rate .eb-stars svg,
+    .eb-home-prod-marquee .eb-pc-rate .eb-stars svg{width:14px;height:14px;flex:0 0 14px}
+    .eb-pc-rate .eb-rate-count,
+    .eb-home-prod-marquee .eb-pc-rate .eb-rate-count{font-size:13px;line-height:1}
+}
+@media (max-width:380px){
+    .eb-pc-rate .eb-stars svg,
+    .eb-home-prod-marquee .eb-pc-rate .eb-stars svg{width:13px;height:13px;flex-basis:13px}
+    .eb-pc-rate .eb-rate-count,
+    .eb-home-prod-marquee .eb-pc-rate .eb-rate-count{font-size:12px}
+    .eb-pc-now,
+    .eb-home-prod-marquee .eb-pc-now{font-size:16px}
+}
+
+/* =====================================================================
+   SCROLL FIX v30 : desktop + mobile e dane-bame scroll / swipe / drag
+   - CSS transform animation bondho (auto-slide ekhon eb-marquee.js e scrollLeft diye hoy)
+   - touch-action:pan-y soriye horizontal swipe cholte deya hoilo
+   ===================================================================== */
+.eb-prod-track{animation:none!important;transform:none!important;will-change:auto}
+.eb-prod-marquee{touch-action:auto;scroll-behavior:auto;overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}
+.eb-prod-marquee.eb-mouse-dragging{cursor:grabbing;user-select:none;-webkit-user-select:none}
+.eb-prod-marquee img{-webkit-user-drag:none;user-select:none;-webkit-user-select:none}
