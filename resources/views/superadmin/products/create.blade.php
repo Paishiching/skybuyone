@@ -134,13 +134,13 @@
                         </div>
                         <!-- /Product Images -->
 
-                        <!-- Variants: Color & Size -->
+                        <!-- Variants: Color & Size + Other Attributes -->
                         <div class="card border-0 shadow-sm" id="attributeCard">
                             <div class="card-body p-4">
                                 <h5 class="card-title d-flex align-items-center gap-2">
-                                    <i class="bx bx-palette text-primary"></i> Color & Size
+                                    <i class="bx bx-palette text-primary"></i> Color, Size & Attributes
                                 </h5>
-                                <p class="text-muted small mb-3">Select the colors and sizes available for this product (optional).</p>
+                                <p class="text-muted small mb-3">Select the colors, sizes and other attributes (e.g. Capacity) available for this product (optional).</p>
                                 <hr/>
 
                                 <div class="row g-3">
@@ -151,7 +151,6 @@
                                                 <div class="form-check">
                                                     <input class="form-check-input" type="checkbox" name="colors[]" value="{{ $color->id }}" id="color_{{ $color->id }}"
                                                         {{ in_array($color->id, old('colors', [])) ? 'checked' : '' }}>
-
                                                     <label class="form-check-label" for="color_{{ $color->id }}">{{ $color->value }}</label>
                                                 </div>
                                             @empty
@@ -173,10 +172,31 @@
                                             @endforelse
                                         </div>
                                     </div>
+
+                                    {{-- Capacity ar baki shob attribute --}}
+                                    @foreach($otherAttributes ?? [] as $attr)
+                                        <div class="col-md-6">
+                                            <label class="form-label fw-semibold">{{ $attr->name }}</label>
+                                            <div class="border rounded p-3 d-flex flex-wrap gap-3 bg-light">
+                                                @forelse($attr->attributeValues as $val)
+                                                    <div class="form-check">
+                                                        <input class="form-check-input" type="checkbox"
+                                                            name="other_attributes[{{ $attr->id }}][]"
+                                                            value="{{ $val->id }}"
+                                                            id="attr_{{ $attr->id }}_{{ $val->id }}"
+                                                            {{ in_array($val->id, old('other_attributes.' . $attr->id, [])) ? 'checked' : '' }}>
+                                                        <label class="form-check-label" for="attr_{{ $attr->id }}_{{ $val->id }}">{{ $val->value }}</label>
+                                                    </div>
+                                                @empty
+                                                    <span class="text-muted small">No {{ strtolower($attr->name) }} values added yet</span>
+                                                @endforelse
+                                            </div>
+                                        </div>
+                                    @endforeach
                                 </div>
                             </div>
                         </div>
-                        <!-- /Color & Size -->
+                        <!-- /Color & Size + Other Attributes -->
 
                         <!-- Unit Variants -->
                         <div class="card border-0 shadow-sm" id="variantCard">

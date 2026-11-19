@@ -3,7 +3,10 @@
 namespace App\Http\Controllers\Frontend;
 
 use App\Http\Controllers\Controller;
+use App\Models\Attribute;
+use App\Models\AttributeValue;
 use App\Models\CartItem;
+use App\Models\ProductAttribute;
 use App\Services\CartService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
@@ -43,6 +46,8 @@ class CartController extends Controller
             'product_id' => ['required', 'integer', 'exists:products,id'],
             'variant_id' => ['nullable', 'integer', 'exists:product_variants,id'],
             'quantity'   => ['nullable', 'integer', 'min:1'],
+            'selected_attributes'   => ['nullable', 'array'],
+            'selected_attributes.*' => ['nullable', 'string', 'max:120'],
             'ac_spec' => ['nullable', 'array'],
             'ac_spec.capacity' => ['required_with:ac_spec', 'string', 'max:80'],
             'ac_spec.btu' => ['nullable', 'integer', 'min:0', 'max:100000'],
@@ -63,6 +68,23 @@ class CartController extends Controller
                 $validated['quantity'] ?? 1,
                 $validated['ac_spec'] ?? null
             );
+
+            // Capacity ar baki attribute : kichu select na korle prothom value-ta-i hobe
+            $selected = $this->cleanSelectedAttributes(
+                (int) $validated['product_id'],
+                $validated['selected_attributes'] ?? null
+            );
+
+            if ($selected) {
+                $line = $this->cartService->getCartItems()
+                    ->where('product_id', (int) $validated['product_id'])
+                    ->where('variant_id', $validated['variant_id'] ?? null)
+                    ->first();
+
+                if ($line) {
+                    $line->update(['selected_attributes' => $selected]);
+                }
+            }
 
             if ($request->expectsJson()) {
                 return response()->json([
@@ -85,6 +107,48 @@ class CartController extends Controller
 
             return back()->with('error', 'Could not add this product to your cart.');
         }
+    }
+
+    /**
+     * Customer-er pathano selected attribute (Capacity etc.) ke product-er asol value-r sathe milay.
+     * Vul/faka thakle oi attribute-er prothom value boshe. Color/Size ekhane ashe na.
+     * Return shape: ['Capacity' => '1.5 ton']
+     */
+    private function cleanSelectedAttributes(int $productId, ?array $selected): ?array
+    {
+        $rows = ProductAttribute::where('product_id', $productId)
+            ->get(['attribute_id', 'attribute_value_id']);
+
+        if ($rows->isEmpty()) {
+            return null;
+        }
+
+        $attrNames = Attribute::whereIn('id', $rows->pluck('attribute_id')->unique())
+            ->whereNotIn('name', ['Color', 'Size'])
+            ->pluck('name', 'id');
+
+        $attrValues = AttributeValue::whereIn('id', $rows->pluck('attribute_value_id')->unique())
+            ->pluck('value', 'id');
+
+        $allowed = [];
+        foreach ($rows as $row) {
+            $name  = $attrNames[$row->attribute_id] ?? null;
+            $value = $attrValues[$row->attribute_value_id] ?? null;
+
+            if ($name !== null && $value !== null) {
+                $allowed[$name][] = $value;
+            }
+        }
+
+        $clean = [];
+        foreach ($allowed as $name => $values) {
+            $values = array_values(array_unique($values));
+            $pick   = $selected[$name] ?? null;
+
+            $clean[$name] = in_array($pick, $values, true) ? $pick : $values[0];
+        }
+
+        return $clean ?: null;
     }
 
     public function updateAcSpec(Request $request)

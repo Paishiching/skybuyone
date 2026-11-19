@@ -18,12 +18,14 @@ class CartItem extends Model
         'quantity',
         'price',
         'ac_spec',
+        'selected_attributes',
     ];
 
     protected $casts = [
-        'quantity' => 'integer',
-        'price'    => 'decimal:2',
-        'ac_spec'  => 'array',
+        'quantity'            => 'integer',
+        'price'               => 'decimal:2',
+        'ac_spec'             => 'array',
+        'selected_attributes' => 'array',
     ];
 
     public function cart()

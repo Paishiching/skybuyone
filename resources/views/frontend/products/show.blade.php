@@ -69,6 +69,41 @@
             $productCapacityText = $capacityMatch[0];
         }
 
+        // Capacity ar baki attribute (Color/Size chhara) : product_attributes table theke
+        $extraAttrGroups = collect();
+        $paRows = \App\Models\ProductAttribute::where('product_id', $product->id)
+            ->get(['attribute_id', 'attribute_value_id']);
+
+        if ($paRows->isNotEmpty()) {
+            $extraAttributes = \App\Models\Attribute::whereIn('id', $paRows->pluck('attribute_id')->unique())
+                ->whereNotIn('name', ['Color', 'Size'])
+                ->get()
+                ->keyBy('id');
+            $extraValues = \App\Models\AttributeValue::whereIn('id', $paRows->pluck('attribute_value_id'))
+                ->get()
+                ->keyBy('id');
+
+            $extraAttrGroups = $paRows->groupBy('attribute_id')
+                ->map(function ($rows, $attrId) use ($extraAttributes, $extraValues) {
+                    $attr = $extraAttributes->get($attrId);
+                    if (! $attr) {
+                        return null;
+                    }
+
+                    return [
+                        'name'   => $attr->name,
+                        'values' => $rows
+                            ->map(fn ($r) => optional($extraValues->get($r->attribute_value_id))->value)
+                            ->filter()
+                            ->unique()
+                            ->values()
+                            ->all(),
+                    ];
+                })
+                ->filter(fn ($g) => $g && count($g['values']))
+                ->values();
+        }
+
         $starSvg  = '<svg viewBox="0 0 24 24"><path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4 6.1 20.5l1.2-6.5L2.5 9.4l6.6-.9z"/></svg>';
         $shareUrl = urlencode(url()->current());
         $whatsappNumber = preg_replace('/[^0-9]/', '', (string) ($site->whatsapp_number ?? ''));
@@ -203,11 +238,55 @@
                                 <div class="pd-short">{!! $product->short_description !!}</div>
                             @endif
 
-                            @if($isAcProduct)
-                                <div class="pd-tonnage-entry">
-                                    <div><span class="pd-tonnage-eyebrow">AC ROOM GUIDE</span><strong>Tonnage Calculation</strong><small id="tonnagePersistentResult">Get an estimated AC capacity for your room</small></div>
-                                    <button type="button" id="openTonnageCalculator" aria-haspopup="dialog" aria-controls="tonnageCalculatorDialog">Calculate <span aria-hidden="true">›</span></button>
+                            {{-- Capacity (left half) + Tonnage Calculation (right half) --}}
+                            @if($isAcProduct || $extraAttrGroups->count())
+                                <div class="pd-ac-row">
+                                    {{-- Capacity ar baki attribute --}}
+                                    @foreach($extraAttrGroups as $group)
+                                        <div class="pd-ac-half pd-ac-capacity pd-variant">
+                                            <span class="pd-label">{{ $group['name'] }}</span>
+                                            <div class="pd-sizes pd-attr-group" data-attr-name="{{ $group['name'] }}">
+                                                @foreach($group['values'] as $i => $val)
+                                                    <button type="button" class="pd-attr-opt {{ $i === 0 ? 'is-selected' : '' }}">{{ $val }}</button>
+                                                @endforeach
+                                            </div>
+                                        </div>
+                                    @endforeach
+
+                                    @if($isAcProduct)
+                                        <div class="pd-ac-half">
+                                            <div class="pd-tonnage-entry">
+                                                <div><span class="pd-tonnage-eyebrow">AC ROOM GUIDE</span><strong>Tonnage Calculation</strong><small id="tonnagePersistentResult">Get an estimated AC capacity for your room</small></div>
+                                                <button type="button" id="openTonnageCalculator" aria-haspopup="dialog" aria-controls="tonnageCalculatorDialog">Calculate <span aria-hidden="true">›</span></button>
+                                            </div>
+                                        </div>
+                                    @endif
                                 </div>
+
+                                <style>
+                                    .pd-ac-row{display:flex;flex-wrap:wrap;gap:14px;margin:14px 0}
+                                    .pd-ac-half{flex:1 1 calc(50% - 7px);min-width:0}
+                                    .pd-ac-capacity{padding:14px 16px;border:1px solid var(--pd-line);border-radius:10px;background:#fff}
+                                    .pd-ac-capacity .pd-label{display:block;margin-bottom:10px}
+                                    .pd-ac-row .pd-tonnage-entry{margin:0;height:100%;flex-wrap:wrap}
+                                    .pd-ac-row .pd-tonnage-entry small{max-width:100%}
+                                    .pd-attr-opt{min-width:42px;height:36px;padding:0 12px;border:1px solid var(--pd-line);border-radius:8px;background:#fff;color:var(--pd-navy);font-size:13px;font-weight:600;cursor:pointer;transition:all .2s}
+                                    .pd-attr-opt:hover{border-color:var(--pd-orange);color:var(--pd-orange)}
+                                    .pd-attr-opt.is-selected{background:var(--pd-navy);border-color:var(--pd-navy);color:#fff}
+                                    @media (max-width:575px){
+                                        .pd-ac-half{flex:1 1 100%}
+                                    }
+                                </style>
+                                <script>
+                                    document.querySelectorAll('.pd-attr-group').forEach(function (group) {
+                                        group.querySelectorAll('.pd-attr-opt').forEach(function (btn) {
+                                            btn.addEventListener('click', function () {
+                                                group.querySelectorAll('.pd-attr-opt').forEach(function (x) { x.classList.remove('is-selected'); });
+                                                btn.classList.add('is-selected');
+                                            });
+                                        });
+                                    });
+                                </script>
                             @endif
 
                             {{-- color / size --}}
@@ -768,6 +847,17 @@
             });
             updateTotalPrice();
 
+            // ---------- Capacity etc. : selected (na korle prothom) value ----------
+            function collectSelectedAttributes() {
+                var out = {};
+                document.querySelectorAll('.pd-attr-group').forEach(function (group) {
+                    var sel = group.querySelector('.pd-attr-opt.is-selected') || group.querySelector('.pd-attr-opt');
+                    var name = group.getAttribute('data-attr-name');
+                    if (sel && name) out[name] = sel.textContent.trim();
+                });
+                return out;
+            }
+
             // ---------- Cart helpers ----------
             function addToCart(productId, qty) {
                 return fetch("{{ route('cart.add') }}", {
@@ -781,6 +871,7 @@
                         product_id: productId,
                         variant_id: null, // variant selector backend e connect hole ekhane variant_id boshbe
                         quantity: qty,
+                        selected_attributes: collectSelectedAttributes(),
                         ac_spec: window.productAcSpec || null
                     })
                 }).then(function (res) { return res.json(); });
