@@ -84,13 +84,13 @@ class CartService
                 $existing = CartItem::where('cart_id', $customerCart->id)
                     ->where('product_id', $item->product_id)
                     ->where('variant_id', $item->variant_id)
-                    ->first();
+                    ->get()
+                    ->first(fn (CartItem $candidate) => $this->sameOptions($candidate, $item->ac_spec, $item->selected_attributes));
 
                 if ($existing) {
                     $existing->update([
                         'quantity' => $existing->quantity + $item->quantity,
                         'price'    => $item->price,
-                        'ac_spec'  => $item->ac_spec ?? $existing->ac_spec,
                     ]);
                     $item->delete();
                 } else {
@@ -110,7 +110,13 @@ class CartService
      *
      * @throws \Exception
      */
-    public function addItem(int $productId, ?int $variantId, int $qty = 1, ?array $acSpec = null): CartItem
+    public function addItem(
+        int $productId,
+        ?int $variantId,
+        int $qty = 1,
+        ?array $acSpec = null,
+        ?array $selectedAttributes = null
+    ): CartItem
     {
         $cart = $this->getCurrentCart();
 
@@ -129,7 +135,10 @@ class CartService
         $existingItem = CartItem::where('cart_id', $cart->id)
             ->where('product_id', $productId)
             ->where('variant_id', $variantId)
-            ->first();
+            ->get()
+            ->first(fn (CartItem $candidate) =>
+                $this->sameOptions($candidate, $acSpec, $selectedAttributes)
+            );
 
         $newQty = $qty + ($existingItem->quantity ?? 0);
 
@@ -141,7 +150,8 @@ class CartService
             $existingItem->update([
                 'quantity' => $newQty,
                 'price'    => $unitPrice,
-                'ac_spec'  => $acSpec ?? $existingItem->ac_spec,
+                'ac_spec'  => $acSpec,
+                'selected_attributes' => $selectedAttributes,
             ]);
 
             return $existingItem->fresh();
@@ -154,7 +164,30 @@ class CartService
             'quantity'   => $newQty,
             'price'      => $unitPrice,
             'ac_spec'    => $acSpec,
+            'selected_attributes' => $selectedAttributes,
         ]);
+    }
+
+    private function sameOptions(CartItem $item, ?array $acSpec, ?array $selectedAttributes): bool
+    {
+        return $this->normalizeOptions($item->ac_spec) === $this->normalizeOptions($acSpec)
+            && $this->normalizeOptions($item->selected_attributes) === $this->normalizeOptions($selectedAttributes);
+    }
+
+    private function normalizeOptions(?array $options): array
+    {
+        if (! is_array($options)) {
+            return [];
+        }
+
+        ksort($options);
+        foreach ($options as $key => $value) {
+            if (is_array($value)) {
+                $options[$key] = $this->normalizeOptions($value);
+            }
+        }
+
+        return $options;
     }
 
     public function updateAirConditionerSpec(int $productId, array $acSpec): int

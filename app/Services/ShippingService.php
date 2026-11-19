@@ -36,7 +36,9 @@ class ShippingService
     {
         $resolved = $this->resolve($region);
 
-        return $resolved['rate'] ? (float) $resolved['rate']->rate : 0.0;
+        return $resolved['zone'] && $resolved['rate']
+            ? $this->chargeForZone($resolved['rate'], (int) $resolved['zone']->id)
+            : 0.0;
     }
 
     /**
@@ -51,10 +53,10 @@ class ShippingService
             return ['zone' => null, 'rate' => null, 'shipping_cost' => 0.0, 'breakdown' => []];
         }
 
-        $rates = $zone->shippingRates()->get();
+        $rates = $this->ratesForZone($zone);
         $defaultRate = $rates
             ->filter(fn (ShippingRate $rate) => ! $rate->category_id && ! $rate->sub_category_id && ! trim((string) $rate->product_keyword))
-            ->sortBy('rate')
+            ->sortBy(fn (ShippingRate $rate) => $this->chargeForZone($rate, (int) $zone->id))
             ->first();
 
         $lines = collect($items);
@@ -88,11 +90,14 @@ class ShippingService
                 $keyword = mb_strtolower(trim((string) $rate->product_keyword));
                 return $keyword === '' || str_contains($searchText, $keyword);
             })->filter(fn (ShippingRate $rate) => $rate->category_id || $rate->sub_category_id || trim((string) $rate->product_keyword))
-                ->sortByDesc(fn (ShippingRate $rate) => ($rate->category_id ? 4 : 0) + ($rate->sub_category_id ? 8 : 0) + (trim((string) $rate->product_keyword) !== '' ? 2 : 0))
+                ->sortByDesc(fn (ShippingRate $rate) => (($rate->category_id ? 4 : 0)
+                    + ($rate->sub_category_id ? 8 : 0)
+                    + (trim((string) $rate->product_keyword) !== '' ? 2 : 0)) * 2
+                    + ($rate->alternate_shipping_zone_id ? 1 : 0))
                 ->first();
 
             if ($match) {
-                $lineTotal = (float) $match->rate * $quantity;
+                $lineTotal = $this->chargeForZone($match, (int) $zone->id) * $quantity;
                 $total += $lineTotal;
                 $breakdown[] = ['name' => $match->name, 'amount' => $lineTotal, 'quantity' => $quantity];
             } else {
@@ -102,8 +107,9 @@ class ShippingService
 
         // Existing zone rates remain a single flat fee for the unmatched cart lines.
         if ($hasUnmatchedLines && $defaultRate) {
-            $total += (float) $defaultRate->rate;
-            $breakdown[] = ['name' => $defaultRate->name, 'amount' => (float) $defaultRate->rate, 'quantity' => 1];
+            $defaultCharge = $this->chargeForZone($defaultRate, (int) $zone->id);
+            $total += $defaultCharge;
+            $breakdown[] = ['name' => $defaultRate->name, 'amount' => $defaultCharge, 'quantity' => 1];
         }
 
         return [
@@ -162,7 +168,7 @@ class ShippingService
      */
     protected function pickRate(ShippingZone $zone, ?string $rateName = null): ?ShippingRate
     {
-        $rates = $zone->shippingRates;
+        $rates = $this->ratesForZone($zone);
 
         if ($rateName) {
             $match = $rates->first(fn ($r) => strcasecmp($r->name, $rateName) === 0);
@@ -171,7 +177,30 @@ class ShippingService
             }
         }
 
-        return $rates->sortBy('rate')->first();
+        return $rates->sortBy(fn (ShippingRate $rate) => $this->chargeForZone($rate, (int) $zone->id))->first();
+    }
+
+    private function ratesForZone(ShippingZone $zone)
+    {
+        return ShippingRate::query()
+            ->where(function ($query) use ($zone) {
+                $query->where('shipping_zone_id', $zone->id)
+                    ->orWhere('alternate_shipping_zone_id', $zone->id);
+            })
+            ->get();
+    }
+
+    private function chargeForZone(ShippingRate $rate, int $zoneId): float
+    {
+        if ((int) $rate->shipping_zone_id === $zoneId) {
+            return (float) $rate->rate;
+        }
+
+        if ((int) $rate->alternate_shipping_zone_id === $zoneId && $rate->alternate_rate !== null) {
+            return (float) $rate->alternate_rate;
+        }
+
+        return 0.0;
     }
 
     public function all(): Collection

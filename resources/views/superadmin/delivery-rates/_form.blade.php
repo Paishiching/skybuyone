@@ -1,34 +1,11 @@
 <div class="row">
-    <div class="col-lg-8">
+    <div class="col-12">
         <div class="card mb-3">
             <div class="card-body p-4">
                 <h6 class="mb-3">Rate Information</h6>
 
-                <div class="mb-3">
-                    <label class="form-label">Shipping Zone <span class="text-danger">*</span></label>
-                    <select name="shipping_zone_id" class="form-select @error('shipping_zone_id') is-invalid @enderror" required>
-                        <option value="">-- Select Zone --</option>
-                        @foreach ($zones as $z)
-                            <option value="{{ $z->id }}" {{ (string) old('shipping_zone_id', $rate->shipping_zone_id ?? '') === (string) $z->id ? 'selected' : '' }}>
-                                {{ $z->name }}
-                            </option>
-                        @endforeach
-                    </select>
-                    @error('shipping_zone_id')<div class="invalid-feedback">{{ $message }}</div>@enderror
-                </div>
-
-                <div class="mb-3">
-                    <label class="form-label">Rate Name <span class="text-danger">*</span></label>
-                    <input type="text" name="name"
-                           class="form-control @error('name') is-invalid @enderror"
-                           value="{{ old('name', $rate->name) }}" placeholder="Standard, Express..." maxlength="100" required>
-                    @error('name')<div class="invalid-feedback">{{ $message }}</div>@enderror
-                    <small class="text-muted">Rate এর নাম (যেমনঃ Standard, Express, Same Day)।</small>
-                </div>
-
-                <hr class="my-4">
-                <h6 class="mb-2">Optional product match</h6>
-                <p class="text-muted small">এগুলো ফাঁকা রাখলে rate-টি এই zone-এর সাধারণ fallback rate থাকবে। নির্দিষ্ট product/category-এর জন্য মিলিয়ে দিন।</p>
+                <h6 class="mb-2">Select product first</h6>
+                <p class="text-muted small">First, choose the product or category this delivery charge will apply to.</p>
                 <div class="mb-3">
                     <label class="form-label">Product Category</label>
                     <select name="category_id" class="form-select">
@@ -50,10 +27,10 @@
                     @error('sub_category_id')<div class="text-danger small">{{ $message }}</div>@enderror
                 </div>
                 <div class="mb-3">
-                    <label class="form-label">Product name / specification contains</label>
+                    <label class="form-label">Product name / specification</label>
                     @php($selectedProductMatch = old('product_keyword', $rate->product_keyword ?? ''))
                     <select name="product_keyword" id="productMatchSelect" class="form-select" data-options-url="{{ route('superadmin.delivery-rates.match-options') }}">
-                        <option value="">No keyword — match selected category</option>
+                        <option value="">No specific product — use selected category</option>
                         @foreach($productMatchOptions as $matchOption)
                             <option value="{{ $matchOption }}" {{ $selectedProductMatch === $matchOption ? 'selected' : '' }}>{{ $matchOption }}</option>
                         @endforeach
@@ -62,26 +39,70 @@
                         @endif
                     </select>
                     @error('product_keyword')<div class="text-danger small">{{ $message }}</div>@enderror
-                    <small class="text-muted">Category/subcategory বাছলে সংশ্লিষ্ট product specification ও product name-এর অপশন এখানে আসবে। যে text product-এর name বা specification-এ মেলে, সেই rate লাগবে।</small>
+                    <small class="text-muted">Choose a category or subcategory to load matching product names and specifications.</small>
+                </div>
+
+                <hr class="my-4">
+                <h6 class="mb-2">Delivery rate information</h6>
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">First delivery zone <span class="text-danger">*</span></label>
+                        <select name="shipping_zone_id" class="form-select @error('shipping_zone_id') is-invalid @enderror" required>
+                            <option value="">-- Select Zone --</option>
+                            @foreach ($zones as $z)
+                                <option value="{{ $z->id }}" {{ (string) old('shipping_zone_id', $rate->shipping_zone_id ?? '') === (string) $z->id ? 'selected' : '' }}>
+                                    {{ $z->name }}
+                                </option>
+                            @endforeach
+                        </select>
+                        @error('shipping_zone_id')<div class="invalid-feedback">{{ $message }}</div>@enderror
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">Delivery charge for first zone (BDT) <span class="text-danger">*</span></label>
+                        <input type="number" step="0.01" min="0" name="rate"
+                               class="form-control @error('rate') is-invalid @enderror"
+                               value="{{ old('rate', $rate->rate) }}" placeholder="500" required>
+                        @error('rate')<div class="invalid-feedback">{{ $message }}</div>@enderror
+                    </div>
+
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">Second delivery zone <span class="text-muted">(optional)</span></label>
+                        <select name="alternate_shipping_zone_id" class="form-select @error('alternate_shipping_zone_id') is-invalid @enderror">
+                            <option value="">-- No second zone --</option>
+                            @foreach ($zones as $z)
+                                <option value="{{ $z->id }}" {{ (string) old('alternate_shipping_zone_id', $rate->alternate_shipping_zone_id ?? '') === (string) $z->id ? 'selected' : '' }}>
+                                    {{ $z->name }}
+                                </option>
+                            @endforeach
+                        </select>
+                        @error('alternate_shipping_zone_id')<div class="invalid-feedback">{{ $message }}</div>@enderror
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">Delivery charge for second zone (BDT)</label>
+                        <input type="number" step="0.01" min="0" name="alternate_rate"
+                               class="form-control @error('alternate_rate') is-invalid @enderror"
+                               value="{{ old('alternate_rate', $rate->alternate_rate) }}" placeholder="800">
+                        @error('alternate_rate')<div class="invalid-feedback">{{ $message }}</div>@enderror
+                        <small class="text-muted">Enter a charge whenever you select a second zone.</small>
+                    </div>
                 </div>
 
                 <div class="mb-3">
-                    <label class="form-label">Rate (৳) <span class="text-danger">*</span></label>
-                    <input type="number" step="0.01" min="0" name="rate"
-                           class="form-control @error('rate') is-invalid @enderror"
-                           value="{{ old('rate', $rate->rate) }}" placeholder="60.00" required>
-                    @error('rate')<div class="invalid-feedback">{{ $message }}</div>@enderror
+                    <label class="form-label">Rate Name <span class="text-danger">*</span></label>
+                    <input type="text" name="name"
+                           class="form-control @error('name') is-invalid @enderror"
+                           value="{{ old('name', $rate->name) }}" placeholder="Standard, Express..." maxlength="100" required>
+                    @error('name')<div class="invalid-feedback">{{ $message }}</div>@enderror
+                    <small class="text-muted">For example: Standard, Express, or Same Day.</small>
+                </div>
+
+                <div class="d-flex justify-content-end gap-2 border-top pt-3 mt-4">
+                    <a href="{{ route('superadmin.delivery-rates.index') }}" class="btn btn-light">Cancel</a>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bx bx-save"></i> {{ $rate->exists ? 'Update Rate' : 'Add Rate' }}
+                    </button>
                 </div>
             </div>
-        </div>
-    </div>
-
-    <div class="col-lg-4">
-        <div class="d-grid gap-2">
-            <button type="submit" class="btn btn-primary">
-                <i class="bx bx-save"></i> {{ $rate->exists ? 'Update Rate' : 'Add Rate' }}
-            </button>
-            <a href="{{ route('superadmin.delivery-rates.index') }}" class="btn btn-light">Cancel</a>
         </div>
     </div>
 </div>
@@ -91,6 +112,23 @@ document.addEventListener('DOMContentLoaded', function () {
     var matchSelect = document.getElementById('productMatchSelect');
     var categorySelect = document.querySelector('[name="category_id"]');
     var subCategorySelect = document.querySelector('[name="sub_category_id"]');
+    var firstZoneSelect = document.querySelector('[name="shipping_zone_id"]');
+    var secondZoneSelect = document.querySelector('[name="alternate_shipping_zone_id"]');
+
+    function preventDuplicateZone() {
+        if (!firstZoneSelect || !secondZoneSelect) return;
+        Array.prototype.forEach.call(secondZoneSelect.options, function (option) {
+            option.disabled = option.value !== '' && option.value === firstZoneSelect.value;
+        });
+        if (secondZoneSelect.value && secondZoneSelect.value === firstZoneSelect.value) {
+            secondZoneSelect.value = '';
+        }
+    }
+    if (firstZoneSelect && secondZoneSelect) {
+        firstZoneSelect.addEventListener('change', preventDuplicateZone);
+        preventDuplicateZone();
+    }
+
     if (!matchSelect || !categorySelect || !subCategorySelect) return;
 
     function refreshProductMatches() {

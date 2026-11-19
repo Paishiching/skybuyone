@@ -13,6 +13,8 @@ class ShippingRate extends Model
 
     protected $fillable = [
         'shipping_zone_id',
+        'alternate_shipping_zone_id',
+        'alternate_rate',
         'category_id',
         'sub_category_id',
         'product_keyword',
@@ -22,11 +24,17 @@ class ShippingRate extends Model
 
     protected $casts = [
         'rate' => 'decimal:2',
+        'alternate_rate' => 'decimal:2',
     ];
 
     public function shippingZone()
     {
         return $this->belongsTo(ShippingZone::class, 'shipping_zone_id');
+    }
+
+    public function alternateShippingZone()
+    {
+        return $this->belongsTo(ShippingZone::class, 'alternate_shipping_zone_id');
     }
 
     public function category()

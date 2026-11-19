@@ -67,7 +67,7 @@
 
                     <div class="card">
                         <div class="card-body p-4">
-                            <h6 class="mb-3">Shipping Rates ({{ $zone->shippingRates->count() }})</h6>
+                            <h6 class="mb-3">Shipping Rates ({{ $zoneRates->count() }})</h6>
                             <div class="table-responsive">
                                 <table class="table align-middle table-hover mb-0">
                                     <thead class="table-light">
@@ -78,10 +78,10 @@
                                     </tr>
                                     </thead>
                                     <tbody>
-                                    @forelse ($zone->shippingRates as $rate)
+                                    @forelse ($zoneRates as $rate)
                                         <tr>
                                             <td class="fw-bold">{{ $rate->name }}</td>
-                                            <td>{{ number_format($rate->rate, 2) }}</td>
+                                            <td>{{ number_format((int) $rate->shipping_zone_id === (int) $zone->id ? $rate->rate : $rate->alternate_rate, 2) }}</td>
                                             <td class="small text-muted">{{ $rate->created_at->format('d M Y') }}</td>
                                         </tr>
                                     @empty
@@ -102,7 +102,7 @@
                     <div class="card">
                         <div class="card-body p-4 text-center">
                             <i class="bx bx-map-alt fs-1 text-primary"></i>
-                            <h4 class="mt-2 mb-0">{{ $zone->shippingRates->count() }}</h4>
+                            <h4 class="mt-2 mb-0">{{ $zoneRates->count() }}</h4>
                             <p class="text-secondary mb-0">Total Rates</p>
                         </div>
                     </div>

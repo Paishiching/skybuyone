@@ -33,10 +33,13 @@
                                     <td>
                                         <strong>{{ $item->product->name ?? 'Product' }}</strong>
                                         @php
-                                            $actualProductCapacity = $item->ac_spec['product_capacity'] ?? $item->product?->productSpecifications->first(function ($spec) {
+                                            $selectedAttributes = is_array($item->selected_attributes) ? $item->selected_attributes : [];
+                                            $hasCapacityAttribute = collect(array_keys($selectedAttributes))->contains(fn ($name) => preg_match('/(capacity|ton|cooling)/i', (string) $name));
+                                            $actualProductCapacity = $hasCapacityAttribute ? null : ($item->ac_spec['product_capacity'] ?? $item->product?->productSpecifications->first(function ($spec) {
                                                 return preg_match('/(ton|capacity|cooling)/i', (string) $spec->name);
-                                            })?->value;
+                                            })?->value);
                                         @endphp
+                                        @include('orders.partials.item-attributes', ['item' => $item])
                                         @if ($actualProductCapacity)
                                             <small class="cs-ac-detail">Product capacity: {{ $actualProductCapacity }}</small>
                                         @endif

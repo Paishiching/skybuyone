@@ -62,29 +62,18 @@ class CartController extends Controller
         ]);
 
         try {
-            $this->cartService->addItem(
-                $validated['product_id'],
-                $validated['variant_id'] ?? null,
-                $validated['quantity'] ?? 1,
-                $validated['ac_spec'] ?? null
-            );
-
-            // Capacity ar baki attribute : kichu select na korle prothom value-ta-i hobe
             $selected = $this->cleanSelectedAttributes(
                 (int) $validated['product_id'],
                 $validated['selected_attributes'] ?? null
             );
 
-            if ($selected) {
-                $line = $this->cartService->getCartItems()
-                    ->where('product_id', (int) $validated['product_id'])
-                    ->where('variant_id', $validated['variant_id'] ?? null)
-                    ->first();
-
-                if ($line) {
-                    $line->update(['selected_attributes' => $selected]);
-                }
-            }
+            $this->cartService->addItem(
+                $validated['product_id'],
+                $validated['variant_id'] ?? null,
+                $validated['quantity'] ?? 1,
+                $validated['ac_spec'] ?? null,
+                $selected
+            );
 
             if ($request->expectsJson()) {
                 return response()->json([

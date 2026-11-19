@@ -70,6 +70,7 @@ class OrderController extends Controller
             'shippingAddress',
             'shippingZone',
             'orderItems.product.productSpecifications',
+            'orderItems.productVariant',
             'orderItems.vendor',
             'payments.paymentMethod',
             'payments.depositDetails',

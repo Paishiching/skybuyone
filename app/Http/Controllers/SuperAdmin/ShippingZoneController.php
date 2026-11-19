@@ -10,7 +10,7 @@ class ShippingZoneController extends Controller
 {
     public function index(Request $request)
     {
-        $query = ShippingZone::withCount('shippingRates')->latest();
+        $query = ShippingZone::withCount(['shippingRates', 'alternateShippingRates'])->latest();
 
         if ($search = $request->input('search')) {
             $query->where('name', 'like', '%' . $search . '%');
@@ -58,9 +58,10 @@ class ShippingZoneController extends Controller
 
     public function show(ShippingZone $shippingZone)
     {
-        $shippingZone->load('shippingRates');
+        $shippingZone->load(['shippingRates', 'alternateShippingRates.shippingZone']);
+        $zoneRates = $shippingZone->shippingRates->concat($shippingZone->alternateShippingRates);
 
-        return view('superadmin.shipping-zones.show', ['zone' => $shippingZone]);
+        return view('superadmin.shipping-zones.show', ['zone' => $shippingZone, 'zoneRates' => $zoneRates]);
     }
 
     public function edit(ShippingZone $shippingZone)
@@ -88,7 +89,7 @@ class ShippingZoneController extends Controller
 
     public function destroy(ShippingZone $shippingZone)
     {
-        if ($shippingZone->shippingRates()->exists()) {
+        if ($shippingZone->shippingRates()->exists() || $shippingZone->alternateShippingRates()->exists()) {
             return redirect()->route('superadmin.shipping-zones.index')
                 ->with('error', 'This zone has rates attached and cannot be deleted. Delete the rates first.');
         }

@@ -119,7 +119,7 @@
                                             <span class="text-muted">—</span>
                                         @endif
                                     </td>
-                                    <td>{{ number_format($zone->shipping_rates_count) }}</td>
+                                    <td>{{ number_format($zone->shipping_rates_count + $zone->alternate_shipping_rates_count) }}</td>
                                     <td>
                                         @if ($zone->status)
                                             <span class="badge bg-success">Active</span>

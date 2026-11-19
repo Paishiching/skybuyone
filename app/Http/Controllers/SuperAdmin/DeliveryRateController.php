@@ -14,14 +14,17 @@ class DeliveryRateController extends Controller
 {
     public function index(Request $request)
     {
-        $query = ShippingRate::with('shippingZone')->latest();
+        $query = ShippingRate::with(['shippingZone', 'alternateShippingZone'])->latest();
 
         if ($search = $request->input('search')) {
             $query->where('name', 'like', '%' . $search . '%');
         }
 
         if ($zoneId = $request->input('zone')) {
-            $query->where('shipping_zone_id', $zoneId);
+            $query->where(function ($zoneQuery) use ($zoneId) {
+                $zoneQuery->where('shipping_zone_id', $zoneId)
+                    ->orWhere('alternate_shipping_zone_id', $zoneId);
+            });
         }
 
         $rates = $query->paginate(20)->withQueryString();
@@ -49,14 +52,8 @@ class DeliveryRateController extends Controller
 
     public function store(Request $request)
     {
-        $validated = $request->validate([
-            'shipping_zone_id' => 'required|exists:shipping_zones,id',
-            'category_id'      => 'nullable|exists:categories,id',
-            'sub_category_id'  => 'nullable|exists:categories,id',
-            'product_keyword'  => 'nullable|string|max:120',
-            'name'             => 'required|string|max:100',
-            'rate'             => 'required|numeric|min:0',
-        ]);
+        $validated = $request->validate($this->rateValidationRules());
+        $validated['alternate_rate'] = ! empty($validated['alternate_shipping_zone_id']) ? $validated['alternate_rate'] : null;
 
         ShippingRate::create($validated);
 
@@ -65,7 +62,7 @@ class DeliveryRateController extends Controller
 
     public function show(ShippingRate $deliveryRate)
     {
-        $deliveryRate->load('shippingZone');
+        $deliveryRate->load(['shippingZone', 'alternateShippingZone', 'category', 'subCategory']);
 
         return view('superadmin.delivery-rates.show', ['rate' => $deliveryRate]);
     }
@@ -119,16 +116,24 @@ class DeliveryRateController extends Controller
             ->values()->all();
     }
 
+    private function rateValidationRules(): array
+    {
+        return [
+            'shipping_zone_id' => ['required', 'exists:shipping_zones,id'],
+            'rate' => ['required', 'numeric', 'min:0'],
+            'alternate_shipping_zone_id' => ['nullable', 'different:shipping_zone_id', 'exists:shipping_zones,id'],
+            'alternate_rate' => ['nullable', 'numeric', 'min:0', 'required_with:alternate_shipping_zone_id'],
+            'category_id' => ['nullable', 'exists:categories,id'],
+            'sub_category_id' => ['nullable', 'exists:categories,id'],
+            'product_keyword' => ['nullable', 'string', 'max:120'],
+            'name' => ['required', 'string', 'max:100'],
+        ];
+    }
+
     public function update(Request $request, ShippingRate $deliveryRate)
     {
-        $validated = $request->validate([
-            'shipping_zone_id' => 'required|exists:shipping_zones,id',
-            'category_id'      => 'nullable|exists:categories,id',
-            'sub_category_id'  => 'nullable|exists:categories,id',
-            'product_keyword'  => 'nullable|string|max:120',
-            'name'             => 'required|string|max:100',
-            'rate'             => 'required|numeric|min:0',
-        ]);
+        $validated = $request->validate($this->rateValidationRules());
+        $validated['alternate_rate'] = ! empty($validated['alternate_shipping_zone_id']) ? $validated['alternate_rate'] : null;
 
         $deliveryRate->update($validated);
 

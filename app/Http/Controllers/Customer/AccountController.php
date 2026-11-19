@@ -54,7 +54,7 @@ class AccountController extends Controller
     public function orders()
     {
         $orders = Order::where('customer_id', $this->customer()->id)
-            ->with(['orderItems', 'shipments'])
+            ->with(['orderItems.product', 'orderItems.productVariant', 'shipments'])
             ->latest()
             ->paginate(10);
 
@@ -67,6 +67,7 @@ class AccountController extends Controller
 
         $order->load([
             'orderItems.product.productSpecifications',
+            'orderItems.productVariant',
             'shippingAddress',
             'shippingZone',
             'payments.paymentMethod',

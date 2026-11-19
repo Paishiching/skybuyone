@@ -16,7 +16,22 @@
                         <tr>
                             <td><span class="dsh-ordno">#{{ $order->order_number }}</span></td>
                             <td class="dsh-date">{{ $order->created_at->format('d M Y') }}<small>{{ $order->created_at->format('h:i A') }}</small></td>
-                            <td>{{ $order->orderItems->count() }}</td>
+                            <td>
+                                {{ $order->orderItems->count() }} item{{ $order->orderItems->count() === 1 ? '' : 's' }}
+                                @foreach($order->orderItems as $item)
+                                    @php
+                                        $selectedAttributes = is_array($item->selected_attributes) ? $item->selected_attributes : [];
+                                        $hasCapacityAttribute = collect(array_keys($selectedAttributes))->contains(fn ($name) => preg_match('/(capacity|ton|cooling)/i', (string) $name));
+                                    @endphp
+                                    <div class="small text-muted mt-1">
+                                        <strong>{{ $item->product->name ?? 'Product' }}</strong>
+                                        @include('orders.partials.item-attributes', ['item' => $item, 'class' => 'small text-muted'])
+                                        @if(!$hasCapacityAttribute && ($item->ac_spec['product_capacity'] ?? null))
+                                            <div>Product capacity: {{ $item->ac_spec['product_capacity'] }}</div>
+                                        @endif
+                                    </div>
+                                @endforeach
+                            </td>
                             <td><strong>Tk. {{ number_format($order->total, 2) }}</strong></td>
                             <td><span class="dsh-badge {{ $order->payment_status }}">{{ $order->payment_status ?: 'unpaid' }}</span></td>
                             @php($orderStatus = $order->shipments->sortByDesc('id')->first()?->status ?: $order->status)

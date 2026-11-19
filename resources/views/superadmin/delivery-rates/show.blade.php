@@ -36,7 +36,7 @@
                                     <td class="fw-bold">{{ $rate->name }}</td>
                                 </tr>
                                 <tr>
-                                    <th>Zone</th>
+                                    <th>First zone</th>
                                     <td>
                                         @if ($rate->shippingZone)
                                             <a href="{{ route('superadmin.shipping-zones.show', $rate->shippingZone) }}">{{ $rate->shippingZone->name }}</a>
@@ -46,8 +46,22 @@
                                     </td>
                                 </tr>
                                 <tr>
-                                    <th>Rate</th>
+                                    <th>First zone charge</th>
                                     <td>৳{{ number_format($rate->rate, 2) }}</td>
+                                </tr>
+                                @if($rate->alternateShippingZone)
+                                    <tr>
+                                        <th>Second zone</th>
+                                        <td><a href="{{ route('superadmin.shipping-zones.show', $rate->alternateShippingZone) }}">{{ $rate->alternateShippingZone->name }}</a></td>
+                                    </tr>
+                                    <tr>
+                                        <th>Second zone charge</th>
+                                        <td>৳{{ number_format($rate->alternate_rate, 2) }}</td>
+                                    </tr>
+                                @endif
+                                <tr>
+                                    <th>Applies to</th>
+                                    <td>{{ $rate->category?->name ?? 'All categories' }}{{ $rate->subCategory ? ' › '.$rate->subCategory->name : '' }}{{ $rate->product_keyword ? ' · '.$rate->product_keyword : '' }}</td>
                                 </tr>
                                 <tr>
                                     <th>Created</th>
@@ -63,7 +77,12 @@
                         <div class="card-body p-4 text-center">
                             <i class="bx bx-purchase-tag-alt fs-1 text-primary"></i>
                             <h4 class="mt-2 mb-0">৳{{ number_format($rate->rate, 2) }}</h4>
-                            <p class="text-secondary mb-0">Current Rate</p>
+                            <p class="text-secondary mb-0">{{ $rate->shippingZone->name ?? 'First zone' }}</p>
+                            @if($rate->alternateShippingZone)
+                                <hr>
+                                <h5 class="mb-0">৳{{ number_format($rate->alternate_rate, 2) }}</h5>
+                                <p class="text-secondary mb-0">{{ $rate->alternateShippingZone->name }}</p>
+                            @endif
                         </div>
                     </div>
                 </div>

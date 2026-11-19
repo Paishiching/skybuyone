@@ -27,7 +27,7 @@
 @if($cpWa || $cpMessenger || $cpEmail)
 <style>
     /* ===== Floating contact popup (cp) — only #fd6801, #2a3582, #ffffff ===== */
-    .cp-wrap{position:fixed;left:20px;bottom:24px;z-index:9990;font-family:'Poppins','Open Sans',sans-serif}
+    .cp-wrap{position:fixed;left:20px;bottom:44px;z-index:9990;font-family:'Poppins','Open Sans',sans-serif}
     .cp-wrap *{box-sizing:border-box}
 
     /* floating button */
@@ -84,7 +84,7 @@
     /* mobile : bottom nav (62px) er upore.
        Label "Contact Us" 2 second por por ashe-jay (JS .cp-show class toggle kore) */
     @media(max-width:1199px){
-        .cp-wrap{left:14px;bottom:78px}
+        .cp-wrap{left:14px;bottom:98px}
         .cp-fab{height:52px;padding:0 5px;gap:0}
         .cp-fab-ico{width:42px;height:42px;background:#ffffff;color:#2a3582;flex:0 0 42px}
         .cp-fab-text{max-width:0;overflow:hidden;opacity:0;padding:0;transition:max-width .45s ease,opacity .35s ease,padding .45s ease}
@@ -92,9 +92,10 @@
         .cp-wrap.cp-wa-state .cp-fab-text{max-width:120px!important;opacity:1!important;padding:0 14px 0 10px!important}
         .cp-pop{bottom:66px}
     }
+    .cp-wrap.cp-label-hidden .cp-fab-text{max-width:0!important;opacity:0!important;padding:0!important}
 </style>
 
-<div class="cp-wrap" id="cpWrap">
+<div class="cp-wrap cp-show" id="cpWrap">
 
     <div class="cp-pop" id="cpPop" role="dialog" aria-label="Contact us">
         <div class="cp-head">
@@ -193,14 +194,10 @@
             }, 5000);
         }
 
-        // Mobile label show/hide cycle for the Contact Us state.
-        var mq = window.matchMedia('(max-width:1199px)');
-        var shown = false;
-        setInterval(function () {
-            if (!mq.matches) { wrap.classList.remove('cp-show'); return; }
-            shown = !shown;
-            wrap.classList.toggle('cp-show', shown);
-        }, 2000);
+        // Show the contact label briefly, then leave only the icon visible.
+        window.setTimeout(function () {
+            wrap.classList.add('cp-label-hidden');
+        }, 8000);
     })();
 </script>
 @endif

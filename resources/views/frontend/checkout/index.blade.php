@@ -260,7 +260,9 @@
                                         @endif
                                         @if(in_array($pm['value'], ['bkash', 'nagad'], true))
                                             <div class="ck-pm-sub">
-                                                @php($mobilePayNumber = config($pm['value'] === 'bkash' ? 'payment.bkash_number' : 'payment.nagad_number'))
+                                                @php
+                                                    $mobilePayNumber = config($pm['value'] === 'bkash' ? 'payment.bkash_number' : 'payment.nagad_number');
+                                                @endphp
                                                 <div class="ck-deposit-note">
                                                     @if($mobilePayNumber)
                                                         Send BDT {{ number_format($grandTotal, 2) }} to {{ $mobilePayNumber }}. Your payment will remain pending until the store verifies it.
@@ -308,7 +310,19 @@
                                 <ul class="ck-items" id="itemsList">
                                     @foreach($cartItems as $item)
                                         <li>
-                                            <span>{{ $item->product->name }} <em>× {{ $item->quantity }}</em>@if($item->ac_spec)<small class="d-block mt-1 text-success">Product: {{ $item->ac_spec['product_capacity'] ?? 'Capacity not specified' }} · Room recommendation: {{ $item->ac_spec['capacity'] ?? 'Sizing requested' }}</small>@endif</span>
+                                            <span>{{ $item->product->name }} <em>× {{ $item->quantity }}</em>
+                                                @php
+                                                    $selectedAttributes = is_array($item->selected_attributes) ? $item->selected_attributes : [];
+                                                    $hasCapacityAttribute = collect(array_keys($selectedAttributes))->contains(fn ($name) => preg_match('/(capacity|ton|cooling)/i', (string) $name));
+                                                @endphp
+                                                @include('orders.partials.item-attributes', ['item' => $item, 'class' => 'd-block small text-muted mt-1'])
+                                                @if($item->ac_spec)
+                                                    <small class="d-block mt-1 text-success">
+                                                        {{ $hasCapacityAttribute ? '' : 'Product: '.($item->ac_spec['product_capacity'] ?? 'Capacity not specified').' · ' }}
+                                                        Room recommendation: {{ $item->ac_spec['capacity'] ?? 'Sizing requested' }}
+                                                    </small>
+                                                @endif
+                                            </span>
                                             <span>৳ {{ number_format($item->price * $item->quantity) }}</span>
                                         </li>
                                     @endforeach

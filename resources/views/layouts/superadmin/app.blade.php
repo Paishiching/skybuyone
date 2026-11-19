@@ -4,8 +4,35 @@
     <!-- Required meta tags -->
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <!--favicon-->
-    <link rel="icon" href=" {{asset('/')}}superadmin/assets/images/favicon-32x32.png" type="image/png" />
+    @php
+        $settings = \App\Models\WebsiteSetting::current();
+        $resolvePublicBrandAsset = function (?string $path) {
+            if (! $path) {
+                return null;
+            }
+
+            if (preg_match('#^https?://#i', $path)) {
+                return $path;
+            }
+
+            $path = ltrim($path, '/');
+            if (is_file(public_path('storage/' . $path))) {
+                return asset('storage/' . $path);
+            }
+
+            return is_file(public_path($path)) ? asset($path) : null;
+        };
+        $faviconUrl = $resolvePublicBrandAsset($settings->favicon ?? null)
+            ?: $resolvePublicBrandAsset($settings->logo ?? null)
+            ?: asset('superadmin/assets/images/favicon-32x32.png');
+        $faviconVersion = optional($settings->updated_at)->timestamp;
+        if ($faviconVersion) {
+            $faviconUrl .= (str_contains($faviconUrl, '?') ? '&' : '?') . 'v=' . $faviconVersion;
+        }
+    @endphp
+    <link rel="icon" href="{{ $faviconUrl }}">
+    <link rel="shortcut icon" href="{{ $faviconUrl }}">
+    <link rel="apple-touch-icon" href="{{ $faviconUrl }}">
     <!--plugins-->
     <link href=" {{asset('/')}}superadmin/assets/plugins/simplebar/css/simplebar.css" rel="stylesheet" />
     <link href=" {{asset('/')}}superadmin/assets/plugins/perfect-scrollbar/css/perfect-scrollbar.css" rel="stylesheet" />
@@ -36,9 +63,6 @@
 
 
 
-    @php $settings = \App\Models\WebsiteSetting::current(); @endphp
-
-    <link rel="icon" href="{{ $settings->favicon ? asset('storage/'.$settings->favicon) : asset('favicon.ico') }}">
     <title>{{ $settings->meta_title ?? $settings->site_name }}</title>
     <meta name="description" content="{{ $settings->meta_description }}">
 

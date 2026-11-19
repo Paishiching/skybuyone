@@ -52,6 +52,7 @@ class OrderService
                     'quantity' => (int) $item['quantity'],
                     'price' => $price,
                     'ac_spec' => null,
+                    'selected_attributes' => [],
                 ];
             });
             if ($orderLines->isEmpty()) throw new Exception('Your order has no products.');
@@ -71,11 +72,12 @@ class OrderService
             if ($cartItems->isEmpty()) throw new Exception('Your cart is empty.');
             $orderLines = $cartItems->map(fn ($item) => [
                 'product_id' => $item->product_id,
-                'product_variant_id' => $item->product_variant_id ?? null,
+                'product_variant_id' => $item->variant_id ?? null,
                 'vendor_id' => $item->product->vendor_id ?? null,
                 'quantity' => $item->quantity,
                 'price' => $item->price,
                 'ac_spec' => $item->ac_spec,
+                'selected_attributes' => $item->selected_attributes,
             ]);
             $subtotal = (float) $this->cartService->getCartTotal();
             $discount = (float) $this->cartService->getDiscountAmount();
@@ -135,6 +137,7 @@ class OrderService
                     'unit_price'         => $item['price'],
                     'total_price'        => $item['price'] * $item['quantity'],
                     'ac_spec'            => $item['ac_spec'] ?? null,
+                    'selected_attributes' => $item['selected_attributes'] ?? [],
                 ]);
             }
 

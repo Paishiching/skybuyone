@@ -26,4 +26,9 @@ class ShippingZone extends Model
     {
         return $this->hasMany(ShippingRate::class, 'shipping_zone_id');
     }
+
+    public function alternateShippingRates()
+    {
+        return $this->hasMany(ShippingRate::class, 'alternate_shipping_zone_id');
+    }
 }

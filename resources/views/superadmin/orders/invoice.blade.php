@@ -131,10 +131,13 @@
                 <td>
                     {{ $item->product->name ?? 'Deleted product' }}
                     @php
-                        $actualProductCapacity = $item->ac_spec['product_capacity'] ?? $item->product?->productSpecifications->first(function ($spec) {
+                        $selectedAttributes = is_array($item->selected_attributes) ? $item->selected_attributes : [];
+                        $hasCapacityAttribute = collect(array_keys($selectedAttributes))->contains(fn ($name) => preg_match('/(capacity|ton|cooling)/i', (string) $name));
+                        $actualProductCapacity = $hasCapacityAttribute ? null : ($item->ac_spec['product_capacity'] ?? $item->product?->productSpecifications->first(function ($spec) {
                             return preg_match('/(ton|capacity|cooling)/i', (string) $spec->name);
-                        })?->value;
+                        })?->value);
                     @endphp
+                    @include('orders.partials.item-attributes', ['item' => $item, 'class' => 'small'])
                     @if($actualProductCapacity)
                         <div class="small" style="margin-top:4px;color:#198754">Product capacity: {{ $actualProductCapacity }}</div>
                     @endif

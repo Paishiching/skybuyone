@@ -15,6 +15,7 @@ class OrderItem extends Model
         'order_id',
         'product_id',
         'product_variant_id',
+        'selected_attributes',
         'vendor_id',
         'quantity',
         'unit_price',
@@ -24,6 +25,7 @@ class OrderItem extends Model
 
     protected $casts = [
         'ac_spec' => 'array',
+        'selected_attributes' => 'array',
     ];
 
     public function order()

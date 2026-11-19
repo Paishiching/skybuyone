@@ -15,13 +15,16 @@
                 @foreach($order->orderItems as $item)
                     @php
                         $acSpec = $item->ac_spec;
-                        $actualProductCapacity = $acSpec['product_capacity'] ?? $item->product?->productSpecifications->first(function ($spec) {
+                        $selectedAttributes = is_array($item->selected_attributes) ? $item->selected_attributes : [];
+                        $hasCapacityAttribute = collect(array_keys($selectedAttributes))->contains(fn ($name) => preg_match('/(capacity|ton|cooling)/i', (string) $name));
+                        $actualProductCapacity = $hasCapacityAttribute ? null : ($acSpec['product_capacity'] ?? $item->product?->productSpecifications->first(function ($spec) {
                             return preg_match('/(ton|capacity|cooling)/i', (string) $spec->name);
-                        })?->value;
+                        })?->value);
                     @endphp
                     <tr>
                         <td>
                             {{ $item->product->name ?? 'Product' }}
+                            @include('orders.partials.item-attributes', ['item' => $item])
                             @if($actualProductCapacity)<div class="small text-success mt-1"><strong>Product capacity:</strong> {{ $actualProductCapacity }}</div>@endif
                             @if($acSpec)
                                 <div class="small text-primary mt-1">

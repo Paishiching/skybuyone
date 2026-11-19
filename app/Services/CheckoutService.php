@@ -25,7 +25,7 @@ class CheckoutService
         return DB::transaction(function () use ($cart, $checkoutData) {
             $cartItems = $cart->cartItems()->with('product')->get();
 
-            $subtotal = $cartItems->sum(fn ($item) => $item->quantity * $item->product->price);
+            $subtotal = $cartItems->sum(fn ($item) => $item->quantity * $item->price);
 
             $discount = 0;
             if (! empty($checkoutData['coupon_code'])) {
@@ -51,11 +51,13 @@ class CheckoutService
                 OrderItem::create([
                     'order_id' => $order->id,
                     'product_id' => $item->product_id,
-                    'vendor_id' => $item->product->vendor_id,
                     'quantity' => $item->quantity,
-                    'price' => $item->product->price,
-                    'total' => $item->quantity * $item->product->price,
+                    'product_variant_id' => $item->variant_id,
+                    'vendor_id' => $item->product->vendor_id,
+                    'unit_price' => $item->price,
+                    'total_price' => $item->quantity * $item->price,
                     'ac_spec' => $item->ac_spec,
+                    'selected_attributes' => $item->selected_attributes,
                 ]);
             }
 
@@ -79,7 +81,7 @@ class CheckoutService
             VendorOrder::create([
                 'order_id' => $order->id,
                 'vendor_id' => $vendorId,
-                'subtotal' => $items->sum('total'),
+                'subtotal' => $items->sum('total_price'),
                 'status' => 'pending',
             ]);
         }
