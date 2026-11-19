@@ -43,6 +43,8 @@
         .ct-name:hover{color:var(--ct-orange)}
         .ct-brand{display:block;margin-top:4px;font-size:11px;color:rgba(var(--ct-navy-rgb),.7)}
         .ct-variant{display:inline-block;margin-top:4px;padding:1px 8px;border-radius:50px;background:var(--ct-tint);color:var(--ct-navy);font-size:11px;font-weight:600}
+        .ct-attr{display:inline-block;margin:4px 6px 0 0;padding:2px 10px;border-radius:50px;background:rgba(var(--ct-navy-rgb),.08);color:var(--ct-navy);font-size:11px;font-weight:600}
+        .ct-attr b{font-weight:700}
 
         .ct-price{text-align:center;font-size:13px;font-weight:700;color:var(--ct-navy);white-space:nowrap}
 
@@ -135,6 +137,33 @@
 
         // "Offer products" er card view (thakle sheta use hobe, na thakle simple card)
         $cardView = 'frontend.partials.product-card';
+
+        // Capacity ar baki attribute (Color/Size chhara) : cart-er shob product er jonno ekbar-i load
+        $cartProductAttrs = [];
+        $cartProductIds = $cartItems->map(fn ($i) => optional($i->product)->id)->filter()->unique()->values()->all();
+
+        if (count($cartProductIds)) {
+            $cartAttrRows = \App\Models\ProductAttribute::whereIn('product_id', $cartProductIds)
+                ->get(['product_id', 'attribute_id', 'attribute_value_id']);
+
+            if ($cartAttrRows->isNotEmpty()) {
+                $cartAttrNames = \App\Models\Attribute::whereIn('id', $cartAttrRows->pluck('attribute_id')->unique())
+                    ->whereNotIn('name', ['Color', 'Size'])
+                    ->pluck('name', 'id');
+                $cartAttrValues = \App\Models\AttributeValue::whereIn('id', $cartAttrRows->pluck('attribute_value_id')->unique())
+                    ->pluck('value', 'id');
+
+                foreach ($cartAttrRows as $r) {
+                    if (! isset($cartAttrNames[$r->attribute_id])) {
+                        continue;
+                    }
+                    $v = $cartAttrValues[$r->attribute_value_id] ?? null;
+                    if ($v !== null) {
+                        $cartProductAttrs[$r->product_id][$cartAttrNames[$r->attribute_id]][] = $v;
+                    }
+                }
+            }
+        }
     @endphp
 
     <div class="ct-page">
@@ -174,6 +203,28 @@
                                     $stockQty  = optional($item->productVariant)->stock_quantity
                                         ?? $item->product->productVariants->sum('stock_quantity');
                                     $brandName = optional($item->product->brand ?? null)->name;
+
+                                    // Capacity etc. : cart item-e select kora thakle seta, na hole product-er ekmatro value
+                                    $itemAttrLines = [];
+                                    $chosenAttrs   = $item->getAttributes()['selected_attributes'] ?? null;
+                                    if (is_string($chosenAttrs)) {
+                                        $chosenAttrs = json_decode($chosenAttrs, true);
+                                    }
+
+                                    if (is_array($chosenAttrs) && count($chosenAttrs)) {
+                                        foreach ($chosenAttrs as $attrName => $attrValue) {
+                                            if ($attrValue !== null && $attrValue !== '') {
+                                                $itemAttrLines[$attrName] = is_array($attrValue) ? implode(', ', $attrValue) : $attrValue;
+                                            }
+                                        }
+                                    } else {
+                                        foreach (($cartProductAttrs[$item->product->id] ?? []) as $attrName => $attrVals) {
+                                            $attrVals = array_values(array_unique($attrVals));
+                                            if (count($attrVals) === 1) {
+                                                $itemAttrLines[$attrName] = $attrVals[0];
+                                            }
+                                        }
+                                    }
                                 @endphp
                                 <div class="ct-item" data-cart-item-id="{{ $item->id }}">
 
@@ -185,6 +236,13 @@
                                             <a class="ct-name" href="{{ route('products.details', $item->product->slug) }}">{{ $item->product->name }}</a>
                                             @if($item->productVariant)
                                                 <span class="ct-variant">{{ $item->productVariant->display_name }}</span>
+                                            @endif
+                                            @if(count($itemAttrLines))
+                                                <div>
+                                                    @foreach($itemAttrLines as $attrName => $attrValue)
+                                                        <span class="ct-attr"><b>{{ $attrName }}:</b> {{ $attrValue }}</span>
+                                                    @endforeach
+                                                </div>
                                             @endif
                                             @if($brandName)
                                                 <span class="ct-brand">Brand: {{ $brandName }}</span>

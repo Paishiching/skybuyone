@@ -4,6 +4,7 @@ namespace App\Http\Controllers\SuperAdmin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Attribute;
+use App\Models\AttributeValue;
 use App\Models\Brand;
 use App\Models\Category;
 use App\Models\Product;
@@ -41,6 +42,17 @@ class ProductController extends Controller
         return back()->with('success', '"' . $product->name . '" reject kora hoyeche.');
     }
 
+    /**
+     * Color ar Size chhara baki shob attribute (Capacity, Material, ...) value shoho.
+     */
+    private function otherAttributes()
+    {
+        return Attribute::with('attributeValues')
+            ->whereNotIn('name', ['Color', 'Size'])
+            ->orderBy('name')
+            ->get();
+    }
+
     public function create()
     {
         $categories = Category::whereNull('parent_id')->where('status', 1)->get(['id', 'name']);
@@ -51,8 +63,10 @@ class ProductController extends Controller
         $colors = Attribute::where('name', 'Color')->first()?->attributeValues()->get(['id', 'value']) ?? collect();
         $sizes  = Attribute::where('name', 'Size')->first()?->attributeValues()->get(['id', 'value']) ?? collect();
 
+        $otherAttributes = $this->otherAttributes();
+
         return view('superadmin.products.create', compact(
-            'categories', 'brands', 'vendors', 'colors', 'sizes'
+            'categories', 'brands', 'vendors', 'colors', 'sizes', 'otherAttributes'
         ));
     }
 
@@ -91,6 +105,9 @@ class ProductController extends Controller
             'colors.*'                   => ['exists:attribute_values,id'],
             'sizes'                      => ['nullable', 'array'],
             'sizes.*'                    => ['exists:attribute_values,id'],
+            'other_attributes'           => ['nullable', 'array'],
+            'other_attributes.*'         => ['nullable', 'array'],
+            'other_attributes.*.*'       => ['exists:attribute_values,id'],
             'has_variants'               => ['nullable', 'boolean'],
             'simple_stock_quantity'      => ['nullable', 'integer', 'min:0'],
             'simple_sku'                 => ['nullable', 'string', 'max:100'],
@@ -164,6 +181,7 @@ class ProductController extends Controller
 
             $this->syncProductAttributes($product, $validated['colors'] ?? [], 'Color');
             $this->syncProductAttributes($product, $validated['sizes'] ?? [], 'Size');
+            $this->syncOtherAttributes($product, $validated['other_attributes'] ?? []);
             $this->syncProductSpecifications($product, $validated['specifications'] ?? []);
             $this->syncProductEmiPlans($product, $validated['emi_plans'] ?? []);
 
@@ -217,8 +235,17 @@ class ProductController extends Controller
         $colors = Attribute::where('name', 'Color')->first()?->attributeValues()->get(['id', 'value']) ?? collect();
         $sizes  = Attribute::where('name', 'Size')->first()?->attributeValues()->get(['id', 'value']) ?? collect();
 
+        $otherAttributes = $this->otherAttributes();
+
+        // ei product-e ager select kora shob attribute value id
+        $selectedOtherValueIds = $product->productAttributes()
+            ->pluck('attribute_value_id')
+            ->map(fn ($id) => (int) $id)
+            ->all();
+
         return view('superadmin.products.edit', compact(
-            'product', 'categories', 'subCategories', 'brands', 'vendors', 'colors', 'sizes'
+            'product', 'categories', 'subCategories', 'brands', 'vendors', 'colors', 'sizes',
+            'otherAttributes', 'selectedOtherValueIds'
         ));
     }
 
@@ -257,6 +284,9 @@ class ProductController extends Controller
             'colors.*'                   => ['exists:attribute_values,id'],
             'sizes'                      => ['nullable', 'array'],
             'sizes.*'                    => ['exists:attribute_values,id'],
+            'other_attributes'           => ['nullable', 'array'],
+            'other_attributes.*'         => ['nullable', 'array'],
+            'other_attributes.*.*'       => ['exists:attribute_values,id'],
             'has_variants'               => ['nullable', 'boolean'],
             'simple_stock_quantity'      => ['nullable', 'integer', 'min:0'],
             'simple_sku'                 => ['nullable', 'string', 'max:100'],
@@ -370,6 +400,7 @@ class ProductController extends Controller
 
             $this->syncProductAttributes($product, $validated['colors'] ?? [], 'Color');
             $this->syncProductAttributes($product, $validated['sizes'] ?? [], 'Size');
+            $this->syncOtherAttributes($product, $validated['other_attributes'] ?? []);
             $this->syncProductSpecifications($product, $validated['specifications'] ?? []);
             $this->syncProductEmiPlans($product, $validated['emi_plans'] ?? []);
 
@@ -501,6 +532,41 @@ class ProductController extends Controller
                 'attribute_id'       => $attribute->id,
                 'attribute_value_id' => $valueId,
             ]);
+        }
+    }
+
+    /**
+     * Color/Size chhara baki attribute (Capacity etc.) save kore.
+     * Input shape: [attribute_id => [value_id, value_id, ...]]
+     * Purano shob "other" link muche notun kore banay.
+     */
+    private function syncOtherAttributes(Product $product, array $selected): void
+    {
+        $otherAttributeIds = Attribute::whereNotIn('name', ['Color', 'Size'])->pluck('id');
+
+        $product->productAttributes()
+            ->whereIn('attribute_id', $otherAttributeIds)
+            ->delete();
+
+        foreach ($selected as $attributeId => $valueIds) {
+            $attributeId = (int) $attributeId;
+
+            if (! $otherAttributeIds->contains($attributeId) || empty($valueIds)) {
+                continue;
+            }
+
+            // shudhu oi attribute-er nijer value gulo-i nibo
+            $validValueIds = AttributeValue::where('attribute_id', $attributeId)
+                ->whereIn('id', (array) $valueIds)
+                ->pluck('id');
+
+            foreach ($validValueIds as $valueId) {
+                ProductAttribute::create([
+                    'product_id'         => $product->id,
+                    'attribute_id'       => $attributeId,
+                    'attribute_value_id' => $valueId,
+                ]);
+            }
         }
     }
 

@@ -123,9 +123,9 @@
                 <li><a href="{{ route('superadmin.orders.index', ['status' => 'cancelled']) }}"><i class="bx bx-right-arrow-alt"></i>Cancelled Orders</a></li>
                 <li><a href="{{ route('superadmin.manual-orders.index') }}"><i class="bx bx-right-arrow-alt"></i>Manual order entry</a></li>
                 <li><a href="{{ route('superadmin.delivery-transport.index') }}"><i class="bx bx-right-arrow-alt"></i>Delivery transport</a></li>
-                <li><a href="{{ route('superadmin.returns') }}"><i class="bx bx-right-arrow-alt"></i>Returns</a></li>
-                <li><a href="{{ route('superadmin.refunds.index') }}"><i class="bx bx-right-arrow-alt"></i>Refunds</a></li>
-                <li><a href="{{ route('superadmin.deliveries') }}"><i class="bx bx-right-arrow-alt"></i>Deliveries</a></li>
+                <!--<li><a href="{{ route('superadmin.returns') }}"><i class="bx bx-right-arrow-alt"></i>Returns</a></li>-->
+                <!--<li><a href="{{ route('superadmin.refunds.index') }}"><i class="bx bx-right-arrow-alt"></i>Refunds</a></li>-->
+                <!--<li><a href="{{ route('superadmin.deliveries') }}"><i class="bx bx-right-arrow-alt"></i>Deliveries</a></li>-->
             </ul>
         </li>
         <li class="{{ request()->routeIs('superadmin.customers.*', 'superadmin.rfqs.*') ? 'mm-active' : '' }}">
@@ -248,19 +248,19 @@
                 <li><a href="javascript:;"><i class="bx bx-right-arrow-alt"></i>Advertisements</a></li>
             </ul>
         </li>
-        <li class="{{ request()->routeIs('superadmin.payments.*', 'superadmin.commissions.*', 'superadmin.withdrawals.*') ? 'mm-active' : '' }}">
-            <a href="javascript:;" class="has-arrow">
-                <div class="parent-icon"><i class='bx bx-wallet'></i></div>
-                <div class="menu-title">Finance</div>
-            </a>
-            <ul>
-                <li><a href="{{ route('superadmin.payments.index') }}"><i class="bx bx-right-arrow-alt"></i>Payments</a></li>
-                <li><a href="javascript:;"><i class="bx bx-right-arrow-alt"></i>Transactions</a></li>
-                <li><a href="{{ route('superadmin.commissions.index') }}"><i class="bx bx-right-arrow-alt"></i>Commissions</a></li>
-                <li><a href="javascript:;"><i class="bx bx-right-arrow-alt"></i>Balances (Vendor/Supplier/Affiliate)</a></li>
-                <li><a href="{{ route('superadmin.withdrawals.index') }}"><i class="bx bx-right-arrow-alt"></i>Withdrawal Requests</a></li>
-            </ul>
-        </li>
+        <!--<li class="{{ request()->routeIs('superadmin.payments.*', 'superadmin.commissions.*', 'superadmin.withdrawals.*') ? 'mm-active' : '' }}">-->
+        <!--    <a href="javascript:;" class="has-arrow">-->
+        <!--        <div class="parent-icon"><i class='bx bx-wallet'></i></div>-->
+        <!--        <div class="menu-title">Finance</div>-->
+        <!--    </a>-->
+        <!--    <ul>-->
+        <!--        <li><a href="{{ route('superadmin.payments.index') }}"><i class="bx bx-right-arrow-alt"></i>Payments</a></li>-->
+        <!--        <li><a href="javascript:;"><i class="bx bx-right-arrow-alt"></i>Transactions</a></li>-->
+        <!--        <li><a href="{{ route('superadmin.commissions.index') }}"><i class="bx bx-right-arrow-alt"></i>Commissions</a></li>-->
+        <!--        <li><a href="javascript:;"><i class="bx bx-right-arrow-alt"></i>Balances (Vendor/Supplier/Affiliate)</a></li>-->
+        <!--        <li><a href="{{ route('superadmin.withdrawals.index') }}"><i class="bx bx-right-arrow-alt"></i>Withdrawal Requests</a></li>-->
+        <!--    </ul>-->
+        <!--</li>-->
         <li class="{{ request()->routeIs('superadmin.couriers.*', 'superadmin.shipping-zones.*', 'superadmin.delivery-rates.*', 'superadmin.shipment-tracking.*') ? 'mm-active' : '' }}">
             <a href="javascript:;" class="has-arrow">
                 <div class="parent-icon"><i class='bx bx-car'></i></div>
