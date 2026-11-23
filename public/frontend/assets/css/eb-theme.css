@@ -99,6 +99,13 @@ body{
 .eb-drop a{display:block;padding:8px 18px;font-size:13px;color:var(--eb-navy);transition:all .15s}
 .eb-drop a:hover{background:var(--eb-tint);color:var(--eb-navy);padding-left:22px}
 .eb-nav-item:nth-last-child(-n+2) .eb-drop{left:auto;right:0}
+.eb-drop-row{position:relative}
+.eb-drop-row>.eb-subcategory-link{display:flex;align-items:center;justify-content:space-between;gap:18px;white-space:nowrap}
+.eb-drop-row>.eb-subcategory-link svg{width:12px;height:12px;flex:0 0 12px}
+.eb-brand-drop{position:absolute;left:100%;top:-8px;min-width:190px;padding:8px 0;background:#fff;border-top:2px solid var(--eb-navy);border-radius:0 var(--eb-radius) var(--eb-radius) 0;box-shadow:0 14px 30px rgba(var(--eb-navy-rgb),.14);opacity:0;visibility:hidden;transform:translateX(6px);transition:all .18s ease;z-index:31}
+.eb-drop-row:hover>.eb-brand-drop,.eb-drop-row:focus-within>.eb-brand-drop{opacity:1;visibility:visible;transform:none}
+.eb-brand-drop.opens-left{left:auto;right:100%;border-radius:var(--eb-radius) 0 0 var(--eb-radius);transform:translateX(-6px)}
+.eb-drop-row:hover>.eb-brand-drop.opens-left,.eb-drop-row:focus-within>.eb-brand-drop.opens-left{transform:none}
 
 /* =====================================================================
    MOBILE HEADER
@@ -160,6 +167,10 @@ body{
 .eb-cat-ico .eb-cat-letter{width:100%;height:100%;border-radius:0;background:transparent;font-size:28px}
 .eb-cat-tile em{font-style:normal;font-size:12px;font-weight:500;line-height:1.3;text-align:center;color:var(--eb-navy);word-break:break-word}
 .eb-cat-tile:hover em{color:var(--eb-orange)}
+.eb-m-brand-list{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:-10px 0 4px;padding:9px 10px;border:1px solid var(--eb-line);border-radius:10px;background:#f8fafc}
+.eb-m-brand-list strong{flex:0 0 100%;font-size:11px;color:var(--eb-muted);text-transform:uppercase;letter-spacing:.04em}
+.eb-m-brand-list a{display:inline-flex;align-items:center;padding:5px 9px;border-radius:999px;background:#fff;color:var(--eb-navy);font-size:11px;text-decoration:none;box-shadow:0 1px 3px rgba(20,35,70,.08)}
+.eb-m-brand-list a:hover{color:var(--eb-orange)}
 
 /* mobile e bottom nav drawer er niche-o dekha jabe (Flipkart er moto) */
 @media (max-width:1199px){

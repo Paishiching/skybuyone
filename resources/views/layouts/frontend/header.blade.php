@@ -96,7 +96,19 @@
                         @if($category->children->isNotEmpty())
                             <div class="eb-drop">
                                 @foreach($category->children as $subCategory)
-                                    <a href="{{ route('categories.shop', ['category' => $subCategory->slug]) }}">{{ $subCategory->name }}</a>
+                                    <div class="eb-drop-row {{ $subCategory->menuBrands->isNotEmpty() ? 'has-brand-menu' : '' }}">
+                                        <a href="{{ route('categories.shop', ['category' => $subCategory->slug]) }}" class="eb-subcategory-link">
+                                            <span>{{ $subCategory->name }}</span>
+                                            @if($subCategory->menuBrands->isNotEmpty())<svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m4 2 4 4-4 4"/></svg>@endif
+                                        </a>
+                                        @if($subCategory->menuBrands->isNotEmpty())
+                                            <div class="eb-brand-drop" aria-label="{{ $subCategory->name }} brands">
+                                                @foreach($subCategory->menuBrands as $brand)
+                                                    <a href="{{ route('categories.shop', ['category' => $subCategory->slug, 'brands' => [$brand->slug]]) }}">{{ $brand->name }}</a>
+                                                @endforeach
+                                            </div>
+                                        @endif
+                                    </div>
                                 @endforeach
                             </div>
                         @endif
@@ -107,3 +119,23 @@
     </nav>
 
 </header>
+
+@push('scripts')
+<script>
+    (() => {
+        const positionBrandMenu = (row) => {
+            const menu = row.querySelector('.eb-brand-drop');
+            if (!menu) return;
+            menu.classList.remove('opens-left');
+            if (menu.getBoundingClientRect().right > window.innerWidth - 12) {
+                menu.classList.add('opens-left');
+            }
+        };
+
+        document.querySelectorAll('.eb-drop-row').forEach((row) => {
+            row.addEventListener('mouseenter', () => positionBrandMenu(row));
+            row.addEventListener('focusin', () => positionBrandMenu(row));
+        });
+    })();
+</script>
+@endpush

@@ -78,12 +78,24 @@
     .eb-ml-close::before,.eb-ml-close::after{content:none!important;display:none!important}
     .eb-ml-close{background-image:none!important;box-shadow:none!important}
 
-    /* one category per line, full width */
+    /* Nested mobile category list */
     .eb-ml-list{list-style:none;margin:0;padding:6px 0;flex:1 1 auto;display:block}
     .eb-ml-list li{display:block;width:100%;margin:0;list-style:none;border-bottom:1px solid rgba(42,53,130,.08)}
     .eb-ml-list li:last-child{border-bottom:0}
-    .eb-ml-list li a{display:block;width:100%;padding:14px 16px;font-size:15px;font-weight:500;color:#2a3582;text-decoration:none}
-    .eb-ml-list li a:hover{color:#fd6801;background:rgba(253,104,1,.06)}
+    .eb-ml-row{display:flex;align-items:center;min-height:44px;width:100%}
+    .eb-ml-row>a{display:flex;align-items:center;flex:1;min-width:0;padding:11px 16px;font-size:15px;font-weight:500;color:#2a3582;text-decoration:none}
+    .eb-ml-row>a:hover{color:#fd6801;background:rgba(253,104,1,.06)}
+    .eb-ml-toggle{display:inline-flex;align-items:center;justify-content:center;flex:0 0 44px;width:44px;height:44px;margin:0 8px 0 0;padding:0;border:0;border-radius:6px;background:transparent;color:#2a3582;cursor:pointer}
+    .eb-ml-toggle:hover{background:rgba(253,104,1,.08);color:#fd6801}
+    .eb-ml-toggle svg{width:17px;height:17px;transition:transform .2s ease}
+    .eb-ml-toggle[aria-expanded="true"] svg{transform:rotate(90deg)}
+    .eb-ml-children{list-style:none;margin:0;padding:0 0 5px 14px}
+    .eb-ml-children[hidden]{display:none!important}
+    .eb-ml-children .eb-ml-row>a{padding-top:10px;padding-bottom:10px;font-size:14px}
+    .eb-ml-brands{list-style:none;margin:0;padding:0 0 8px 18px}
+    .eb-ml-brands a{display:block;padding:9px 16px;font-size:14px;font-weight:400;color:#343a40;text-decoration:none}
+    .eb-ml-brands a:hover{color:#fd6801;background:rgba(253,104,1,.06)}
+    @media(max-width:360px){#offcanvas-menu-list{width:94vw!important}.eb-ml-head{padding:12px}.eb-ml-row>a{padding-left:12px}}
 
     .eb-ml-foot{flex:0 0 auto;border-top:1px solid rgba(42,53,130,.15);padding:14px 16px 24px}
     .eb-ml-foot a{display:flex;align-items:center;gap:10px;padding:9px 0;font-size:15px;font-weight:600;color:#2a3582;text-decoration:none}
@@ -104,8 +116,40 @@
         @if(isset($headerCategories) && $headerCategories->isNotEmpty())
             <ul class="eb-ml-list">
                 @foreach($headerCategories as $category)
+                    @php($categoryPanelId = 'mobile-category-' . $category->id)
                     <li>
-                        <a href="{{ route('categories.shop', ['category' => $category->slug]) }}">{{ $category->name }}</a>
+                        <div class="eb-ml-row">
+                            <a href="{{ route('categories.shop', ['category' => $category->slug]) }}">{{ $category->name }}</a>
+                            @if($category->children->isNotEmpty())
+                                <button type="button" class="eb-ml-toggle" aria-expanded="false" aria-controls="{{ $categoryPanelId }}" aria-label="Expand {{ $category->name }}">
+                                    <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m7 4 6 6-6 6"/></svg>
+                                </button>
+                            @endif
+                        </div>
+                        @if($category->children->isNotEmpty())
+                            <ul class="eb-ml-children" id="{{ $categoryPanelId }}" hidden>
+                                @foreach($category->children as $sub)
+                                    @php($subPanelId = 'mobile-subcategory-' . $sub->id)
+                                    <li>
+                                        <div class="eb-ml-row">
+                                            <a href="{{ route('categories.shop', ['category' => $sub->slug]) }}">{{ $sub->name }}</a>
+                                            @if($sub->menuBrands->isNotEmpty())
+                                                <button type="button" class="eb-ml-toggle" aria-expanded="false" aria-controls="{{ $subPanelId }}" aria-label="Expand {{ $sub->name }} brands">
+                                                    <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m7 4 6 6-6 6"/></svg>
+                                                </button>
+                                            @endif
+                                        </div>
+                                        @if($sub->menuBrands->isNotEmpty())
+                                            <ul class="eb-ml-brands" id="{{ $subPanelId }}" hidden>
+                                                @foreach($sub->menuBrands as $brand)
+                                                    <li><a href="{{ route('categories.shop', ['category' => $sub->slug, 'brands' => [$brand->slug]]) }}">{{ $brand->name }}</a></li>
+                                                @endforeach
+                                            </ul>
+                                        @endif
+                                    </li>
+                                @endforeach
+                            </ul>
+                        @endif
                     </li>
                 @endforeach
             </ul>
@@ -192,6 +236,14 @@
                                         </span>
                                         <em>{{ $sub->name }}</em>
                                     </a>
+                                    @if($sub->menuBrands->isNotEmpty())
+                                        <div class="eb-m-brand-list">
+                                            <strong>{{ $sub->name }} brands</strong>
+                                            @foreach($sub->menuBrands as $brand)
+                                                <a href="{{ route('categories.shop', ['category' => $sub->slug, 'brands' => [$brand->slug]]) }}">{{ $brand->name }}</a>
+                                            @endforeach
+                                        </div>
+                                    @endif
                                 @endforeach
                             </div>
                         </div>
@@ -218,6 +270,19 @@
                 var main = panel.closest('.eb-cat-main');
                 if (main) main.scrollTop = 0;
             }
+        });
+    });
+</script>
+
+<script>
+    // Expand/collapse nested categories in the mobile burger drawer.
+    document.querySelectorAll('#offcanvas-menu-list .eb-ml-toggle').forEach(function (toggle) {
+        toggle.addEventListener('click', function () {
+            var panel = document.getElementById(toggle.getAttribute('aria-controls'));
+            if (!panel) return;
+            var expanded = toggle.getAttribute('aria-expanded') === 'true';
+            toggle.setAttribute('aria-expanded', String(!expanded));
+            panel.hidden = expanded;
         });
     });
 </script>

@@ -3,7 +3,9 @@
 namespace App\Providers;
 
 use App\Models\Category;
+use App\Models\Brand;
 use App\Models\CompareList;
+use App\Models\Product;
 use App\Models\WebsiteSetting;
 use App\Services\MobileDealFeed;
 use App\View\Composers\SuperAdminHeaderComposer;
@@ -12,6 +14,7 @@ use Illuminate\Filesystem\FilesystemAdapter;
 use Illuminate\Http\Request;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\Storage;
@@ -26,7 +29,7 @@ use League\MimeTypeDetection\ExtensionMimeTypeDetector;
 class AppServiceProvider extends ServiceProvider
 {
     // Key bodle dile purano menu cache automatic bad hoye jay
-    public const HEADER_CATEGORIES_CACHE_KEY = 'header.categories.v2';
+    public const HEADER_CATEGORIES_CACHE_KEY = 'header.categories.v3';
 
     public function register(): void
     {
@@ -57,6 +60,10 @@ class AppServiceProvider extends ServiceProvider
         };
         Category::saved($forgetHeaderCategories);
         Category::deleted($forgetHeaderCategories);
+        Brand::saved($forgetHeaderCategories);
+        Brand::deleted($forgetHeaderCategories);
+        Product::saved($forgetHeaderCategories);
+        Product::deleted($forgetHeaderCategories);
 
         View::composer('*', function ($view) {
             static $settings = null;
@@ -68,16 +75,39 @@ class AppServiceProvider extends ServiceProvider
 
             if ($headerCategories === null) {
                 $headerCategories = Cache::remember(self::HEADER_CATEGORIES_CACHE_KEY, now()->addHours(6), function () {
-                        return Category::whereNull('parent_id')
+                        $categories = Category::whereNull('parent_id')
                             ->where('status', true)
                             ->with(['children' => function ($q) {
                                 $q->where('status', true)
-                                    ->with(['children' => function ($q2) {
-                                        $q2->where('status', true);
-                                    }]);
+                                    ->orderBy('name');
                             }])
                             ->orderBy('name')
                             ->get();
+
+                        $subCategoryIds = $categories->flatMap(fn ($category) => $category->children->pluck('id'));
+                        $brandsBySubCategory = $subCategoryIds->isEmpty()
+                            ? collect()
+                            : DB::table('products')
+                                ->join('brands', 'brands.id', '=', 'products.brand_id')
+                                ->join('categories as menu_subcategories', 'menu_subcategories.id', '=', 'products.sub_category_id')
+                                ->whereIn('products.sub_category_id', $subCategoryIds)
+                                ->whereColumn('products.category_id', 'menu_subcategories.parent_id')
+                                ->where('products.status', 'published')
+                                ->where('brands.status', true)
+                                ->whereNull('products.deleted_at')
+                                ->select('products.sub_category_id', 'brands.id', 'brands.name', 'brands.slug')
+                                ->distinct()
+                                ->orderBy('brands.name')
+                                ->get()
+                                ->groupBy('sub_category_id');
+
+                        foreach ($categories as $category) {
+                            foreach ($category->children as $subCategory) {
+                                $subCategory->setRelation('menuBrands', $brandsBySubCategory->get($subCategory->id, collect()));
+                            }
+                        }
+
+                        return $categories;
                     });
 
                 // Faka result cache e rakhbo na, notun category add korle jate sathe sathe dekha jay

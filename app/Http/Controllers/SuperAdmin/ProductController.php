@@ -15,6 +15,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
+use Illuminate\Validation\Rule;
 
 class ProductController extends Controller
 {
@@ -86,7 +87,7 @@ class ProductController extends Controller
             'short_description'          => ['nullable', 'string'],
             'description'                => ['nullable', 'string'],
             'category_id'                => ['required', 'exists:categories,id'],
-            'sub_category_id'            => ['nullable', 'exists:categories,id'],
+            'sub_category_id'            => ['nullable', 'integer', Rule::exists('categories', 'id')->where('parent_id', $request->input('category_id'))],
             'brand_id'                   => ['nullable', 'exists:brands,id'],
             'vendor_id'                  => ['nullable', 'exists:vendors,id'],
             'product_type'               => ['required', 'in:vendor,supplier,affiliate,dropshipping,wholesale,reseller'],
@@ -265,7 +266,7 @@ class ProductController extends Controller
             'short_description'          => ['nullable', 'string'],
             'description'                => ['nullable', 'string'],
             'category_id'                => ['required', 'exists:categories,id'],
-            'sub_category_id'            => ['nullable', 'exists:categories,id'],
+            'sub_category_id'            => ['nullable', 'integer', Rule::exists('categories', 'id')->where('parent_id', $request->input('category_id'))],
             'brand_id'                   => ['nullable', 'exists:brands,id'],
             'vendor_id'                  => ['nullable', 'exists:vendors,id'],
             'product_type'               => ['required', 'in:vendor,supplier,affiliate,dropshipping,wholesale,reseller'],
