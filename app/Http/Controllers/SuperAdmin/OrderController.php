@@ -79,7 +79,7 @@ class OrderController extends Controller
             'orderNotes.createdBy',
         ]);
 
-        $allowedStatuses = config('order.transitions.' . $order->status, []);
+        $allowedStatuses = config('order.manual_update_statuses', ['pending', 'processing', 'completed', 'cancelled']);
         $couriers        = Courier::where('status', true)->orderBy('name')->get(['id', 'name', 'driver']);
         $shipment        = $order->shipments->sortByDesc('id')->first();
 
@@ -88,7 +88,7 @@ class OrderController extends Controller
 
     public function updateStatus(Request $request, Order $order)
     {
-        $allowed = config('order.transitions.' . $order->status, []);
+        $allowed = config('order.manual_update_statuses', ['pending', 'processing', 'completed', 'cancelled']);
 
         $data = $request->validate([
             'status' => ['required', Rule::in($allowed)],

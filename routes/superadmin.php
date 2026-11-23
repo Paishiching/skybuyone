@@ -66,6 +66,7 @@ use App\Http\Controllers\SuperAdmin\AffiliateSaleController;
 use App\Http\Controllers\SuperAdmin\WarrantyRegistrationController;
 
 Route::prefix('superadmin')->name('superadmin.')->middleware(['auth', 'route.permission'])->group(function () {
+    Route::post('manual-orders/apply-coupon', [AdminOrdersOrderController::class, 'applyCoupon'])->name('manual-orders.apply-coupon');
     Route::resource('manual-orders', AdminOrdersOrderController::class)->only(['index', 'create', 'store', 'show'])->parameters(['manual-orders' => 'order'])->names('manual-orders');
     Route::get('delivery-transport/search', [AdminDeliveryTransportController::class, 'searchOrders'])->name('delivery-transport.search');
     Route::patch('delivery-transport/{shipment}/status', [AdminDeliveryTransportController::class, 'updateStatus'])->name('delivery-transport.status');

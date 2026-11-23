@@ -32,6 +32,29 @@ class PermissionSyncService
     /** Route name ke permission name e convert (store->create, update->edit) */
     public function canonical(string $name): string
     {
+        $adminEquivalent = [
+            'superadmin.orders.index'          => 'admin.orders.orders.index',
+            'superadmin.orders.show'           => 'admin.orders.orders.index',
+            'superadmin.manual-orders.index'   => 'admin.orders.orders.index',
+            'superadmin.manual-orders.create'  => 'admin.orders.orders.create',
+            'superadmin.manual-orders.store'   => 'admin.orders.orders.create',
+            'superadmin.manual-orders.apply-coupon' => 'admin.orders.orders.create',
+            'admin.orders.orders.apply-coupon' => 'admin.orders.orders.create',
+            'superadmin.manual-orders.show'    => 'admin.orders.orders.index',
+            'superadmin.orders.bulk.status'   => 'superadmin.orders.status',
+        ];
+
+        if (isset($adminEquivalent[$name])) {
+            return $adminEquivalent[$name];
+        }
+
+        if (in_array($name, [
+            'admin.orders.orders.show',
+            'admin.orders.orders.invoice',
+        ], true)) {
+            return Str::beforeLast($name, '.') . '.index';
+        }
+
         foreach (config('route_permissions.aliases', []) as $from => $to) {
             if (Str::endsWith($name, '.' . $from)) {
                 $alt = Str::beforeLast($name, '.') . '.' . $to;

@@ -9,7 +9,7 @@
     <a href="{{ route($ordersCreateRoute) }}" class="btn btn-primary"><i class="bx bx-plus"></i> New order</a>
 </div>
 @if(session('success'))<div class="alert alert-success">{{ session('success') }}</div>@endif
-<div class="card"><div class="card-body"><div class="table-responsive"><table class="table table-hover align-middle mb-0">
+<div class="card"><div class="card-body"><div class="table-responsive orders-table-wrap"><table class="table table-hover align-middle mb-0 orders-table">
     <thead><tr><th>Order</th><th>Customer</th><th>Phone</th><th>Items</th><th>Total</th><th>Status</th><th>Date</th><th></th></tr></thead>
     <tbody>
     @forelse($orders as $order)
@@ -17,7 +17,14 @@
             <td>{{ $order->name ?: $order->customer?->user?->name ?: 'Customer' }}</td><td>{{ $order->phone }}</td>
             <td>{{ $order->orderItems()->sum('quantity') }}</td><td>৳ {{ number_format($order->total, 2) }}</td>
             <td><span class="badge bg-light text-dark">{{ ucfirst($order->status) }}</span></td><td>{{ $order->created_at?->format('d M Y, g:i A') }}</td>
-            <td><a class="btn btn-sm btn-outline-primary" href="{{ route($ordersShowRoute, $order) }}">View</a></td></tr>
+            <td class="order-action-cell"><a class="btn btn-sm btn-outline-primary order-view-button" href="{{ route($ordersShowRoute, $order) }}"><i class="bx bx-show" aria-hidden="true"></i><span>View</span></a></td></tr>
     @empty<tr><td colspan="8" class="text-center py-5 text-muted">No orders yet.</td></tr>@endforelse
     </tbody></table></div><div class="mt-3">{{ $orders->links() }}</div></div></div>
+<style>
+    .orders-table { min-width: 820px; }
+    .orders-table th, .orders-table td { white-space: nowrap; }
+    .orders-table .order-action-cell { width: 1%; min-width: 76px; text-align: center; }
+    .orders-table .order-view-button { display: inline-flex; align-items: center; justify-content: center; gap: 5px; min-width: 58px; white-space: nowrap; word-break: keep-all; }
+    .orders-table-wrap { -webkit-overflow-scrolling: touch; }
+</style>
 @endsection

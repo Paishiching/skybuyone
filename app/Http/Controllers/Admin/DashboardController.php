@@ -12,6 +12,12 @@ class DashboardController extends Controller
     public function index()
     {
         $user = auth()->user();
+
+        // Order staff gets a deliberately limited landing page with no business metrics.
+        if ($user->hasRole('order_staff') && ! $user->hasRole('admin')) {
+            return view('admin.dashboard.order-staff');
+        }
+
         $canProducts = $user->can('admin.products.products.index');
         $canCategories = $user->can('admin.products.categories.index');
         $canOrders = $user->can('admin.orders.orders.index');

@@ -59,7 +59,7 @@
 
 
     <link href=" {{asset('/')}}superadmin/assets/plugins/Drag-And-Drop/dist/imageuploadify.min.css" rel="stylesheet" />
-    <title>MarketPlace–@yield('title')</title>
+    <title>Buydor-@yield('title')</title>
 
 
 

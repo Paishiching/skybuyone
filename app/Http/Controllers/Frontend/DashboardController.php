@@ -26,6 +26,10 @@ class DashboardController extends Controller
             return redirect()->route('admin.dashboards');
         }
 
+        if ($has('orderstaff')) {
+            return redirect()->route('admin.dashboards');
+        }
+
         if ($has('vendor')) {
             return redirect()->route('vendor.dashboards');
         }
@@ -47,6 +51,15 @@ class DashboardController extends Controller
             ->contains(fn ($p) => str_starts_with($p->name, 'superadmin.'));
 
         if ($hasPanelAccess) {
+            return redirect()->route('superadmin.dashboards');
+        }
+
+        // Custom staff roles with admin permissions use the SuperAdmin panel shell.
+        // Their individual routes remain restricted by their assigned permissions.
+        $hasAdminPanelAccess = $user->getAllPermissions()
+            ->contains(fn ($p) => str_starts_with($p->name, 'admin.'));
+
+        if ($hasAdminPanelAccess) {
             return redirect()->route('superadmin.dashboards');
         }
 

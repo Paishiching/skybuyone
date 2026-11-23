@@ -23,6 +23,24 @@ class AccountController extends Controller
 
     public function dashboard()
     {
+        $user = Auth::user();
+
+        if ($user->hasRole('superadmin') || $user->getAllPermissions()->contains(
+            fn ($permission) => str_starts_with($permission->name, 'superadmin.')
+        )) {
+            return redirect()->route('superadmin.dashboards');
+        }
+
+        if ($user->hasRole('admin') || $user->hasRole('order_staff')) {
+            return redirect()->route('admin.dashboards');
+        }
+
+        if ($user->getAllPermissions()->contains(
+            fn ($permission) => str_starts_with($permission->name, 'admin.')
+        )) {
+            return redirect()->route('superadmin.dashboards');
+        }
+
         $customer = $this->customer();
         $base     = Order::where('customer_id', $customer->id);
 

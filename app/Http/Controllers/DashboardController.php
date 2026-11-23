@@ -11,9 +11,17 @@ class DashboardController extends Controller
     {
         $user = $request->user();
 
+        $hasSuperAdminAccess = $user->getAllPermissions()->contains(
+            fn ($permission) => str_starts_with($permission->name, 'superadmin.')
+        );
+        $hasCustomAdminAccess = $user->getAllPermissions()->contains(
+            fn ($permission) => str_starts_with($permission->name, 'admin.')
+        );
+
         return match (true) {
         $user->hasRole('superadmin') => redirect()->route('superadmin.dashboards'),
-            $user->hasRole('admin')      => redirect()->route('admin.dashboards'),
+            $user->hasRole('admin') || $user->hasRole('order_staff') => redirect()->route('admin.dashboards'),
+            $hasSuperAdminAccess || $hasCustomAdminAccess => redirect()->route('superadmin.dashboards'),
             $user->hasRole('vendor')     => redirect()->route('vendor.dashboards'),
             $user->hasRole('supplier')   => redirect()->route('supplier.dashboards'),
             $user->hasRole('affiliate')  => redirect()->route('affiliate.dashboards'),

@@ -3,6 +3,15 @@
 @section('title','Order #' . ($order->order_number ?? $order->id))
 
 @section('content')
+    @php
+        $orderUser = auth()->user();
+        $canChangeOrderStatus = $orderUser->can('superadmin.orders.status');
+        $canUpdatePaymentStatus = $orderUser->can('superadmin.orders.payment-status');
+        $canAddOrderNotes = $orderUser->can('superadmin.orders.notes.store');
+        $canSendOrderToCourier = $orderUser->can('superadmin.orders.courier.send');
+        $canSyncOrderCourier = $orderUser->can('superadmin.orders.courier.sync');
+        $canViewOrderInvoice = $orderUser->can('superadmin.orders.invoice');
+    @endphp
     <div class="page-wrapper">
         <div class="page-content">
 
@@ -18,9 +27,11 @@
                 </div>
                 
                 <div class="ms-auto">
-                   <a href="{{ route('superadmin.orders.invoice', $order->id) }}" target="_blank" class="btn btn-primary btn-sm me-1">
-                        <i class="bx bx-printer"></i> Invoice
-                    </a>
+                    @if ($canViewOrderInvoice)
+                        <a href="{{ route('superadmin.orders.invoice', $order->id) }}" target="_blank" class="btn btn-primary btn-sm me-1">
+                            <i class="bx bx-printer"></i> Invoice
+                        </a>
+                    @endif
                     <a href="{{ route('superadmin.orders.index') }}" class="btn btn-outline-secondary btn-sm">Back to orders</a>
                 </div>
             </div>
@@ -167,13 +178,15 @@
                             <h5 class="card-title">Order Timeline &amp; Notes</h5>
                             <hr/>
 
-                            <form action="{{ route('superadmin.orders.notes.store', $order->id) }}" method="POST" class="mb-3">
-                                @csrf
-                                <div class="input-group">
-                                    <input type="text" name="note" class="form-control" placeholder="Add an internal note" maxlength="1000" required>
-                                    <button class="btn btn-primary" type="submit">Add Note</button>
-                                </div>
-                            </form>
+                            @if ($canAddOrderNotes)
+                                <form action="{{ route('superadmin.orders.notes.store', $order->id) }}" method="POST" class="mb-3">
+                                    @csrf
+                                    <div class="input-group">
+                                        <input type="text" name="note" class="form-control" placeholder="Add an internal note" maxlength="1000" required>
+                                        <button class="btn btn-primary" type="submit">Add Note</button>
+                                    </div>
+                                </form>
+                            @endif
 
                             @forelse ($order->orderNotes as $note)
                                 <div class="border-start border-3 border-primary ps-3 mb-3">
@@ -217,15 +230,17 @@
                                 </div>
                                 <div class="text-muted small mb-3">Last synced: {{ $shipment->last_synced_at?->diffForHumans() ?? 'never' }}</div>
 
-                                @if (($shipment->courier->driver ?? 'manual') !== 'manual')
+                                @if ($canSyncOrderCourier && ($shipment->courier->driver ?? 'manual') !== 'manual')
                                     <form action="{{ route('superadmin.orders.courier.sync', $order->id) }}" method="POST">
                                         @csrf
                                         <button type="submit" class="btn btn-outline-primary w-100">Sync Status</button>
                                     </form>
+                                @elseif (! $canSyncOrderCourier && ($shipment->courier->driver ?? 'manual') !== 'manual')
+                                    <div class="text-muted small">You do not have permission to sync courier status.</div>
                                 @else
                                     <div class="text-muted small">Manual courier. Delivered hole <b>Update Status</b> theke manually change korun.</div>
                                 @endif
-                            @elseif ($order->status === 'processing')
+                            @elseif ($canSendOrderToCourier && $order->status === 'processing')
                                 <form action="{{ route('superadmin.orders.courier.send', $order->id) }}" method="POST">
                                     @csrf
                                     <div class="mb-2">
@@ -284,6 +299,7 @@
                     </div>
 
                     {{-- Update Status --}}
+                    @if ($canChangeOrderStatus)
                     <div class="card">
                         <div class="card-body">
                             <h5 class="card-title">Update Status</h5>
@@ -296,7 +312,7 @@
                                     <div class="mb-2">
                                         <select name="status" class="form-select">
                                             @foreach ($allowedStatuses as $key)
-                                                <option value="{{ $key }}">{{ config("order.statuses.$key.label", $key) }}</option>
+                                                <option value="{{ $key }}" @selected($order->status === $key)>{{ config("order.statuses.$key.label", $key) }}</option>
                                             @endforeach
                                         </select>
                                     </div>
@@ -310,7 +326,9 @@
                             @endif
                         </div>
                     </div>
+                    @endif
 
+                    @if ($canUpdatePaymentStatus)
                     <div class="card">
                         <div class="card-body">
                             <h5 class="card-title">Payment Status</h5>
@@ -329,6 +347,7 @@
                             </form>
                         </div>
                     </div>
+                    @endif
 
                     <div class="card">
                         <div class="card-body">

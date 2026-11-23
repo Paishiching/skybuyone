@@ -40,7 +40,13 @@ class EnsureRoutePermission
             abort(403);
         }
 
-        if ($panel === 'admin' && ! $user->hasRole('admin')) {
+        $hasAdminAccess = $user->hasRole('admin')
+            || $user->hasRole('order_staff')
+            || $user->getAllPermissions()->contains(
+                fn ($permission) => str_starts_with($permission->name, 'admin.')
+            );
+
+        if ($panel === 'admin' && $routeName === 'admin.dashboards' && ! $hasAdminAccess) {
             abort(403, 'This area is only available to administrator accounts.');
         }
 
@@ -48,7 +54,7 @@ class EnsureRoutePermission
             return $next($request);
         }
 
-        if ($user->can($this->sync->canonical($routeName))) {
+        if ($user->can($routeName) || $user->can($this->sync->canonical($routeName))) {
             return $next($request);
         }
 

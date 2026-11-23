@@ -4,7 +4,7 @@
     <meta charset="utf-8" />
     <meta http-equiv="x-ua-compatible" content="ie=edge" />
 
-    <title>MarketPlace–@yield('title')</title>
+    <title>Buydor-@yield('title')</title>
 
     <meta name="robots" content="noindex, follow" />
     <meta name="csrf-token" content="{{ csrf_token() }}">

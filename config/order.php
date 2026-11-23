@@ -24,6 +24,9 @@ return [
         'returned'   => [],
     ],
 
+    // Superadmin order details page e manually select kora jabe je status gulo
+    'manual_update_statuses' => ['pending', 'processing', 'completed', 'cancelled'],
+
     // Ei status er order delete kora jabe
     'deletable' => ['cancelled'],
 

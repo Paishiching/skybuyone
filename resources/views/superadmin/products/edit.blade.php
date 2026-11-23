@@ -476,13 +476,13 @@
                         </div>
                         <!-- /EMI plans -->
 
-                        <!-- Sponsored / Offers -->
+                        <!-- Socket / Offers -->
                         <div class="card border-0 shadow-sm" id="sponsoredCard">
                             <div class="card-body p-4">
                                 <h5 class="card-title d-flex align-items-center gap-2">
-                                    <i class="bx bx-gift text-primary"></i> Sponsored / Offers
+                                    <i class="bx bx-gift text-primary"></i> Socket / Offers
                                 </h5>
-                                <p class="text-muted small mb-3">Product page-er "Sponsored" button-e click korle video ba offer image dekhabe. Duto-i optional.</p>
+                                <p class="text-muted small mb-3">Product page-er "Socket" button-e click korle video ba offer image dekhabe. Duto-i optional.</p>
                                 <hr/>
 
                                 <div class="mb-3">

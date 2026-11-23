@@ -9,6 +9,13 @@ class Permission extends SpatiePermission
 {
     public function getActionLabelAttribute(): string
     {
+        if (in_array($this->name, ['admin.orders.orders.index', 'superadmin.manual-orders.index'], true)) {
+            return 'Order List';
+        }
+        if (in_array($this->name, ['admin.orders.orders.create', 'superadmin.manual-orders.create'], true)) {
+            return 'Add New Order';
+        }
+
         $last = Str::afterLast($this->name, '.');
 
         return match ($last) {

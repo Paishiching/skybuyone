@@ -15,7 +15,12 @@ class UserController extends Controller
 {
     public function index()
     {
-        $users = User::with('roles')->latest()->paginate(20);
+        $users = User::with('roles')
+            ->whereDoesntHave('roles', function ($query) {
+                $query->where('name', 'customer');
+            })
+            ->latest()
+            ->paginate(20);
 
         return view('superadmin.users.index', compact('users'));
     }

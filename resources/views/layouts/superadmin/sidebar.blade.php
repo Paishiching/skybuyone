@@ -33,7 +33,23 @@
 @endphp
 <div class="sidebar-wrapper" data-simplebar="true">
     @php
-        $adminMode = auth()->user()?->hasRole('admin') && ! auth()->user()?->hasRole('superadmin');
+        $sidebarUser = auth()->user();
+        $adminMode = $sidebarUser?->hasRole('admin') && ! $sidebarUser?->hasRole('superadmin');
+        $sidebarIsSuperAdmin = $sidebarUser?->hasRole('superadmin') ?? false;
+        $sidebarPermissionSync = app(\App\Services\PermissionSyncService::class);
+        $sidebarCan = function (string ...$routeNames) use ($sidebarUser, $sidebarIsSuperAdmin, $sidebarPermissionSync) {
+            if ($sidebarIsSuperAdmin) {
+                return true;
+            }
+
+            foreach ($routeNames as $routeName) {
+                if ($sidebarUser?->can($routeName) || $sidebarUser?->can($sidebarPermissionSync->canonical($routeName))) {
+                    return true;
+                }
+            }
+
+            return false;
+        };
         $openBuyerRequests = \Illuminate\Support\Facades\Cache::remember('sidebar.open_buyer_requests', now()->addSeconds(60), fn () => \App\Models\Rfq::where('status', 'open')->count());
     @endphp
     <div class="sidebar-header">
@@ -82,66 +98,99 @@
             </a>
         </li>
 
-        <li class="menu-label">Catalog</li>
-        <li class="{{ request()->routeIs('superadmin.products.*', 'superadmin.categories.*', 'superadmin.brands.*', 'superadmin.attributes.*') ? 'mm-active' : '' }}">
-            <a href="javascript:;" class="has-arrow">
-                <div class="parent-icon"><i class='bx bx-cart-alt'></i></div>
-                <div class="menu-title">Products</div>
-            </a>
-            <ul>
-                <li><a href="{{ route('superadmin.products.index') }}"><i class="bx bx-right-arrow-alt"></i>All Products</a></li>
-                <li><a href="{{ route('superadmin.products.index', ['status' => 'pending']) }}"><i class="bx bx-right-arrow-alt"></i>Pending Products</a></li>
-                <li><a href="{{ route('superadmin.products.create') }}"><i class="bx bx-right-arrow-alt"></i>Add Product</a></li>
-                <li><a href="{{ route('superadmin.categories.index') }}"><i class="bx bx-right-arrow-alt"></i>Category</a></li>
-                <li><a href="{{ route('superadmin.brands.index') }}"><i class="bx bx-right-arrow-alt"></i>Brand</a></li>
-                <li><a href="{{ route('superadmin.attributes.index') }}"><i class="bx bx-right-arrow-alt"></i>Attributes</a></li>
-                <li><a href="javascript:;"><i class="bx bx-right-arrow-alt"></i>Import / Export</a></li>
-            </ul>
-        </li>
-        <li>
-            <a href="javascript:;" class="has-arrow">
-                <div class="parent-icon"><i class='bx bx-package'></i></div>
-                <div class="menu-title">Inventory</div>
-            </a>
-            <ul>
-                <li><a href="javascript:;"><i class="bx bx-right-arrow-alt"></i>Stock Overview</a></li>
-                <li><a href="javascript:;"><i class="bx bx-right-arrow-alt"></i>Stock Movements</a></li>
-                <li><a href="javascript:;"><i class="bx bx-right-arrow-alt"></i>Warehouses</a></li>
-            </ul>
-        </li>
+        @php
+            $canSeeCatalog = $sidebarCan('superadmin.products.index', 'superadmin.products.create', 'superadmin.categories.index', 'superadmin.brands.index', 'superadmin.attributes.index');
+            $canSeeCustomers = $sidebarCan('superadmin.customers.index', 'superadmin.rfqs.index');
+            $canSeeMarketing = $sidebarCan('superadmin.coupons.index', 'superadmin.campaigns.index', 'superadmin.flash-sales.index', 'superadmin.sliders.index', 'superadmin.banners.index');
+            $canSeeDelivery = $sidebarCan('superadmin.couriers.index', 'superadmin.shipping-zones.index', 'superadmin.delivery-rates.index', 'superadmin.shipment-tracking.index');
+            $canSeeWarranty = $sidebarCan('superadmin.warranties.index', 'superadmin.warranties.create');
+            $canSeeReviews = $sidebarCan('superadmin.reviews.index');
+            $canSeeAdministration = $sidebarCan('superadmin.users.index', 'superadmin.roles.index');
+            $canSeeAnySales = $sidebarCan('superadmin.orders.index', 'superadmin.manual-orders.create', 'superadmin.delivery-transport.index', 'admin.orders.shipments.index');
+        @endphp
 
-        <li class="menu-label">Sales</li>
-        <li class="{{ request()->routeIs('superadmin.orders.*', 'superadmin.manual-orders.*', 'superadmin.delivery-transport.*', 'superadmin.returns', 'superadmin.refunds.*', 'superadmin.deliveries') ? 'mm-active' : '' }}">
-            <a href="javascript:;" class="has-arrow">
-                <div class="parent-icon"><i class='bx bx-receipt'></i></div>
-                <div class="menu-title">Orders</div>
-            </a>
-            <ul>
-                <li><a href="{{ route('superadmin.orders.index') }}"><i class="bx bx-right-arrow-alt"></i>All Orders</a></li>
-                <li><a href="{{ route('superadmin.orders.index', ['status' => 'pending']) }}"><i class="bx bx-right-arrow-alt"></i>Pending Orders</a></li>
-                <li><a href="{{ route('superadmin.orders.index', ['status' => 'completed']) }}"><i class="bx bx-right-arrow-alt"></i>Completed Orders</a></li>
-                <li><a href="{{ route('superadmin.orders.index', ['status' => 'cancelled']) }}"><i class="bx bx-right-arrow-alt"></i>Cancelled Orders</a></li>
-                <li><a href="{{ route('superadmin.manual-orders.index') }}"><i class="bx bx-right-arrow-alt"></i>Manual order entry</a></li>
-                <li><a href="{{ route('superadmin.delivery-transport.index') }}"><i class="bx bx-right-arrow-alt"></i>Delivery transport</a></li>
-                <!--<li><a href="{{ route('superadmin.returns') }}"><i class="bx bx-right-arrow-alt"></i>Returns</a></li>-->
-                <!--<li><a href="{{ route('superadmin.refunds.index') }}"><i class="bx bx-right-arrow-alt"></i>Refunds</a></li>-->
-                <!--<li><a href="{{ route('superadmin.deliveries') }}"><i class="bx bx-right-arrow-alt"></i>Deliveries</a></li>-->
-            </ul>
-        </li>
-        <li class="{{ request()->routeIs('superadmin.customers.*', 'superadmin.rfqs.*') ? 'mm-active' : '' }}">
-            <a href="javascript:;" class="has-arrow">
-                <div class="parent-icon"><i class='bx bx-user'></i></div>
-                <div class="menu-title">Customers</div>
-            </a>
-            <ul>
-                <li><a href="{{ route('superadmin.customers.index') }}"><i class="bx bx-right-arrow-alt"></i>All Customers</a></li>
-                <li><a href="{{ route('superadmin.rfqs.index') }}"><i class="bx bx-right-arrow-alt"></i>Buyer inquiries ({{ $openBuyerRequests }})</a></li>
-                <li><a href="javascript:;"><i class="bx bx-right-arrow-alt"></i>Addresses</a></li>
-                <li><a href="javascript:;"><i class="bx bx-right-arrow-alt"></i>Wallets</a></li>
-            </ul>
-        </li>
+        @if ($canSeeCatalog)
+            <li class="menu-label">Catalog</li>
+            <li class="{{ request()->routeIs('superadmin.products.*', 'superadmin.categories.*', 'superadmin.brands.*', 'superadmin.attributes.*') ? 'mm-active' : '' }}">
+                <a href="javascript:;" class="has-arrow">
+                    <div class="parent-icon"><i class='bx bx-cart-alt'></i></div>
+                    <div class="menu-title">Products</div>
+                </a>
+                <ul>
+                    @if ($sidebarCan('superadmin.products.index'))
+                        <li><a href="{{ route('superadmin.products.index') }}"><i class="bx bx-right-arrow-alt"></i>All Products</a></li>
+                        <li><a href="{{ route('superadmin.products.index', ['status' => 'pending']) }}"><i class="bx bx-right-arrow-alt"></i>Pending Products</a></li>
+                    @endif
+                    @if ($sidebarCan('superadmin.products.create'))<li><a href="{{ route('superadmin.products.create') }}"><i class="bx bx-right-arrow-alt"></i>Add Product</a></li>@endif
+                    @if ($sidebarCan('superadmin.categories.index'))<li><a href="{{ route('superadmin.categories.index') }}"><i class="bx bx-right-arrow-alt"></i>Category</a></li>@endif
+                    @if ($sidebarCan('superadmin.brands.index'))<li><a href="{{ route('superadmin.brands.index') }}"><i class="bx bx-right-arrow-alt"></i>Brand</a></li>@endif
+                    @if ($sidebarCan('superadmin.attributes.index'))<li><a href="{{ route('superadmin.attributes.index') }}"><i class="bx bx-right-arrow-alt"></i>Attributes</a></li>@endif
+                    @if ($sidebarIsSuperAdmin)<li><a href="javascript:;"><i class="bx bx-right-arrow-alt"></i>Import / Export</a></li>@endif
+                </ul>
+            </li>
+        @endif
+        @if ($sidebarIsSuperAdmin)
+            <li>
+                <a href="javascript:;" class="has-arrow">
+                    <div class="parent-icon"><i class='bx bx-package'></i></div>
+                    <div class="menu-title">Inventory</div>
+                </a>
+                <ul>
+                    <li><a href="javascript:;"><i class="bx bx-right-arrow-alt"></i>Stock Overview</a></li>
+                    <li><a href="javascript:;"><i class="bx bx-right-arrow-alt"></i>Stock Movements</a></li>
+                    <li><a href="javascript:;"><i class="bx bx-right-arrow-alt"></i>Warehouses</a></li>
+                </ul>
+            </li>
+        @endif
 
-        <li class="menu-label">Sellers</li>
+        @if ($canSeeAnySales)<li class="menu-label">Sales</li>@endif
+        @php
+            $canListOrders = $sidebarCan('superadmin.orders.index');
+            $canCreateOrders = $sidebarCan('superadmin.manual-orders.create');
+            $canViewDeliveryTransport = $sidebarCan('superadmin.delivery-transport.index', 'admin.orders.shipments.index');
+        @endphp
+        @if ($canListOrders || $canCreateOrders || $canViewDeliveryTransport)
+            <li class="{{ request()->routeIs('superadmin.orders.*', 'superadmin.manual-orders.*', 'superadmin.delivery-transport.*', 'superadmin.returns', 'superadmin.refunds.*', 'superadmin.deliveries') ? 'mm-active' : '' }}">
+                <a href="javascript:;" class="has-arrow">
+                    <div class="parent-icon"><i class='bx bx-receipt'></i></div>
+                    <div class="menu-title">Orders Manager</div>
+                </a>
+                <ul>
+                    @if ($canListOrders)
+                        <li><a href="{{ route('superadmin.orders.index') }}"><i class="bx bx-right-arrow-alt"></i>Orders List</a></li>
+                        @if ($sidebarIsSuperAdmin)
+                            <li><a href="{{ route('superadmin.orders.index', ['status' => 'pending']) }}"><i class="bx bx-right-arrow-alt"></i>Pending </a></li>
+                            <li><a href="{{ route('superadmin.orders.index', ['status' => 'completed']) }}"><i class="bx bx-right-arrow-alt"></i>Completed </a></li>
+                            <li><a href="{{ route('superadmin.orders.index', ['status' => 'cancelled']) }}"><i class="bx bx-right-arrow-alt"></i>Cancelled </a></li>
+                        @endif
+                    @endif
+                    @if ($canCreateOrders)
+                        <li><a href="{{ route('superadmin.manual-orders.create') }}"><i class="bx bx-right-arrow-alt"></i>New order</a></li>
+                    @endif
+                    @if ($canViewDeliveryTransport)
+                        <li><a href="{{ route('superadmin.delivery-transport.index') }}"><i class="bx bx-right-arrow-alt"></i>Delivery transport</a></li>
+                    @endif
+                </ul>
+            </li>
+        @endif
+        @if ($canSeeCustomers)
+            <li class="{{ request()->routeIs('superadmin.customers.*', 'superadmin.rfqs.*') ? 'mm-active' : '' }}">
+                <a href="javascript:;" class="has-arrow">
+                    <div class="parent-icon"><i class='bx bx-user'></i></div>
+                    <div class="menu-title">Customers</div>
+                </a>
+                <ul>
+                    @if ($sidebarCan('superadmin.customers.index'))<li><a href="{{ route('superadmin.customers.index') }}"><i class="bx bx-right-arrow-alt"></i>All Customers</a></li>@endif
+                    @if ($sidebarCan('superadmin.rfqs.index'))<li><a href="{{ route('superadmin.rfqs.index') }}"><i class="bx bx-right-arrow-alt"></i>Buyer inquiries ({{ $openBuyerRequests }})</a></li>@endif
+                    @if ($sidebarIsSuperAdmin)
+                        <li><a href="javascript:;"><i class="bx bx-right-arrow-alt"></i>Addresses</a></li>
+                        <li><a href="javascript:;"><i class="bx bx-right-arrow-alt"></i>Wallets</a></li>
+                    @endif
+                </ul>
+            </li>
+        @endif
+
+        @if ($sidebarIsSuperAdmin)<li class="menu-label">Sellers</li>@endif
         {{-- <li class="{{ request()->routeIs('superadmin.vendors.*') ? 'mm-active' : '' }}">
             <a href="javascript:;" class="has-arrow">
                 <div class="parent-icon"><i class='bx bx-store'></i></div>
@@ -232,22 +281,26 @@
             </ul>
         </li> --}}
 
-        <li class="menu-label">Marketing & Finance</li>
-        <li class="{{ request()->routeIs('superadmin.coupons.*', 'superadmin.campaigns.*', 'superadmin.flash-sales.*', 'superadmin.sliders.*', 'superadmin.banners.*') ? 'mm-active' : '' }}">
-            <a href="javascript:;" class="has-arrow">
-                <div class="parent-icon"><i class='bx bx-purchase-tag-alt'></i></div>
-                <div class="menu-title">Marketing</div>
-            </a>
-            <ul>
-                <li><a href="{{ route('superadmin.coupons.index') }}"><i class="bx bx-right-arrow-alt"></i>Coupons</a></li>
-                <li><a href="{{ route('superadmin.campaigns.index') }}"><i class="bx bx-right-arrow-alt"></i>Campaigns</a></li>
-                <li><a href="{{ route('superadmin.flash-sales.index') }}"><i class="bx bx-right-arrow-alt"></i>Flash Sales</a></li>
-                <li><a href="{{ route('superadmin.sliders.index') }}"><i class="bx bx-right-arrow-alt"></i>Sliders</a></li>
-                <li><a href="{{ route('superadmin.banners.index') }}"><i class="bx bx-right-arrow-alt"></i>Banners</a></li>
-                <li><a href="javascript:;"><i class="bx bx-right-arrow-alt"></i>Promotions</a></li>
-                <li><a href="javascript:;"><i class="bx bx-right-arrow-alt"></i>Advertisements</a></li>
-            </ul>
-        </li>
+        @if ($canSeeMarketing)
+            <li class="menu-label">Marketing & Finance</li>
+            <li class="{{ request()->routeIs('superadmin.coupons.*', 'superadmin.campaigns.*', 'superadmin.flash-sales.*', 'superadmin.sliders.*', 'superadmin.banners.*') ? 'mm-active' : '' }}">
+                <a href="javascript:;" class="has-arrow">
+                    <div class="parent-icon"><i class='bx bx-purchase-tag-alt'></i></div>
+                    <div class="menu-title">Marketing</div>
+                </a>
+                <ul>
+                    @if ($sidebarCan('superadmin.coupons.index'))<li><a href="{{ route('superadmin.coupons.index') }}"><i class="bx bx-right-arrow-alt"></i>Coupons</a></li>@endif
+                    @if ($sidebarCan('superadmin.campaigns.index'))<li><a href="{{ route('superadmin.campaigns.index') }}"><i class="bx bx-right-arrow-alt"></i>Campaigns</a></li>@endif
+                    @if ($sidebarCan('superadmin.flash-sales.index'))<li><a href="{{ route('superadmin.flash-sales.index') }}"><i class="bx bx-right-arrow-alt"></i>Flash Sales</a></li>@endif
+                    @if ($sidebarCan('superadmin.sliders.index'))<li><a href="{{ route('superadmin.sliders.index') }}"><i class="bx bx-right-arrow-alt"></i>Sliders</a></li>@endif
+                    @if ($sidebarCan('superadmin.banners.index'))<li><a href="{{ route('superadmin.banners.index') }}"><i class="bx bx-right-arrow-alt"></i>Banners</a></li>@endif
+                    @if ($sidebarIsSuperAdmin)
+                        <li><a href="javascript:;"><i class="bx bx-right-arrow-alt"></i>Promotions</a></li>
+                        <li><a href="javascript:;"><i class="bx bx-right-arrow-alt"></i>Advertisements</a></li>
+                    @endif
+                </ul>
+            </li>
+        @endif
         <!--<li class="{{ request()->routeIs('superadmin.payments.*', 'superadmin.commissions.*', 'superadmin.withdrawals.*') ? 'mm-active' : '' }}">-->
         <!--    <a href="javascript:;" class="has-arrow">-->
         <!--        <div class="parent-icon"><i class='bx bx-wallet'></i></div>-->
@@ -261,40 +314,48 @@
         <!--        <li><a href="{{ route('superadmin.withdrawals.index') }}"><i class="bx bx-right-arrow-alt"></i>Withdrawal Requests</a></li>-->
         <!--    </ul>-->
         <!--</li>-->
-        <li class="{{ request()->routeIs('superadmin.couriers.*', 'superadmin.shipping-zones.*', 'superadmin.delivery-rates.*', 'superadmin.shipment-tracking.*') ? 'mm-active' : '' }}">
-            <a href="javascript:;" class="has-arrow">
-                <div class="parent-icon"><i class='bx bx-car'></i></div>
-                <div class="menu-title">Delivery</div>
-            </a>
-            <ul>
-                <li><a href="{{ route('superadmin.couriers.index') }}"><i class="bx bx-right-arrow-alt"></i>Couriers</a></li>
-                <li><a href="{{ route('superadmin.shipping-zones.index') }}"><i class="bx bx-right-arrow-alt"></i>Shipping Zones</a></li>
-                <li><a href="{{ route('superadmin.delivery-rates.index') }}"><i class="bx bx-right-arrow-alt"></i>Delivery Rates</a></li>
-                <li><a href="{{ route('superadmin.shipment-tracking.index') }}"><i class="bx bx-right-arrow-alt"></i>Tracking</a></li>
-            </ul>
-        </li>
-        <li class="{{ request()->routeIs('superadmin.warranties.*') ? 'mm-active' : '' }}">
-            <a href="javascript:;" class="has-arrow">
-                <div class="parent-icon"><i class='bx bx-shield-alt-2'></i></div>
-                <div class="menu-title">Warranty</div>
-            </a>
-            <ul>
-                <li><a href="{{ route('superadmin.warranties.index') }}"><i class="bx bx-right-arrow-alt"></i>All Warranties</a></li>
-                <li><a href="{{ route('superadmin.warranties.create') }}"><i class="bx bx-right-arrow-alt"></i>Add Warranty</a></li>
-            </ul>
-        </li>
-        <li class="menu-label">Feedback & Reports</li>
-        <li class="{{ request()->routeIs('superadmin.reviews.*') ? 'mm-active' : '' }}">
-            <a href="javascript:;" class="has-arrow">
-                <div class="parent-icon"><i class='bx bx-star'></i></div>
-                <div class="menu-title">Reviews</div>
-            </a>
-            <ul>
-                <li><a href="{{ route('superadmin.reviews.index') }}"><i class="bx bx-right-arrow-alt"></i>All Reviews</a></li>
-                <li><a href="javascript:;"><i class="bx bx-right-arrow-alt"></i>Ratings</a></li>
-                <li><a href="javascript:;"><i class="bx bx-right-arrow-alt"></i>Reported Reviews</a></li>
-            </ul>
-        </li>
+        @if ($canSeeDelivery)
+            <li class="{{ request()->routeIs('superadmin.couriers.*', 'superadmin.shipping-zones.*', 'superadmin.delivery-rates.*', 'superadmin.shipment-tracking.*') ? 'mm-active' : '' }}">
+                <a href="javascript:;" class="has-arrow">
+                    <div class="parent-icon"><i class='bx bx-car'></i></div>
+                    <div class="menu-title">Delivery</div>
+                </a>
+                <ul>
+                    @if ($sidebarCan('superadmin.couriers.index'))<li><a href="{{ route('superadmin.couriers.index') }}"><i class="bx bx-right-arrow-alt"></i>Couriers</a></li>@endif
+                    @if ($sidebarCan('superadmin.shipping-zones.index'))<li><a href="{{ route('superadmin.shipping-zones.index') }}"><i class="bx bx-right-arrow-alt"></i>Shipping Zones</a></li>@endif
+                    @if ($sidebarCan('superadmin.delivery-rates.index'))<li><a href="{{ route('superadmin.delivery-rates.index') }}"><i class="bx bx-right-arrow-alt"></i>Delivery Rates</a></li>@endif
+                    @if ($sidebarCan('superadmin.shipment-tracking.index'))<li><a href="{{ route('superadmin.shipment-tracking.index') }}"><i class="bx bx-right-arrow-alt"></i>Tracking</a></li>@endif
+                </ul>
+            </li>
+        @endif
+        @if ($canSeeWarranty)
+            <li class="{{ request()->routeIs('superadmin.warranties.*') ? 'mm-active' : '' }}">
+                <a href="javascript:;" class="has-arrow">
+                    <div class="parent-icon"><i class='bx bx-shield-alt-2'></i></div>
+                    <div class="menu-title">Warranty</div>
+                </a>
+                <ul>
+                    @if ($sidebarCan('superadmin.warranties.index'))<li><a href="{{ route('superadmin.warranties.index') }}"><i class="bx bx-right-arrow-alt"></i>All Warranties</a></li>@endif
+                    @if ($sidebarCan('superadmin.warranties.create'))<li><a href="{{ route('superadmin.warranties.create') }}"><i class="bx bx-right-arrow-alt"></i>Add Warranty</a></li>@endif
+                </ul>
+            </li>
+        @endif
+        @if ($canSeeReviews)
+            <li class="menu-label">Feedback & Reports</li>
+            <li class="{{ request()->routeIs('superadmin.reviews.*') ? 'mm-active' : '' }}">
+                <a href="javascript:;" class="has-arrow">
+                    <div class="parent-icon"><i class='bx bx-star'></i></div>
+                    <div class="menu-title">Reviews</div>
+                </a>
+                <ul>
+                    <li><a href="{{ route('superadmin.reviews.index') }}"><i class="bx bx-right-arrow-alt"></i>All Reviews</a></li>
+                    @if ($sidebarIsSuperAdmin)
+                        <li><a href="javascript:;"><i class="bx bx-right-arrow-alt"></i>Ratings</a></li>
+                        <li><a href="javascript:;"><i class="bx bx-right-arrow-alt"></i>Reported Reviews</a></li>
+                    @endif
+                </ul>
+            </li>
+        @endif
         {{-- <li class="{{ request()->routeIs('superadmin.reports') ? 'mm-active' : '' }}">
             <a href="javascript:;" class="has-arrow">
                 <div class="parent-icon"><i class='bx bx-line-chart'></i></div>
@@ -321,49 +382,53 @@
             </ul>
         </li> --}}
 
-        <li class="menu-label">Administration</li>
-        <li class="{{ request()->routeIs('superadmin.users.*', 'superadmin.roles.*') ? 'mm-active' : '' }}">
-            <a href="javascript:;" class="has-arrow">
-                <div class="parent-icon"><i class='bx bx-shield-quarter'></i></div>
-                <div class="menu-title">Users & Roles</div>
-            </a>
-            <ul>
-                <li><a href="{{ route('superadmin.users.index') }}"><i class="bx bx-right-arrow-alt"></i>Admin Users</a></li>
-                <li><a href="{{ route('superadmin.roles.index') }}"><i class="bx bx-right-arrow-alt"></i>Roles & Permissions</a></li>
-            </ul>
-        </li>
+        @if ($canSeeAdministration)
+            <li class="menu-label">Administration</li>
+            <li class="{{ request()->routeIs('superadmin.users.*', 'superadmin.roles.*') ? 'mm-active' : '' }}">
+                <a href="javascript:;" class="has-arrow">
+                    <div class="parent-icon"><i class='bx bx-shield-quarter'></i></div>
+                    <div class="menu-title">Users & Roles</div>
+                </a>
+                <ul>
+                    @if ($sidebarCan('superadmin.users.index'))<li><a href="{{ route('superadmin.users.index') }}"><i class="bx bx-right-arrow-alt"></i>Admin Users</a></li>@endif
+                    @if ($sidebarCan('superadmin.roles.index'))<li><a href="{{ route('superadmin.roles.index') }}"><i class="bx bx-right-arrow-alt"></i>Roles & Permissions</a></li>@endif
+                </ul>
+            </li>
+        @endif
         {{-- <li class="{{ request()->routeIs('superadmin.activity-logs.*') ? 'mm-active' : '' }}">
             <a href="{{ route('superadmin.activity-logs.index') }}">
                 <div class="parent-icon"><i class='bx bx-history'></i></div>
                 <div class="menu-title">Activity Log</div>
             </a>
         </li> --}}
-        <li class="{{ request()->routeIs('superadmin.notifications.*') ? 'mm-active' : '' }}">
-            <a href="{{ route('superadmin.notifications.index') }}">
-                <div class="parent-icon"><i class='bx bx-bell'></i></div>
-                <div class="menu-title">Notifications</div>
-            </a>
-        </li>
-        <li class="{{ request()->routeIs('superadmin.settings.*') ? 'mm-active' : '' }}">
-            <a href="javascript:;" class="has-arrow">
-                <div class="parent-icon"><i class='bx bx-cog'></i></div>
-                <div class="menu-title">Settings</div>
-            </a>
-            <ul>
-                <li class="{{ request()->routeIs('superadmin.settings.website*') ? 'mm-active' : '' }}">
-                    <a href="{{ route('superadmin.settings.website') }}"><i class="bx bx-right-arrow-alt"></i>Website Settings</a>
-                </li>
-                <li class="{{ request()->routeIs('superadmin.settings.payment*') ? 'mm-active' : '' }}">
-                    <a href="{{ route('superadmin.settings.payment') }}"><i class="bx bx-right-arrow-alt"></i>Payment Settings</a>
-                </li>
-                <li class="{{ request()->routeIs('superadmin.settings.shipping*') ? 'mm-active' : '' }}">
-                    <a href="{{ route('superadmin.settings.shipping') }}"><i class="bx bx-right-arrow-alt"></i>Shipping Settings</a>
-                </li>
-                <li class="{{ request()->routeIs('superadmin.settings.commission*') ? 'mm-active' : '' }}">
-                    <a href="{{ route('superadmin.settings.commission') }}"><i class="bx bx-right-arrow-alt"></i>Commission Settings</a>
-                </li>
-            </ul>
-        </li>
+        @if ($sidebarCan('superadmin.notifications.index'))
+            <li class="{{ request()->routeIs('superadmin.notifications.*') ? 'mm-active' : '' }}">
+                <a href="{{ route('superadmin.notifications.index') }}">
+                    <div class="parent-icon"><i class='bx bx-bell'></i></div>
+                    <div class="menu-title">Notifications</div>
+                </a>
+            </li>
+        @endif
+        @php
+            $canSeeWebsiteSettings = $sidebarCan('superadmin.settings.website');
+            $canSeePaymentSettings = $sidebarCan('superadmin.settings.payment');
+            $canSeeShippingSettings = $sidebarCan('superadmin.settings.shipping');
+            $canSeeCommissionSettings = $sidebarCan('superadmin.settings.commission');
+        @endphp
+        @if ($canSeeWebsiteSettings || $canSeePaymentSettings || $canSeeShippingSettings || $canSeeCommissionSettings)
+            <li class="{{ request()->routeIs('superadmin.settings.*') ? 'mm-active' : '' }}">
+                <a href="javascript:;" class="has-arrow">
+                    <div class="parent-icon"><i class='bx bx-cog'></i></div>
+                    <div class="menu-title">Settings</div>
+                </a>
+                <ul>
+                    @if ($canSeeWebsiteSettings)<li class="{{ request()->routeIs('superadmin.settings.website*') ? 'mm-active' : '' }}"><a href="{{ route('superadmin.settings.website') }}"><i class="bx bx-right-arrow-alt"></i>Website Settings</a></li>@endif
+                    @if ($canSeePaymentSettings)<li class="{{ request()->routeIs('superadmin.settings.payment*') ? 'mm-active' : '' }}"><a href="{{ route('superadmin.settings.payment') }}"><i class="bx bx-right-arrow-alt"></i>Payment Settings</a></li>@endif
+                    @if ($canSeeShippingSettings)<li class="{{ request()->routeIs('superadmin.settings.shipping*') ? 'mm-active' : '' }}"><a href="{{ route('superadmin.settings.shipping') }}"><i class="bx bx-right-arrow-alt"></i>Shipping Settings</a></li>@endif
+                    @if ($canSeeCommissionSettings)<li class="{{ request()->routeIs('superadmin.settings.commission*') ? 'mm-active' : '' }}"><a href="{{ route('superadmin.settings.commission') }}"><i class="bx bx-right-arrow-alt"></i>Commission Settings</a></li>@endif
+                </ul>
+            </li>
+        @endif
         <li class="{{ request()->routeIs('superadmin.profile.*') ? 'mm-active' : '' }}">
             <a href="{{ route('superadmin.profile.edit') }}">
                 <div class="parent-icon"><i class='bx bx-user-pin'></i></div>
