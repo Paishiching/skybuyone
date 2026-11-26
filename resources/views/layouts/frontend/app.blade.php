@@ -31,7 +31,7 @@
     <link rel="stylesheet" href="{{asset('/')}}frontend/assets/css/plugins/plugins.min.css" />
     <link rel="stylesheet" href="{{asset('/')}}frontend/assets/css/style.min.css">
     <!-- EB Theme (navy + orange, electronicsbangladesh style) - must load AFTER style.min.css -->
-    <link rel="stylesheet" href="{{asset('/')}}frontend/assets/css/eb-theme.css?v=8">
+    <link rel="stylesheet" href="{{asset('/')}}frontend/assets/css/eb-theme.css?v=9">
     <link rel="stylesheet" href="{{ asset('css/responsive-overrides.css') }}?v=1">
     @stack('styles')
     <style>

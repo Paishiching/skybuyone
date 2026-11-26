@@ -22,6 +22,62 @@
     .manual-order .summary-total{border-top:1px solid var(--mo-border);margin-top:6px;padding-top:15px;font-weight:800;color:var(--mo-navy);font-size:1.08rem}
     .manual-order .icon-tile{width:36px;height:36px;border-radius:11px;display:inline-grid;place-items:center;background:#fff0e6;color:var(--mo-orange);font-size:18px}
     .manual-order .muted-hint{color:var(--mo-muted);font-size:.84rem}.manual-order .shipping-same{background:var(--mo-wash);border:1px solid var(--mo-border);border-radius:10px;padding:10px 12px}
+    .manual-product-layout{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:12px;align-items:stretch}
+    .manual-product-layout>.card,.manual-customer-address-grid>.card{margin:0!important}
+    .manual-product-layout .manual-product-card{grid-column:1;grid-row:1}
+    .manual-product-layout .manual-items-card{grid-column:2;grid-row:1 / span 2;min-width:0}
+    .manual-product-layout .manual-items-card .card-body{height:100%;display:flex;flex-direction:column}
+    .manual-product-layout .manual-items-card .table-responsive{flex:1;min-height:180px}
+    .manual-product-layout .manual-setup-card{grid-column:1;grid-row:2}
+    .manual-customer-address-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+    .manual-customer-address-grid>.card{min-width:0}
+    #manualOrderForm .manual-items-card .table-responsive{max-height:480px;overflow:auto}
+    #manualOrderForm .manual-items-card #itemsTable{width:100%;min-width:0;table-layout:fixed}
+    #manualOrderForm .manual-items-card #itemsTable th,
+    #manualOrderForm .manual-items-card #itemsTable td{padding:.5rem .3rem;font-size:.8rem}
+    #manualOrderForm .manual-items-card #itemsTable th:nth-child(1){width:30%}
+    #manualOrderForm .manual-items-card #itemsTable th:nth-child(2){width:18%}
+    #manualOrderForm .manual-items-card #itemsTable th:nth-child(3){width:22%}
+    #manualOrderForm .manual-items-card #itemsTable th:nth-child(4){width:20%}
+    #manualOrderForm .manual-items-card #itemsTable th:nth-child(5){width:10%}
+    #manualOrderForm .manual-items-card #itemsTable td:first-child{white-space:normal;overflow-wrap:anywhere}
+    #manualOrderForm .manual-items-card #itemsTable td:nth-child(2),
+    #manualOrderForm .manual-items-card #itemsTable td:nth-child(3){padding-left:.15rem;padding-right:.15rem}
+    #manualOrderForm .manual-items-card #itemsTable .line-input{font-size:.72rem}
+    #manualOrderForm .manual-items-card #itemsTable td:nth-child(2),
+    #manualOrderForm .manual-items-card #itemsTable td:nth-child(3),
+    #manualOrderForm .manual-items-card #itemsTable td:nth-child(4),
+    #manualOrderForm .manual-items-card #itemsTable td:last-child{text-align:center;white-space:nowrap}
+    #manualOrderForm .manual-items-card .line-input{padding:.25rem .15rem;text-align:center}
+    #manualOrderForm .manual-items-card .remove-item{display:inline-flex!important;align-items:center;justify-content:center;width:32px!important;min-width:32px;height:32px!important;padding:0!important;border:1px solid #ffd3d3!important;border-radius:8px!important;background:#fff1f1!important;color:#dc3545!important}
+    #manualOrderForm .manual-items-card .remove-item i{margin:0!important;font-size:16px;line-height:1}
+    #manualOrderForm .manual-product-card .quantity-control{display:flex!important;flex-flow:row nowrap!important;align-items:stretch;gap:4px;width:100%;min-width:0}
+    #manualOrderForm .manual-product-card .quantity-control>.quantity-step{display:inline-flex;align-items:center;justify-content:center;flex:0 0 40px;width:40px;min-width:40px;height:44px;padding:0;border-radius:9px!important}
+    #manualOrderForm .manual-product-card .quantity-control>.form-control{flex:1 1 48px;width:auto;min-width:48px;height:44px;padding:0 .25rem}
+    #manualOrderForm .manual-product-card #addItem{width:120px!important;min-width:120px!important;max-width:100%;flex:0 0 120px;padding-left:10px;padding-right:10px}
+    .manual-history summary{padding:14px 18px;font-weight:700;cursor:pointer}
+    .manual-history[open] summary{border-bottom:1px solid var(--mo-border)}
+    #manualOrderForm .manual-items-card .line-input{min-width:0;width:100%;padding:.25rem .3rem}
+    #manualOrderForm .manual-items-card .table-responsive{overflow-x:auto}
+    html.dark-theme .manual-order{color:#e4e5e6}
+    html.dark-theme .manual-order .card{background:#16181f;border-color:rgb(255 255 255 / 16%)}
+    html.dark-theme .manual-order .section-title,
+    html.dark-theme .manual-order h3{color:#e4e5e6!important}
+    html.dark-theme .manual-order .form-label{color:#d5d9e2}
+    html.dark-theme .manual-order .muted-hint,
+    html.dark-theme .manual-order .text-muted{color:#aeb4c0!important}
+    html.dark-theme .manual-order .party-card{background:#1c2029;border-color:#383d49;color:#e4e5e6}
+    html.dark-theme .manual-order .party-number{color:#ff9b54}
+    html.dark-theme .manual-order .shipping-same{background:#1c2029;border-color:#383d49;color:#e4e5e6}
+    html.dark-theme .manual-order .table{--bs-table-color:#e4e5e6;--bs-table-bg:transparent;--bs-table-border-color:rgb(255 255 255 / 14%)}
+    html.dark-theme .manual-order .table thead th{color:#e4e5e6;border-bottom-color:rgb(255 255 255 / 20%)}
+    html.dark-theme .manual-order .summary-line{color:#bbc1cc}
+    html.dark-theme .manual-order .summary-total{color:#f3f4f6;border-color:rgb(255 255 255 / 18%)}
+    html.dark-theme .manual-order .icon-tile,
+    html.dark-theme .manual-order .section-number{background:#38251a;color:#ff9b54}
+    html.dark-theme #manualOrderForm .manual-items-card .remove-item{background:#351f22!important;border-color:#643238!important;color:#ff7780!important}
+    @media(max-width:991.98px){.manual-product-layout{grid-template-columns:minmax(0,1fr)}.manual-product-layout .manual-product-card,.manual-product-layout .manual-items-card,.manual-product-layout .manual-setup-card{grid-column:1;grid-row:auto}.manual-customer-address-grid{grid-template-columns:minmax(0,1fr)}}
+    @media(max-width:575.98px){.manual-order .card-body{padding:16px}.manual-order .input-group:not(.quantity-control){flex-wrap:wrap}.manual-order .input-group:not(.quantity-control)>.form-control{flex:1 1 100%;width:100%;border-radius:10px!important}.manual-order .input-group:not(.quantity-control)>.btn{margin-top:8px;border-radius:8px!important}#manualOrderForm .manual-product-card .quantity-control>.quantity-step{flex-basis:36px;width:36px;min-width:36px}#manualOrderForm .manual-product-card .quantity-control>.form-control{flex-basis:40px;min-width:40px}}
 </style>
 <div class="manual-order">
     <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
@@ -31,57 +87,55 @@
     @if($errors->any())<div class="alert alert-danger"><strong>Please check the form:</strong><ul class="mb-0 mt-1">@foreach($errors->all() as $error)<li>{{ $error }}</li>@endforeach</ul></div>@endif
     <form method="POST" action="{{ route($ordersStoreRoute) }}" id="manualOrderForm">
         @csrf
-        <div class="card mb-3"><div class="card-body p-4">
-            <h5 class="section-title mb-3"><span class="section-number">01</span> Customer / Party</h5>
-            <div class="row g-3 align-items-end">
-                <div class="col-lg-5"><label class="form-label" for="customerSearch">Find customer</label><input class="form-control" id="customerSearch" type="search" placeholder="Search by name, phone or email"></div>
-                <div class="col-lg-7"><label class="form-label" for="customerSelect">Customer <span class="text-danger">*</span></label>
-                    <select class="form-select" name="customer_id" id="customerSelect" required>
-                        <option value="">Select a customer</option>
-                        @foreach($customers as $customer)
-                            @php($user = $customer->user)
-                            <option value="{{ $customer->id }}" data-name="{{ $user->name }}" data-phone="{{ $user->phone }}" data-email="{{ $user->email }}" data-search="{{ strtolower($customer->id.' '.$user->name.' '.$user->phone.' '.$user->email) }}" @selected(old('customer_id') == $customer->id)>
-                                Party #{{ $customer->id }} · {{ $user->name }} · {{ $user->phone ?: $user->email }}
-                            </option>
-                        @endforeach
-                    </select>
-                </div>
-            </div>
-            <div class="party-card mt-3" id="partyCard" hidden>
-                <div class="row g-3"><div class="col-sm-3"><div class="small text-muted">Party number</div><div class="party-number" id="partyNumber">—</div></div>
-                    <div class="col-sm-4"><div class="small text-muted">Name</div><strong id="partyName">—</strong></div>
-                    <div class="col-sm-5"><div class="small text-muted">Contact</div><span id="partyContact">—</span></div></div>
-            </div>
-        </div></div>
-
-        <div class="row g-3 align-items-start">
-        <div class="col-12">
-        <div class="card mb-3"><div class="card-body">
-            <h5 class="section-title mb-1"><span class="section-number">02</span> Add products</h5>
+        <div class="manual-product-layout mb-3">
+        <div class="card mb-3 manual-product-card"><div class="card-body">
+            <h5 class="section-title mb-1"><span class="section-number">01</span> Select product</h5>
             <p class="muted-hint mb-3 ms-1">Choose a product, set quantity and confirm the unit price.</p>
             <div class="row g-3 align-items-end">
-                <div class="col-lg-5"><label class="form-label" for="productSelect">Model / product</label><select class="form-select" id="productSelect"><option value="">Select model</option>
+                <div class="col-12"><label class="form-label" for="productSearch">Search product</label><input class="form-control mb-2" type="search" id="productSearch" placeholder="Search product name or SKU"><select class="form-select" id="productSelect"><option value="">Select product</option>
                     @foreach($products as $product)@php($unitPrice = $product->discount_price > 0 ? $product->discount_price : $product->price)
-                        <option value="{{ $product->id }}" data-name="{{ $product->name }}" data-sku="{{ $product->sku }}" data-price="{{ $unitPrice }}">{{ $product->name }}{{ $product->sku ? ' · '.$product->sku : '' }}</option>
+                        <option value="{{ $product->id }}" data-name="{{ $product->name }}" data-sku="{{ $product->sku }}" data-original-price="{{ $product->price }}" data-price="{{ $unitPrice }}">{{ $product->name }}{{ $product->sku ? ' · '.$product->sku : '' }}</option>
                     @endforeach
                 </select></div>
-                <div class="col-6 col-lg-2"><label class="form-label" for="lineQuantity">Quantity</label><input class="form-control" type="number" min="1" step="1" id="lineQuantity" value="1"></div>
-                <div class="col-6 col-lg-2"><label class="form-label" for="linePrice">Unit price (৳)</label><input class="form-control" type="number" min="0" step="0.01" id="linePrice" placeholder="0.00"></div>
-                <div class="col-12 col-lg-3"><button type="button" class="btn btn-primary w-100 text-nowrap" style="min-height:44px" id="addItem"><i class="bx bx-plus-circle"></i> Add item</button></div>
+                <div class="col-6 col-lg-3"><label class="form-label" for="originalPrice">Original price (৳)</label><input class="form-control" type="text" id="originalPrice" placeholder="0.00" readonly></div>
+                <div class="col-6 col-lg-3"><label class="form-label" for="linePrice">Product price (৳)</label><input class="form-control" type="number" min="0" step="0.01" id="linePrice" placeholder="0.00"></div>
+                <div class="col-6 col-lg-3"><label class="form-label" for="lineQuantity">Quantity</label><div class="input-group quantity-control"><button type="button" class="btn btn-outline-secondary quantity-step" data-step="-1" aria-label="Decrease quantity">−</button><input class="form-control text-center" type="number" min="1" step="1" id="lineQuantity" value="1"><button type="button" class="btn btn-outline-secondary quantity-step" data-step="1" aria-label="Increase quantity">+</button></div></div>
+                <div class="col-6 col-lg-3 d-flex justify-content-end"><button type="button" class="btn btn-primary text-nowrap" style="min-height:44px" id="addItem" aria-label="Add product" title="Add product"><i class="bx bx-plus-circle"></i> Add</button></div>
             </div>
         </div></div>
 
-        <div class="card mb-3"><div class="card-body">
-            <div class="d-flex justify-content-between align-items-center mb-2"><h5 class="section-title mb-0"><span class="section-number">03</span> Order items</h5><span class="badge rounded-pill text-bg-light border" id="itemCount">0 items</span></div><div class="table-responsive"><table class="table align-middle" id="itemsTable">
+        <div class="card mb-3 manual-items-card"><div class="card-body">
+            <div class="d-flex justify-content-between align-items-center mb-2"><h5 class="section-title mb-0"><span class="section-number">02</span> Product list</h5><span class="badge rounded-pill text-bg-light border" id="itemCount">0 items</span></div><div class="table-responsive"><table class="table align-middle" id="itemsTable">
                 <thead><tr><th>Product / model</th><th>Quantity</th><th>Unit price</th><th>Line total</th><th></th></tr></thead>
                 <tbody id="itemsBody"><tr id="emptyRow"><td colspan="5" class="text-center text-muted py-4">No products added yet.</td></tr></tbody>
             </table></div>
-            <div class="mt-3"><label class="form-label" for="orderNotes">Order note <span class="text-muted fw-normal">(optional)</span></label><textarea class="form-control" name="notes" id="orderNotes" rows="2" maxlength="2000" placeholder="Add delivery or customer instructions">{{ old('notes') }}</textarea></div>
+        </div></div>
+
+        <div class="card mb-3 summary-card manual-setup-card"><div class="card-body">
+            <h5 class="section-title mb-3"><span class="section-number">03</span> Price and status</h5>
+            <div class="row g-3">
+                <div class="col-md-6"><label class="form-label" for="orderStatus">Order status <span class="text-danger">*</span></label><select class="form-select" name="status" id="orderStatus" required><option value="pending" @selected(old('status') === 'pending')>Pending</option><option value="processing" @selected(old('status', 'processing') === 'processing')>Processing</option></select></div>
+                <div class="col-md-6"><label class="form-label" for="orderSource">Order source <span class="text-danger">*</span></label><select class="form-select" name="source" id="orderSource" required><option value="">Select source</option>@foreach(['facebook' => 'Facebook', 'whatsapp' => 'WhatsApp', 'phone' => 'Phone call', 'walk_in' => 'Walk-in'] as $sourceValue => $sourceLabel)<option value="{{ $sourceValue }}" @selected(old('source') === $sourceValue)>{{ $sourceLabel }}</option>@endforeach</select></div>
+                <div class="col-md-4"><label class="form-label" for="shippingCost">Shipping cost (৳)</label><input class="form-control amount-input" type="number" min="0" step="0.01" name="shipping_cost" id="shippingCost" value="{{ old('shipping_cost', 0) }}"></div>
+                <div class="col-md-4"><label class="form-label" for="extraCharge">Extra charge (৳)</label><input class="form-control amount-input" type="number" min="0" step="0.01" name="extra_charge" id="extraCharge" value="{{ old('extra_charge', 0) }}"></div>
+                <div class="col-md-4"><label class="form-label" for="discount">Discount (৳)</label><input class="form-control amount-input" type="number" min="0" step="0.01" name="discount" id="discount" value="{{ old('discount', 0) }}"></div>
+                <div class="col-12 col-lg-6"><label class="form-label" for="couponCode">Coupon code</label><div class="input-group flex-nowrap"><input class="form-control" type="text" name="coupon_code" id="couponCode" value="{{ old('coupon_code') }}" maxlength="50" placeholder="Enter coupon code" autocomplete="off"><button type="button" class="btn btn-outline-primary text-nowrap" id="applyCoupon">Apply</button><button type="button" class="btn btn-light text-danger d-none" id="removeCoupon" aria-label="Remove coupon"><i class="bx bx-x"></i></button></div><div class="small mt-2" id="couponFeedback" aria-live="polite"></div></div>
+                <div class="col-12 col-lg-6"><div class="summary-line"><span>Subtotal</span><strong>৳ <span id="subtotalAmount">0.00</span></strong></div><div class="summary-line"><span>Shipping + extra</span><strong>৳ <span id="chargesAmount">0.00</span></strong></div><div class="summary-line"><span>Discount</span><strong class="text-danger">− ৳ <span id="discountAmount">0.00</span></strong></div><div class="summary-line d-none" id="couponSummaryLine"><span>Coupon (<span id="appliedCouponLabel"></span>)</span><strong class="text-danger">− ৳ <span id="couponDiscountAmount">0.00</span></strong></div><div class="summary-line summary-total"><span>Total payable</span><span>৳ <span id="grandTotal">0.00</span></span></div></div>
+                <div class="col-12"><label class="form-label" for="orderNotes">Delivery instruction / order note</label><textarea class="form-control" name="notes" id="orderNotes" rows="2" maxlength="2000" placeholder="Add delivery or customer instructions">{{ old('notes') }}</textarea></div>
+            </div>
         </div></div>
         </div>
 
-        <div class="card mb-3" id="billingSection"><div class="card-body">
-            <h5 class="section-title mb-3"><span class="section-number">04</span> Billing information</h5>
+        <div class="card mb-3 manual-customer-card"><div class="card-body p-4">
+            <h5 class="section-title mb-3"><span class="section-number">04</span> Search customer</h5>
+            <div class="row g-3 align-items-end"><div class="col-lg-5"><label class="form-label" for="customerSearch">Find customer</label><input class="form-control" id="customerSearch" type="search" placeholder="Search by name, phone or email"></div><div class="col-lg-7"><label class="form-label" for="customerSelect">Customer <span class="text-danger">*</span></label><select class="form-select" name="customer_id" id="customerSelect" required><option value="">Select a customer</option>@foreach($customers as $customer)@php($user = $customer->user)<option value="{{ $customer->id }}" data-name="{{ $user->name }}" data-phone="{{ $user->phone }}" data-email="{{ $user->email }}" data-search="{{ strtolower($customer->id.' '.$user->name.' '.$user->phone.' '.$user->email) }}" @selected(old('customer_id') == $customer->id)>Party #{{ $customer->id }} · {{ $user->name }} · {{ $user->phone ?: $user->email }}</option>@endforeach</select></div></div>
+            <div class="party-card mt-3" id="partyCard" hidden><div class="row g-3"><div class="col-sm-3"><div class="small text-muted">Party number</div><div class="party-number" id="partyNumber">—</div></div><div class="col-sm-4"><div class="small text-muted">Name</div><strong id="partyName">—</strong></div><div class="col-sm-5"><div class="small text-muted">Contact</div><span id="partyContact">—</span></div></div></div>
+        </div></div>
+
+        <div class="manual-customer-address-grid mb-3">
+
+        <div class="card mb-3 manual-billing-card" id="billingSection"><div class="card-body">
+            <h5 class="section-title mb-3"><span class="section-number">05</span> Billing information</h5>
             <div class="row g-3">
                 <div class="col-md-4"><label class="form-label" for="orderName">Full name <span class="text-danger">*</span></label><input class="form-control" name="name" id="orderName" value="{{ old('name') }}" maxlength="150" required></div>
                 <div class="col-md-4"><label class="form-label" for="orderPhone">Mobile number <span class="text-danger">*</span></label><input class="form-control" name="phone" id="orderPhone" value="{{ old('phone') }}" maxlength="20" required></div>
@@ -94,8 +148,8 @@
             </div>
         </div></div>
 
-        <div class="card mb-3"><div class="card-body">
-            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3"><h5 class="section-title mb-0"><span class="section-number">05</span> Shipping information</h5><label class="shipping-same form-check mb-0"><input class="form-check-input me-2" type="checkbox" id="sameAsBilling" checked>Same as billing information</label></div>
+        <div class="card mb-3 manual-shipping-card"><div class="card-body">
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3"><h5 class="section-title mb-0"><span class="section-number">06</span> Shipping information</h5><label class="shipping-same form-check mb-0"><input class="form-check-input me-2" type="checkbox" id="sameAsBilling">Copy billing information to shipping</label></div>
             <div class="row g-3">
                 <div class="col-md-6"><label class="form-label" for="shippingName">Recipient name</label><input class="form-control shipping-address" name="shipping[recipient_name]" id="shippingName" value="{{ old('shipping.recipient_name') }}" maxlength="150"></div>
                 <div class="col-md-6"><label class="form-label" for="shippingPhone">Mobile number</label><input class="form-control shipping-address" name="shipping[phone]" id="shippingPhone" value="{{ old('shipping.phone') }}" maxlength="20"></div>
@@ -105,50 +159,24 @@
                 <div class="col-md-4"><label class="form-label" for="shippingState">Division / state</label><input class="form-control shipping-address" name="shipping[state]" id="shippingState" value="{{ old('shipping.state') }}" maxlength="100"></div>
                 <div class="col-md-4"><label class="form-label" for="shippingPostCode">Post code</label><input class="form-control shipping-address" name="shipping[postal_code]" id="shippingPostCode" value="{{ old('shipping.postal_code') }}" maxlength="20"></div>
             </div>
-            <div class="muted-hint mt-3">Shipping details are copied from billing while the checkbox is selected.</div>
+            <div class="muted-hint mt-3">Leave shipping address blank to use the billing address automatically, or enter a separate shipping address.</div>
         </div></div>
+        </div>
 
-        <div class="card mb-3 summary-card"><div class="card-body">
-            <h5 class="section-title mb-3"><span class="section-number"><i class="bx bx-receipt"></i></span> Order setup</h5>
-            <div class="row g-3">
-                <div class="col-md-6"><label class="form-label" for="orderStatus">Order status <span class="text-danger">*</span></label><select class="form-select" name="status" id="orderStatus" required><option value="pending" @selected(old('status') === 'pending')>Pending</option><option value="processing" @selected(old('status', 'processing') === 'processing')>Processing</option></select></div>
-                <div class="col-md-6"><label class="form-label" for="orderSource">Order source <span class="text-danger">*</span></label><select class="form-select" name="source" id="orderSource" required><option value="">Select source</option>@foreach(['facebook' => 'Facebook', 'whatsapp' => 'WhatsApp', 'phone' => 'Phone call', 'walk_in' => 'Walk-in'] as $sourceValue => $sourceLabel)<option value="{{ $sourceValue }}" @selected(old('source') === $sourceValue)>{{ $sourceLabel }}</option>@endforeach</select></div>
-                <div class="col-md-4"><label class="form-label" for="shippingCost">Shipping cost (৳)</label><input class="form-control amount-input" type="number" min="0" step="0.01" name="shipping_cost" id="shippingCost" value="{{ old('shipping_cost', 0) }}"></div>
-                <div class="col-md-4"><label class="form-label" for="extraCharge">Extra charge (৳)</label><input class="form-control amount-input" type="number" min="0" step="0.01" name="extra_charge" id="extraCharge" value="{{ old('extra_charge', 0) }}"></div>
-                <div class="col-md-4"><label class="form-label" for="discount">Discount (৳)</label><input class="form-control amount-input" type="number" min="0" step="0.01" name="discount" id="discount" value="{{ old('discount', 0) }}"></div>
-                <div class="col-12 col-lg-6">
-                    <label class="form-label" for="couponCode">Coupon code</label>
-                    <div class="input-group flex-nowrap">
-                        <input class="form-control" type="text" name="coupon_code" id="couponCode" value="{{ old('coupon_code') }}" maxlength="50" placeholder="Enter coupon code" autocomplete="off">
-                        <button type="button" class="btn btn-outline-primary text-nowrap" id="applyCoupon">Apply</button>
-                        <button type="button" class="btn btn-light text-danger d-none" id="removeCoupon" aria-label="Remove coupon"><i class="bx bx-x"></i></button>
-                    </div>
-                    <div class="small mt-2" id="couponFeedback" aria-live="polite"></div>
-                </div>
-                <div class="col-12 col-lg-6">
-                    <div class="summary-line"><span>Subtotal</span><strong>৳ <span id="subtotalAmount">0.00</span></strong></div>
-                    <div class="summary-line"><span>Shipping + extra</span><strong>৳ <span id="chargesAmount">0.00</span></strong></div>
-                    <div class="summary-line"><span>Discount</span><strong class="text-danger">− ৳ <span id="discountAmount">0.00</span></strong></div>
-                    <div class="summary-line d-none" id="couponSummaryLine"><span>Coupon (<span id="appliedCouponLabel"></span>)</span><strong class="text-danger">− ৳ <span id="couponDiscountAmount">0.00</span></strong></div>
-                    <div class="summary-line summary-total"><span>Total payable</span><span>৳ <span id="grandTotal">0.00</span></span></div>
-                </div>
-            </div>
-            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mt-3">
-                <div class="muted-hint">Review the order details before submitting.</div>
-                <a href="#billingSection" class="btn btn-outline-primary"><i class="bx bx-chevron-up me-1"></i>Back to billing</a>
-            </div>
-        </div></div>
+        <details class="card mb-3 manual-history"><summary>Order edit history</summary><div class="card-body text-muted">A new order does not have any edit history yet.</div></details>
 
-        <div class="d-flex flex-wrap justify-content-end gap-2 mb-3"><a href="{{ route($ordersIndexRoute) }}" class="btn btn-outline-secondary px-4">Cancel</a><button type="submit" class="btn btn-primary px-4" id="submitOrder" disabled><i class="bx bx-check-circle me-1"></i>Create order</button></div>
+        <div class="manual-form-actions d-flex flex-wrap justify-content-end gap-2 mb-3"><button type="reset" class="btn btn-outline-secondary px-4">Reset</button><button type="submit" class="btn btn-primary px-4" id="submitOrder" disabled>Submit order</button></div>
     </form>
 </div>
 <script>
 (() => {
     const customerSelect = document.getElementById('customerSelect');
     const customerSearch = document.getElementById('customerSearch');
+    const productSearch = document.getElementById('productSearch');
     const productSelect = document.getElementById('productSelect');
     const quantityInput = document.getElementById('lineQuantity');
     const priceInput = document.getElementById('linePrice');
+    const originalPriceInput = document.getElementById('originalPrice');
     const shippingCostInput = document.getElementById('shippingCost');
     const extraChargeInput = document.getElementById('extraCharge');
     const discountInput = document.getElementById('discount');
@@ -297,11 +325,53 @@
         Array.from(customerSelect.options).forEach((option, index) => { if (index > 0) option.hidden = term !== '' && !option.dataset.search.includes(term); });
         if (customerSelect.selectedOptions[0]?.hidden) { customerSelect.value = ''; chooseCustomer(); }
     });
-    productSelect.addEventListener('change', () => { priceInput.value = productSelect.selectedOptions[0]?.dataset.price || ''; });
+    productSearch.addEventListener('input', () => {
+        const term = productSearch.value.trim().toLowerCase();
+        Array.from(productSelect.options).forEach((option, index) => {
+            const text = ((option.dataset.name || '') + ' ' + (option.dataset.sku || '')).toLowerCase();
+            if (index > 0) option.hidden = term !== '' && !text.includes(term);
+        });
+        if (productSelect.selectedOptions[0]?.hidden) {
+            productSelect.value = '';
+            priceInput.value = '';
+            originalPriceInput.value = '';
+        }
+    });
+    productSelect.addEventListener('change', () => {
+        const option = productSelect.selectedOptions[0];
+        priceInput.value = option?.dataset.price || '';
+        originalPriceInput.value = option?.dataset.originalPrice || '';
+    });
+    document.querySelectorAll('.quantity-step').forEach(button => button.addEventListener('click', () => {
+        quantityInput.value = Math.max(1, (parseInt(quantityInput.value || '1', 10) || 1) + Number(button.dataset.step));
+    }));
     document.querySelectorAll('.amount-input').forEach(input => input.addEventListener('input', render));
     sameAsBilling.addEventListener('change', syncShipping);
     document.querySelectorAll('.billing-address, #orderName, #orderPhone').forEach(input => input.addEventListener('input', syncShipping));
     applyCouponButton.addEventListener('click', applyCoupon);
+    orderForm.addEventListener('reset', () => {
+        setTimeout(() => {
+            state.clear();
+            appliedCouponCode = '';
+            appliedCouponDiscount = 0;
+            couponFeedback.textContent = '';
+            couponFeedback.className = 'small mt-2';
+            removeCouponButton.classList.add('d-none');
+            customerSearch.value = '';
+            Array.from(customerSelect.options).forEach(option => { option.hidden = false; });
+            productSearch.value = '';
+            Array.from(productSelect.options).forEach(option => { option.hidden = false; });
+            productSelect.value = '';
+            quantityInput.value = '1';
+            priceInput.value = '';
+            originalPriceInput.value = '';
+            sameAsBilling.checked = true;
+            if (customerSelect.value) chooseCustomer();
+            else document.getElementById('partyCard').hidden = true;
+            syncShipping();
+            render();
+        }, 0);
+    });
     orderForm.addEventListener('submit', () => {
         if (!appliedCouponCode) couponCodeInput.value = '';
     });
@@ -333,8 +403,11 @@
         invalidateAppliedCoupon();
         state.set(option.value, {id: option.value, name: option.dataset.name, sku: option.dataset.sku, quantity, unitPrice});
         productSelect.value = '';
+        productSearch.value = '';
+        Array.from(productSelect.options).forEach(option => { option.hidden = false; });
         quantityInput.value = '1';
         priceInput.value = '';
+        originalPriceInput.value = '';
         render();
     });
     if (customerSelect.value) chooseCustomer();

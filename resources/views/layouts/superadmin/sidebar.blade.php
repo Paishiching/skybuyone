@@ -86,7 +86,7 @@
         @can('admin.orders.orders.index')<li class="{{ request()->routeIs('admin.orders.orders.*') ? 'mm-active' : '' }}"><a href="{{ route('admin.orders.orders.index') }}"><div class="parent-icon"><i class='bx bx-receipt'></i></div><div class="menu-title">Orders</div></a></li>@endcan
         @can('admin.orders.shipments.index')<li class="{{ request()->routeIs('admin.orders.shipments.*') ? 'mm-active' : '' }}"><a href="{{ route('admin.orders.shipments.index') }}"><div class="parent-icon"><i class='bx bx-car'></i></div><div class="menu-title">Delivery transport</div></a></li>@endcan
         @can('admin.customers.customers.index')<li><a href="{{ route('admin.customers.customers.index') }}"><div class="parent-icon"><i class='bx bx-user'></i></div><div class="menu-title">Customers</div></a></li>@endcan
-        @can('admin.rfqs.index')<li class="{{ request()->routeIs('admin.rfqs.*') ? 'mm-active' : '' }}"><a href="{{ route('admin.rfqs.index') }}"><div class="parent-icon"><i class='bx bx-message-square-detail'></i></div><div class="menu-title">Buyer inquiries ({{ $openBuyerRequests }})</div></a></li>@endcan
+        @can('admin.rfqs.index')<li class="{{ request()->routeIs('admin.rfqs.*') ? 'mm-active' : '' }}"><a href="{{ route('admin.rfqs.index') }}"><div class="parent-icon"><i class='bx bx-message-square-detail'></i></div><div class="menu-title">Customer inquiries ({{ $openBuyerRequests }})</div></a></li>@endcan
         <li class="menu-label">Account</li><li><a href="{{ route('homes') }}" target="_blank"><div class="parent-icon"><i class='bx bx-store'></i></div><div class="menu-title">View Website</div></a></li>
     @else
 
@@ -153,19 +153,20 @@
             <li class="{{ request()->routeIs('superadmin.orders.*', 'superadmin.manual-orders.*', 'superadmin.delivery-transport.*', 'superadmin.returns', 'superadmin.refunds.*', 'superadmin.deliveries') ? 'mm-active' : '' }}">
                 <a href="javascript:;" class="has-arrow">
                     <div class="parent-icon"><i class='bx bx-receipt'></i></div>
-                    <div class="menu-title">Orders Manager</div>
+                    <div class="menu-title">Orders</div>
                 </a>
                 <ul>
-                    @if ($canListOrders)
+                  
+                    @if ($canCreateOrders)
+                        <li><a href="{{ route('superadmin.manual-orders.create') }}"><i class="bx bx-right-arrow-alt"></i>Add New order</a></li>
+                    @endif
+                      @if ($canListOrders)
                         <li><a href="{{ route('superadmin.orders.index') }}"><i class="bx bx-right-arrow-alt"></i>Orders List</a></li>
                         @if ($sidebarIsSuperAdmin)
                             <li><a href="{{ route('superadmin.orders.index', ['status' => 'pending']) }}"><i class="bx bx-right-arrow-alt"></i>Pending </a></li>
                             <li><a href="{{ route('superadmin.orders.index', ['status' => 'completed']) }}"><i class="bx bx-right-arrow-alt"></i>Completed </a></li>
                             <li><a href="{{ route('superadmin.orders.index', ['status' => 'cancelled']) }}"><i class="bx bx-right-arrow-alt"></i>Cancelled </a></li>
                         @endif
-                    @endif
-                    @if ($canCreateOrders)
-                        <li><a href="{{ route('superadmin.manual-orders.create') }}"><i class="bx bx-right-arrow-alt"></i>New order</a></li>
                     @endif
                     @if ($canViewDeliveryTransport)
                         <li><a href="{{ route('superadmin.delivery-transport.index') }}"><i class="bx bx-right-arrow-alt"></i>Delivery transport</a></li>
@@ -181,7 +182,7 @@
                 </a>
                 <ul>
                     @if ($sidebarCan('superadmin.customers.index'))<li><a href="{{ route('superadmin.customers.index') }}"><i class="bx bx-right-arrow-alt"></i>All Customers</a></li>@endif
-                    @if ($sidebarCan('superadmin.rfqs.index'))<li><a href="{{ route('superadmin.rfqs.index') }}"><i class="bx bx-right-arrow-alt"></i>Buyer inquiries ({{ $openBuyerRequests }})</a></li>@endif
+                    @if ($sidebarCan('superadmin.rfqs.index'))<li><a href="{{ route('superadmin.rfqs.index') }}"><i class="bx bx-right-arrow-alt"></i>Customer inquiries ({{ $openBuyerRequests }})</a></li>@endif
                     @if ($sidebarIsSuperAdmin)
                         <li><a href="javascript:;"><i class="bx bx-right-arrow-alt"></i>Addresses</a></li>
                         <li><a href="javascript:;"><i class="bx bx-right-arrow-alt"></i>Wallets</a></li>

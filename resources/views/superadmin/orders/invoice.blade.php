@@ -58,7 +58,7 @@
         ?? optional($order->payments->first())->method
         ?? 'Cash On Delivery';
 
-    // Invoice white background, tai normal logo age, na thakle logo_dark
+    // Invoice white background: dark logo age, na thakle normal logo
     $logoPath = $site->logo ?: $site->logo_dark;
     $logoUrl  = $logoPath ? asset('storage/' . $logoPath) : null;
     $siteName = $site->site_name ?: config('app.name');

@@ -7,6 +7,7 @@ use App\Models\Courier;
 use App\Models\Order;
 use App\Models\OrderNote;
 use App\Models\Shipment;
+use App\Models\User;
 use App\Models\WebsiteSetting;
 use App\Services\Couriers\CourierManager;
 use Illuminate\Http\Request;
@@ -19,15 +20,27 @@ class OrderController extends Controller
 {
     public function index(Request $request)
     {
-        $query = Order::query()->withCount('orderItems');
+        $user = $request->user();
+        $isSuperadmin = $user->hasRole('superadmin');
+        $query = Order::query()
+            ->with(['shippingAddress', 'createdBy', 'orderItems.product', 'orderNotes.createdBy'])
+            ->withCount('orderItems');
 
-        if ($search = trim((string) $request->input('q'))) {
-            $query->where(function ($q) use ($search) {
-                $q->where('order_number', 'like', "%{$search}%")
-                    ->orWhere('name', 'like', "%{$search}%")
-                    ->orWhere('phone', 'like', "%{$search}%")
-                    ->orWhere('email', 'like', "%{$search}%");
+        if ($info = trim((string) $request->input('info'))) {
+            $query->where(function ($q) use ($info) {
+                $q->where('name', 'like', "%{$info}%")
+                    ->orWhere('phone', 'like', "%{$info}%")
+                    ->orWhere('email', 'like', "%{$info}%")
+                    ->orWhereHas('shippingAddress', fn ($address) => $address
+                        ->where('address_line1', 'like', "%{$info}%")
+                        ->orWhere('address_line2', 'like', "%{$info}%")
+                        ->orWhere('city', 'like', "%{$info}%"))
+                    ->orWhereHas('orderItems.product', fn ($product) => $product->where('name', 'like', "%{$info}%"));
             });
+        }
+
+        if ($code = trim((string) $request->input('code'))) {
+            $query->where('order_number', 'like', "%{$code}%");
         }
 
         if ($request->filled('status')) {
@@ -46,13 +59,55 @@ class OrderController extends Controller
             $query->whereDate('created_at', '<=', $request->input('to'));
         }
 
+        $staffId = $isSuperadmin ? $request->input('staff') : null;
+        $activity = $isSuperadmin ? $request->input('activity') : '';
+        $activityStatuses = ['confirmed' => 'processing', 'completed' => 'completed'];
+        if (! array_key_exists($activity, $activityStatuses)) {
+            $activity = '';
+        }
+
+        // Status history records the user who confirmed/completed each order.
+        if ($activity) {
+            $query->whereHas('orderNotes', function ($notes) use ($staffId, $activityStatuses, $activity) {
+                if ($staffId) {
+                    $notes->where('created_by', $staffId);
+                }
+                $notes->where('note', 'like', '% to ' . $activityStatuses[$activity] . '%');
+            });
+        } elseif ($staffId) {
+            $query->where(function ($q) use ($staffId) {
+                $q->where('created_by', $staffId)
+                    ->orWhereHas('orderNotes', fn ($notes) => $notes->where('created_by', $staffId));
+            });
+        }
+
         $orders = $query->latest()->paginate(20)->withQueryString();
 
-        $statusCounts = Order::query()
-            ->select('status', DB::raw('COUNT(*) as total'))
-            ->groupBy('status')
-            ->get()
-            ->mapWithKeys(fn ($r) => [$r->status => (int) $r->total]);
+        $staff = collect();
+        $staffActivityCounts = collect();
+        if ($isSuperadmin) {
+            $staff = User::query()
+                ->whereDoesntHave('roles', fn ($roles) => $roles->where('name', 'superadmin'))
+                ->where(function ($users) {
+                    $users->whereHas('createdOrders')
+                        ->orWhereHas('orderNotes', fn ($notes) => $notes->where('note', 'like', '%Status changed from%'));
+                })
+                ->orderBy('name')
+                ->get(['id', 'name']);
+
+            $staffActivityCounts = OrderNote::query()
+                ->select('created_by')
+                ->selectRaw("COUNT(DISTINCT CASE WHEN note LIKE '% to processing%' THEN order_id END) as confirmed_orders")
+                ->selectRaw("COUNT(DISTINCT CASE WHEN note LIKE '% to completed%' THEN order_id END) as completed_orders")
+                ->whereNotNull('created_by')
+                ->where(function ($notes) {
+                    $notes->where('note', 'like', '% to processing%')
+                        ->orWhere('note', 'like', '% to completed%');
+                })
+                ->groupBy('created_by')
+                ->get()
+                ->keyBy('created_by');
+        }
 
         // Bulk e shudhu API courier
         $apiCouriers = Courier::where('status', true)
@@ -60,7 +115,7 @@ class OrderController extends Controller
             ->orderBy('name')
             ->get(['id', 'name']);
 
-        return view('superadmin.orders.index', compact('orders', 'statusCounts', 'apiCouriers'));
+        return view('superadmin.orders.index', compact('orders', 'apiCouriers', 'staff', 'staffActivityCounts', 'isSuperadmin', 'activity'));
     }
 
     public function show(Order $order)

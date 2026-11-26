@@ -51,7 +51,7 @@ class AccountController extends Controller
         ];
 
         $orders = (clone $base)->with(['orderItems', 'shipments'])->latest()->take(5)->get();
-        $recentRfqs = Rfq::where('user_id', Auth::id())->withCount('quotes')->latest()->take(3)->get();
+        $recentRfqs = Rfq::where('user_id', Auth::id())->withCount('quotes')->with('products')->latest()->take(3)->get();
         $shipments = Shipment::whereHas('order', fn ($query) => $query->where('customer_id', $customer->id))
             ->with('order')->latest()->paginate(10, ['*'], 'deliveries_page');
 

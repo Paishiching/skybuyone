@@ -16,13 +16,14 @@ class RfqController extends Controller
 
     public function index()
     {
-        $rfqs = Rfq::where('status', 'open')->withCount('quotes')->latest()->paginate(20);
+        $rfqs = Rfq::where('status', 'open')->withCount('quotes')->with('products')->latest()->paginate(20);
         return view('supplier.rfqs.index', compact('rfqs'));
     }
 
     public function show(Rfq $rfq)
     {
         abort_unless($rfq->status === 'open', 404);
+        $rfq->load('products');
         $supplier = $this->supplier();
         $quote = $rfq->quotes()->where('supplier_id', $supplier->id)->first();
         return view('supplier.rfqs.show', compact('rfq', 'quote'));

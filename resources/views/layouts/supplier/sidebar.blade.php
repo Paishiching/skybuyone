@@ -22,7 +22,7 @@
         <li class="menu-label">Orders</li>
         <li class="{{ request()->routeIs('supplier.orders.orders.*') ? 'mm-active' : '' }}"><a href="{{ route('supplier.orders.orders.index') }}"><div class="parent-icon"><i class='bx bx-receipt'></i></div><div class="menu-title">Orders</div></a></li>
         <li class="{{ request()->routeIs('supplier.orders.purchase-orders') ? 'mm-active' : '' }}"><a href="{{ route('supplier.orders.purchase-orders') }}"><div class="parent-icon"><i class='bx bx-file'></i></div><div class="menu-title">Purchase Orders</div></a></li>
-        <li class="{{ request()->routeIs('supplier.rfqs.*') ? 'mm-active' : '' }}"><a href="{{ route('supplier.rfqs.index') }}"><div class="parent-icon"><i class='bx bx-message-square-detail'></i></div><div class="menu-title">Buyer requests (RFQs)</div></a></li>
+        <li class="{{ request()->routeIs('supplier.rfqs.*') ? 'mm-active' : '' }}"><a href="{{ route('supplier.rfqs.index') }}"><div class="parent-icon"><i class='bx bx-message-square-detail'></i></div><div class="menu-title">Customer inquiries</div></a></li>
         <li class="{{ request()->routeIs('supplier.orders.shipments.*') ? 'mm-active' : '' }}"><a href="{{ route('supplier.orders.shipments.index') }}"><div class="parent-icon"><i class='bx bx-car'></i></div><div class="menu-title">Shipments</div></a></li>
 
         <li class="menu-label">Finance</li>

@@ -51,9 +51,9 @@
         </div>
     @endif
 
-    <a href="{{ route('customer.rfqs.create') }}" class="eb-bn-item {{ request()->routeIs('customer.rfqs.*') ? 'active' : '' }}" aria-label="Request supplier quotes">
+    <a href="{{ route('customer.rfqs.create') }}" class="eb-bn-item {{ request()->routeIs('customer.rfqs.*') ? 'active' : '' }}" aria-label="Send a customer inquiry">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3h10a2 2 0 0 1 2 2v14l-3-2-4 2-4-2-3 2V5a2 2 0 0 1 2-2Z"/><path d="M9 8h6M9 12h6"/></svg>
-        Quotes
+        Inquiry
     </a>
 
     @auth

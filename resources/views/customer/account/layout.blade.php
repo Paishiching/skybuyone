@@ -170,7 +170,7 @@
                         </li>
                         <li>
                             <a href="{{ route('customer.rfqs.index') }}" class="{{ request()->routeIs('customer.rfqs.*') ? 'active' : '' }}">
-                                <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M4 5h16v14H4zM8 9h8M8 13h6"/></svg> Sourcing requests
+                                <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M4 5h16v14H4zM8 9h8M8 13h6"/></svg> My inquiries
                             </a>
                         </li>
                         <li>

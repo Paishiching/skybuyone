@@ -1,6 +1,16 @@
 <!doctype html>
 <html lang="en">
 <head>
+    <script>
+        (function () {
+            try {
+                var savedTheme = localStorage.getItem('superadminTheme');
+                if (savedTheme === 'dark-theme' || savedTheme === 'light-theme') {
+                    document.documentElement.classList.add(savedTheme);
+                }
+            } catch (error) {}
+        })();
+    </script>
     <!-- Required meta tags -->
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -209,7 +219,7 @@
 <script src=" {{asset('/')}}superadmin/assets/plugins/apexcharts-bundle/js/apexcharts.min.js"></script>
 
 <!--app JS-->
-<script src=" {{asset('/')}}superadmin/assets/js/app.js"></script>
+<script src=" {{asset('/')}}superadmin/assets/js/app.js?v=3"></script>
 <script>
     ['.customers-list', '.store-metrics', '.product-list'].forEach(function (s) {
         var el = document.querySelector(s);

@@ -1,8 +1,10 @@
 $(function () {
 	"use strict";
 	/* perfect scrol bar */
-	new PerfectScrollbar('.header-message-list');
-	new PerfectScrollbar('.header-notifications-list');
+	['.header-message-list', '.header-notifications-list'].forEach(function (selector) {
+		var element = document.querySelector(selector);
+		if (element) new PerfectScrollbar(element);
+	});
 	// search bar
 	$(".mobile-search-icon").on("click", function () {
 		$(".search-bar").addClass("full-search-bar");
@@ -32,16 +34,13 @@ $(function () {
 	});
 	// dark mode
 	$(".dark-mode").on("click", function() {
-
-		if($(".dark-mode-icon i").attr("class") == 'bx bx-sun') {
-			$(".dark-mode-icon i").attr("class", "bx bx-moon");
-			$("html").attr("class", "light-theme")
-		} else {
-			$(".dark-mode-icon i").attr("class", "bx bx-sun");
-			$("html").attr("class", "dark-theme")
-		}
-
-	}), 
+		var nextTheme = $("html").hasClass("dark-theme") ? "light-theme" : "dark-theme";
+		setSuperadminTheme(nextTheme);
+	});
+	var currentThemeIcon = document.querySelector('.dark-mode-icon i');
+	if (currentThemeIcon) {
+		currentThemeIcon.className = $('html').hasClass('dark-theme') ? 'bx bx-sun' : 'bx bx-moon';
+	}
 	/* Back To Top */
 	$(document).ready(function () {
 		$(window).on("scroll", function () {
@@ -100,10 +99,10 @@ $(function () {
 		$(".switcher-wrapper").removeClass("switcher-toggled");
 	});
 	$("#lightmode").on("click", function () {
-		$('html').attr('class', 'light-theme');
+		setSuperadminTheme('light-theme');
 	});
 	$("#darkmode").on("click", function () {
-		$('html').attr('class', 'dark-theme');
+		setSuperadminTheme('dark-theme');
 	});
 	$("#semidark").on("click", function () {
 		$('html').attr('class', 'semi-dark');
@@ -211,3 +210,11 @@ $(function () {
 	
 	
 });
+
+function setSuperadminTheme(theme) {
+	document.documentElement.classList.remove('dark-theme', 'light-theme');
+	document.documentElement.classList.add(theme);
+	try { localStorage.setItem('superadminTheme', theme); } catch (error) {}
+	var icon = document.querySelector('.dark-mode-icon i');
+	if (icon) icon.className = theme === 'dark-theme' ? 'bx bx-sun' : 'bx bx-moon';
+}

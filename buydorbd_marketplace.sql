@@ -3050,7 +3050,10 @@ INSERT INTO `migrations` (`id`, `migration`, `batch`) VALUES
 (23, '2026_11_15_010000_add_public_review_fields_to_reviews_table', 16),
 (24, '2026_11_15_020000_add_description_to_product_offer_images', 17),
 (25, '2026_11_15_030000_create_product_questions_table', 18),
-(26, '2026_11_15_040000_add_product_matching_to_shipping_rates', 19);
+(26, '2026_11_15_040000_add_product_matching_to_shipping_rates', 19),
+(27, '2026_11_24_000000_add_customer_details_and_products_to_rfqs', 20),
+(28, '2026_11_24_000001_add_quantity_and_price_to_rfq_products', 20),
+(29, '2026_11_24_000002_drop_note_from_rfq_products', 20);
 
 -- --------------------------------------------------------
 
@@ -4368,11 +4371,16 @@ INSERT INTO `reviews` (`id`, `product_id`, `customer_id`, `order_item_id`, `comm
 CREATE TABLE `rfqs` (
   `id` bigint(20) UNSIGNED NOT NULL,
   `user_id` bigint(20) UNSIGNED NOT NULL,
+  `customer_name` varchar(120) DEFAULT NULL,
+  `customer_phone` varchar(30) DEFAULT NULL,
+  `customer_whatsapp` varchar(30) DEFAULT NULL,
+  `customer_email` varchar(150) DEFAULT NULL,
   `product_name` varchar(180) NOT NULL,
   `requirements` text NOT NULL,
+  `payment_method` varchar(60) DEFAULT NULL,
   `attachments` longtext CHARACTER SET utf8mb4 COLLATE utf8mb4_bin DEFAULT NULL CHECK (json_valid(`attachments`)),
-  `quantity` int(10) UNSIGNED NOT NULL,
-  `unit` varchar(40) NOT NULL,
+  `quantity` int(10) UNSIGNED DEFAULT NULL,
+  `unit` varchar(40) DEFAULT NULL,
   `share_business_card` tinyint(1) NOT NULL DEFAULT 0,
   `status` varchar(20) NOT NULL DEFAULT 'open',
   `created_at` timestamp NULL DEFAULT NULL,
@@ -4400,6 +4408,24 @@ CREATE TABLE `rfq_quotes` (
   `unit_price` decimal(12,2) NOT NULL,
   `lead_time_days` int(10) UNSIGNED DEFAULT NULL,
   `message` text DEFAULT NULL,
+  `created_at` timestamp NULL DEFAULT NULL,
+  `updated_at` timestamp NULL DEFAULT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `rfq_products`
+--
+
+CREATE TABLE `rfq_products` (
+  `id` bigint(20) UNSIGNED NOT NULL,
+  `rfq_id` bigint(20) UNSIGNED NOT NULL,
+  `product_id` bigint(20) UNSIGNED DEFAULT NULL,
+  `name` varchar(180) NOT NULL,
+  `quantity` int(10) UNSIGNED DEFAULT NULL,
+  `expected_price` decimal(12,2) DEFAULT NULL,
+  `sort_order` smallint(5) UNSIGNED NOT NULL DEFAULT 0,
   `created_at` timestamp NULL DEFAULT NULL,
   `updated_at` timestamp NULL DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

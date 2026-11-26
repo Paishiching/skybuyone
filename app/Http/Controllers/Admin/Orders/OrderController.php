@@ -8,6 +8,7 @@ use App\Models\Coupon;
 use App\Models\CouponUsage;
 use App\Models\Order;
 use App\Models\OrderItem;
+use App\Models\OrderNote;
 use App\Models\Product;
 use App\Models\ShippingAddress;
 use App\Models\User;
@@ -137,11 +138,24 @@ class OrderController extends Controller
             $couponDiscount = $coupon ? $this->couponDiscount($coupon, $subtotal) : 0.0;
             $discount = $manualDiscount + $couponDiscount;
             abort_if($discount > $subtotal + $shippingCost + $extraCharge, 422, 'Discount cannot be greater than the order amount.');
+            $shippingInput = $validated['shipping'] ?? [];
+            if (empty(trim((string) ($shippingInput['address_line1'] ?? '')))) {
+                $shippingInput = [
+                    'recipient_name' => $validated['name'],
+                    'phone' => $validated['phone'],
+                    'address_line1' => $validated['billing_address_line1'] ?? null,
+                    'address_line2' => $validated['billing_address_line2'] ?? null,
+                    'city' => $validated['billing_city'] ?? null,
+                    'state' => $validated['billing_state'] ?? null,
+                    'postal_code' => $validated['billing_postal_code'] ?? null,
+                ];
+            }
+
             $shippingAddress = null;
-            if (! empty($validated['shipping']['address_line1'])) {
+            if (! empty(trim((string) ($shippingInput['address_line1'] ?? '')))) {
                 $shippingAddress = ShippingAddress::create([
                     'customer_id' => $validated['customer_id'] ?? null,
-                    ...$validated['shipping'],
+                    ...$shippingInput,
                     'country' => 'Bangladesh',
                 ]);
             }
@@ -170,6 +184,14 @@ class OrderController extends Controller
                 'created_by' => $request->user()->id,
                 'shipping_address_id' => $shippingAddress?->id,
             ]);
+
+            if ($order->status === 'processing') {
+                OrderNote::create([
+                    'order_id' => $order->id,
+                    'note' => 'Order status set to processing on creation.',
+                    'created_by' => $request->user()->id,
+                ]);
+            }
 
             foreach ($validated['items'] as $item) {
                 $product = $products->get($item['product_id']);

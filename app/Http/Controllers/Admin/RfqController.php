@@ -9,13 +9,13 @@ class RfqController extends Controller
 {
     public function index()
     {
-        $rfqs = Rfq::with('user')->withCount('quotes')->latest()->paginate(20);
+        $rfqs = Rfq::with(['user', 'products'])->withCount('quotes')->latest()->paginate(20);
         return view('admin.rfqs.index', compact('rfqs'));
     }
 
     public function show(Rfq $rfq)
     {
-        $rfq->load(['user', 'quotes.supplier']);
+        $rfq->load(['user', 'products', 'quotes.supplier']);
         return view('admin.rfqs.show', compact('rfq'));
     }
 }
