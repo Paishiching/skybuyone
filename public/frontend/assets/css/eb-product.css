@@ -158,7 +158,9 @@ button.pd-star svg{width:22px;height:22px}
 
 /* description */
 .pd-desc{max-width:100%;overflow-x:auto;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;scrollbar-width:thin;font-size:13px;line-height:1.75;color:var(--pd-navy);overflow-wrap:anywhere}
-.pd-desc h1,.pd-desc h2,.pd-desc h3,.pd-desc h4{color:var(--pd-navy);font-weight:700;line-height:1.35;margin:18px 0 8px}
+.pd-desc h1,.pd-desc h2,.pd-desc h3,.pd-desc h4{font-weight:700;line-height:1.35;margin:18px 0 8px}
+/* Admin description-e title-e jekono color add kora hoy, frontend-e tar inline color-i thakbe; color na thakle theme color. */
+.pd-desc h1:not([style*="color"]),.pd-desc h2:not([style*="color"]),.pd-desc h3:not([style*="color"]),.pd-desc h4:not([style*="color"]){color:var(--pd-navy)}
 .pd-desc h1{font-size:24px}
 .pd-desc h2{font-size:22px}
 .pd-desc h3{font-size:18px}

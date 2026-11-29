@@ -17,7 +17,7 @@
             'icon'  => 'ion-refresh',
             'color' => 'navy',
             'title' => 'Free Returns',
-            'text'  => 'Free returns within 9 days',
+            'text'  => 'Free returns within 3 days',
         ],
         [
             'route' => 'policy.support',

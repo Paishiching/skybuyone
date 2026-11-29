@@ -149,7 +149,7 @@
                                         $completedNote = $order->orderNotes->filter(fn($note) => str_contains($note->note, ' to completed'))->sortByDesc('id')->first();
                                         $address = $order->shippingAddress;
                                     @endphp
-                                    <td><h6 class="mb-0 font-14">{{ $order->order_number ?? '#' . $order->id }}</h6><span class="badge bg-light text-dark">{{ ucfirst($order->source ?? 'website') }}</span></td>
+                                    <td><h6 class="mb-0 font-14">{{ $order->formatted_reference }}</h6><span class="badge bg-light text-dark">{{ ucfirst($order->source ?? 'website') }}</span></td>
                                     <td class="text-nowrap">{{ $order->created_at->format('d/m/Y') }}<small class="d-block text-muted">{{ $order->created_at->format('h:i A') }}</small></td>
                                     <td>
                                         {{ $order->name ?? '—' }}

@@ -1,6 +1,6 @@
 @extends('layouts.superadmin.app')
 
-@section('title','Order #' . ($order->order_number ?? $order->id))
+@section('title','Order #' . $order->formatted_reference)
 
 @section('content')
     @php
@@ -21,7 +21,7 @@
                     <nav aria-label="breadcrumb">
                         <ol class="breadcrumb mb-0 p-0">
                             <li class="breadcrumb-item"><a href="{{ route('superadmin.orders.index') }}"><i class="bx bx-home-alt"></i></a></li>
-                            <li class="breadcrumb-item active" aria-current="page">#{{ $order->order_number ?? $order->id }}</li>
+                            <li class="breadcrumb-item active" aria-current="page">#{{ $order->formatted_reference }}</li>
                         </ol>
                     </nav>
                 </div>
@@ -62,7 +62,7 @@
                     <div class="card">
                         <div class="card-body">
                             <div class="d-flex align-items-center mb-3">
-                                <h5 class="mb-0">Order #{{ $order->order_number ?? $order->id }}</h5>
+                                <h5 class="mb-0">Order #{{ $order->formatted_reference }}</h5>
                                 <div class="ms-auto d-flex gap-2">
                                     @include('superadmin.orders._badge', ['type' => 'payment_statuses', 'value' => $order->payment_status])
                                     @include('superadmin.orders._badge', ['type' => 'statuses', 'value' => $order->status])

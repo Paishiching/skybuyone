@@ -28,12 +28,6 @@
             ['ion-headphone', 'Warranty Help From Us', 'If you have trouble with a warranty claim, contact our support team and we will guide you through it.'],
         ];
 
-        $deliveryRows = [
-            ['Inside Dhaka', '1–2 working days', '৳60'],
-            ['Outside Dhaka', '3–5 working days', '৳120'],
-            ['Orders of ৳5,000 or more (standard delivery)', 'As per area', 'Free'],
-        ];
-
         $payments = [
             ['ion-iphone', 'Mobile Banking', 'bKash, Nagad and Rocket'],
             ['ion-card', 'Card Payment', 'Visa, Mastercard and local debit/credit cards'],
@@ -63,40 +57,14 @@
             ['ion-home', 'Delivered', 'The product reaches your address.'],
         ];
 
-        $faqGroups = [
-            'Delivery' => [
-                ['How long does delivery take?', 'Inside Dhaka it usually takes 1–2 working days. Outside Dhaka it takes 3–5 working days. Remote areas may take a little longer.'],
-                ['Is delivery free?', 'Standard delivery is free on orders of ৳5,000 or more (excluding coupons and discounts). Below that amount, a delivery charge of ৳60 inside Dhaka or ৳120 outside Dhaka applies.'],
-                ['Do you deliver all over Bangladesh?', 'Yes, we deliver to all districts of Bangladesh.'],
-            ],
-            'Payment' => [
-                ['Which payment methods do you accept?', 'We accept mobile banking (bKash, Nagad, Rocket), Visa and Mastercard, internet banking and Cash on Delivery.'],
-                ['Is it safe to pay online?', 'Yes. The whole website is protected with SSL encryption and we never store your card details on our servers.'],
-                ['My payment failed but money was deducted. What now?', 'The amount is usually refunded automatically within 7 working days. If it does not arrive, contact support with your order number and transaction ID.'],
-            ],
-            'Authenticity & Warranty' => [
-                ['Are all your products original?', 'Yes. We sell only authentic products sourced from brands, authorized distributors or verified sellers.'],
-                ['How do I know my product has a warranty?', 'The warranty type and period are shown on each product page. Your invoice and the warranty card in the box are your proof.'],
-                ['What does the warranty not cover?', 'Usually physical damage, water damage, burn marks, unauthorized repair and misuse are not covered. The exact terms depend on the product, so check its page.'],
-                ['What if I receive a product that is not genuine?', 'Contact us right away. If it is proven not to be genuine, you can return it and receive a full refund.'],
-            ],
-            'Returns & Refunds' => [
-                ['How many days do I have to return a product?', 'You can request a return within 9 days of receiving the product.'],
-                ['Which products cannot be returned?', 'Innerwear, personal care and cosmetic items, food and perishable goods, digital products and gift cards, used or altered products, and items marked "No Return".'],
-                ['How and when will I get my refund?', 'The refund goes back through your original payment method. For Cash on Delivery orders it is sent to your mobile banking number. It usually completes within 5–7 working days after the product is checked.'],
-            ],
-            'Orders & Support' => [
-                ['How can I track my order?', 'Open "My Orders" in your account. Tracking details are also sent to your mobile number and email once the order ships.'],
-                ['Can I change or cancel my order?', 'Yes, before it is shipped. Contact support as soon as possible with your order number.'],
-                ['How can I reach customer support?', 'Our team is available 24/7 by phone, WhatsApp and live chat. Emails get a reply within 24 hours.'],
-            ],
-            'Shopping & Product Help' => [
-                ['What products are available at Buydor BD?', 'Buydor BD offers electronics and home appliances, including televisions, air conditioners, refrigerators, freezers, washing machines, kitchen and small home appliances, audio products, gadgets and lifestyle essentials.'],
-                ['Are the products sold by Buydor BD genuine?', 'We aim to source products through trusted and authorized supply channels. Check the warranty and service coverage on each product page. You may also contact the brand with the product serial number to verify authenticity and warranty where that service is available.'],
-                ['Does Buydor BD deliver outside Khulna?', 'We aim to serve customers across Bangladesh. Delivery availability, estimated time and charges depend on the product and destination. Contact customer support before ordering large appliances or arranging delivery to a remote location.'],
-                ['How can I choose the right home appliance?', 'Consider your available space, household size, capacity needs, energy efficiency, features, warranty and budget. Compare product specifications or contact our support team for help.'],
-                ['How can I verify a product warranty?', 'Check the warranty details on the product page and keep your invoice and warranty documents. You can also contact the brand with the product serial number and other required information.'],
-            ],
+        $faqs = [
+            ["Q1: My order hasn't arrived yet. Where can I check its status?", "We apologize for any delay. For updates on your order, please contact our customer support team with your Order ID. Our team will check the delivery status and provide you with the necessary information."],
+            ["Q2: Do you deliver on public holidays?", "Yes, Buydor BD may offer delivery services on public holidays, subject to delivery schedules, product availability, and operational conditions. Please contact our customer support team to confirm delivery availability for your preferred date."],
+            ["Q3: Do you deliver to my area?", "Yes, Buydor BD offers delivery services across Bangladesh, including Khulna and other major cities and districts. Delivery availability and estimated delivery time may vary depending on your location and product availability. Please contact us to confirm delivery to your area."],
+            ["Q4: Is same-day delivery available?", "Yes, Buydor BD offers Express Delivery within approximately 4 hours for eligible orders and delivery locations. Regular delivery is generally completed within 48 hours, depending on product availability and location. Please note that Express Delivery is subject to availability and confirmation by our customer support team."],
+            ["Q5: Do I need to be present to receive my order?", "We recommend that the customer or an authorized representative be present at the delivery location to receive the product. The recipient may be required to confirm the order and acknowledge receipt upon delivery."],
+            ["Q6: Where will my product be delivered?", "Regardless of whether the delivery is within Khulna or outside Khulna, our standard delivery service is provided up to the ground floor of the delivery address. The same ground-floor delivery policy applies to both Regular and Express Delivery services. Any additional carrying or floor delivery arrangements may require separate charges, where applicable."],
+            ["Q7: How can I contact Buydor BD for delivery assistance?", "You can contact our customer support team through our official hotline, website, or social media channels. Please keep your Order ID ready"],
         ];
     @endphp
 
@@ -177,28 +145,6 @@
                                 </div>
                             </div>
                         @endforeach
-                    </div>
-                </div>
-
-                {{-- Delivery --}}
-                <h3 class="sp-section-title">Delivery Time &amp; Charges</h3>
-                <p class="sp-section-sub">How long delivery takes and what it costs.</p>
-                <div class="sp-panel mb-5">
-                    <div class="table-responsive">
-                        <table class="sp-table">
-                            <thead>
-                            <tr><th>Area</th><th>Time</th><th>Charge</th></tr>
-                            </thead>
-                            <tbody>
-                            @foreach($deliveryRows as $row)
-                                <tr>
-                                    <td>{{ $row[0] }}</td>
-                                    <td>{{ $row[1] }}</td>
-                                    <td class="sp-price">{{ $row[2] }}</td>
-                                </tr>
-                            @endforeach
-                            </tbody>
-                        </table>
                     </div>
                 </div>
 
@@ -302,17 +248,14 @@
                 </div>
 
                 {{-- FAQ --}}
-                <h3 class="sp-section-title">Frequently Asked Questions</h3>
-                <p class="sp-section-sub">Quick answers to common questions. Click a question to open it.</p>
+                <h3 class="sp-section-title">Frequently Asked Questions (FAQs)</h3>
+                <p class="sp-section-sub">Buydor BD</p>
                 <div class="fq-acc mb-5">
-                    @foreach($faqGroups as $group => $items)
-                        <div class="fq-group-title">{{ $group }}</div>
-                        @foreach($items as $item)
-                            <details>
-                                <summary>{{ $item[0] }}</summary>
-                                <div class="fq-ans">{{ $item[1] }}</div>
-                            </details>
-                        @endforeach
+                    @foreach($faqs as $faq)
+                        <details>
+                            <summary>{{ $faq[0] }}</summary>
+                            <div class="fq-ans">{{ $faq[1] }}</div>
+                        </details>
                     @endforeach
                 </div>
 

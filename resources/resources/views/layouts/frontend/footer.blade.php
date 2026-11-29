@@ -177,7 +177,8 @@
                 <h6 class="sf-title">Information</h6>
                 <ul class="sf-links">
                     <li><a href="{{ route('policy.shipping') }}">Delivery</a></li>
-                    <li><a href="{{ route('policy.returns') }}">Returns &amp; Refunds</a></li>
+                    <li><a href="{{ route('policy.returns') }}">Returns Policy</a></li>
+                    <li><a href="{{ route('policy.refund') }}">Refund Policy</a></li>
                     <li><a href="{{ route('policy.payment') }}">Secure Payment</a></li>
                     <li><a href="{{ route('policy.support') }}">Support</a></li>
                     <li><a href="{{ route('policy.faq') }}">FAQ</a></li>

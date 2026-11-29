@@ -30,8 +30,19 @@ use App\Http\Controllers\Frontend\FAQController;
 use App\Http\Controllers\Frontend\PageController;
 use App\Http\Controllers\Frontend\PolicyController;
 use App\Http\Controllers\Frontend\ContactController;
+use App\Http\Controllers\Auth\PanelAuthController;
+use App\Http\Controllers\Auth\CustomerRegistrationController;
 
 Route::get('/ref/{code}', [AffiliateController::class, 'track'])->name('affiliate.track');
+
+Route::get('/orderpanel', [PanelAuthController::class, 'showStaffLogin'])->name('orderpanel.login');
+Route::get('/orderpanel/login', [PanelAuthController::class, 'showStaffLogin'])->name('orderpanel.login.form');
+Route::post('/orderpanel/login', [PanelAuthController::class, 'staffLogin'])->middleware('throttle:6,1')->name('orderpanel.login.submit');
+Route::post('/orderpanel/logout', [PanelAuthController::class, 'logoutStaff'])->middleware('auth:staff')->name('orderpanel.logout');
+Route::post('/admin/logout', [PanelAuthController::class, 'logoutAdmin'])->middleware(['panel.guard', 'auth'])->name('admin.logout');
+Route::post('/web/logout', [PanelAuthController::class, 'logoutWebsite'])->middleware('auth:web')->name('web.logout');
+Route::get('/register', [CustomerRegistrationController::class, 'create'])->name('register');
+Route::post('/register', [CustomerRegistrationController::class, 'store'])->middleware('throttle:6,1')->name('register.store');
 
 // Vendor / Supplier / Affiliate / Reseller hishebe apply (ek controller, ek view)
 Route::get('/become-a-vendor', [PartnerRegistrationController::class, 'create'])->defaults('type', 'vendor')->name('become-vendor.create');
@@ -108,6 +119,7 @@ Route::group([], function () {
 
     Route::get('/policy/free-shipping', [PolicyController::class, 'shipping'])->name('policy.shipping');
     Route::get('/policy/free-returns', [PolicyController::class, 'returns'])->name('policy.returns');
+    Route::get('/policy/refund', [PolicyController::class, 'refund'])->name('policy.refund');
     Route::get('/policy/support', [PolicyController::class, 'support'])->name('policy.support');
     Route::get('/policy/secure-payment', [PolicyController::class, 'payment'])->name('policy.payment');
     Route::get('/policy/faq', [PolicyController::class, 'faq'])->name('policy.faq');

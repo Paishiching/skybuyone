@@ -13,10 +13,10 @@
     <thead><tr><th>Order</th><th>Customer</th><th>Phone</th><th>Items</th><th>Total</th><th>Status</th><th>Date</th><th></th></tr></thead>
     <tbody>
     @forelse($orders as $order)
-        <tr><td><strong>{{ $order->order_number }}</strong><div class="small text-muted">{{ strtoupper($order->source ?? 'website') }}</div></td>
+        <tr><td><strong>{{ $order->formatted_reference }}</strong><div class="small text-muted">{{ strtoupper($order->source ?? 'website') }}</div></td>
             <td>{{ $order->name ?: $order->customer?->user?->name ?: 'Customer' }}</td><td>{{ $order->phone }}</td>
             <td>{{ $order->orderItems()->sum('quantity') }}</td><td>৳ {{ number_format($order->total, 2) }}</td>
-            <td><span class="badge bg-light text-dark">{{ ucfirst($order->status) }}</span></td><td>{{ $order->created_at?->format('d M Y, g:i A') }}</td>
+            <td><span class="badge bg-light text-dark">{{ config("order.statuses.{$order->status}.label", str($order->status)->replace('_', ' ')->title()) }}</span></td><td>{{ $order->created_at?->format('d M Y, g:i A') }}</td>
             <td class="order-action-cell"><a class="btn btn-sm btn-outline-primary order-view-button" href="{{ route($ordersShowRoute, $order) }}"><i class="bx bx-show" aria-hidden="true"></i><span>View</span></a></td></tr>
     @empty<tr><td colspan="8" class="text-center py-5 text-muted">No orders yet.</td></tr>@endforelse
     </tbody></table></div><div class="mt-3">{{ $orders->links() }}</div></div></div>

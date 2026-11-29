@@ -57,7 +57,7 @@
         <strong>@yield('title', 'Vendor Panel')</strong>
         <div class="d-flex align-items-center gap-3">
             <span class="text-muted">{{ auth()->user()->name }}</span>
-            <form method="POST" action="{{ route('logout') }}" class="m-0">
+            <form method="POST" action="{{ route('web.logout') }}" class="m-0">
                 @csrf
                 <button class="btn btn-sm btn-outline-danger rounded-pill px-3"><i class="bi bi-box-arrow-right"></i> Logout</button>
             </form>

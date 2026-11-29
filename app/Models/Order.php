@@ -13,11 +13,22 @@ class Order extends Model
 
     protected static function booted(): void
     {
+        static::created(function (Order $order) {
+            $order->forceFill([
+                'order_number' => $order->formatted_reference,
+            ])->saveQuietly();
+        });
+
         static::updated(function (Order $order) {
             if ($order->wasChanged('status')) {
                 DeliveryOrderStatusSync::syncFromOrder($order);
             }
         });
+    }
+
+    public function getFormattedReferenceAttribute(): string
+    {
+        return 'BD-ORD-' . str_pad((string) $this->getKey(), 4, '0', STR_PAD_LEFT);
     }
 
     protected $table = 'orders';

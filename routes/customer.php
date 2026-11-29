@@ -15,10 +15,10 @@ use App\Http\Controllers\Customer\NewOrderController;
 |--------------------------------------------------------------------------
 */
 Route::get('/account/rfqs/create', [RfqController::class, 'create'])
-    ->middleware(\App\Http\Middleware\RequireOtpLoginForRfq::class)
+    ->middleware(['auth:web', 'customer.only', \App\Http\Middleware\RequireOtpLoginForRfq::class])
     ->name('customer.rfqs.create');
 
-Route::middleware('auth')->group(function () {
+Route::middleware(['auth:web', 'customer.only'])->group(function () {
     Route::get('/customer/dashboard', [AccountController::class, 'dashboard'])->name('customer.dashboard');
     Route::get('/account/new-order/search-products', [NewOrderController::class, 'searchProducts'])->name('customer.new-order.search-products');
     Route::get('/account/new-order', [NewOrderController::class, 'create'])->name('customer.new-order.create');

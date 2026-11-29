@@ -16,6 +16,11 @@ class PolicyController extends Controller
         return view('frontend.policies.returns');
     }
 
+    public function refund()
+    {
+        return view('frontend.policies.refund');
+    }
+
     public function support()
     {
         return view('frontend.policies.support');

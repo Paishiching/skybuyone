@@ -24,7 +24,7 @@
 
                 <h1>Thank you for your purchase</h1>
                 <p>We've received your order and will ship it in 2–3 business days.</p>
-                <p>Your order number is <span class="no">#{{ $order->order_number }}</span></p>
+                <p>Your order number is <span class="no">#{{ $order->formatted_reference }}</span></p>
 
                 <div class="cs-btns cs-actions">
                     <a href="{{ route('account.orders.show', $order->order_number) }}" class="cs-btn fill">View order details</a>

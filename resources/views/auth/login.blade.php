@@ -3,6 +3,8 @@
 @section('title', 'Login')
 
 @section('content')
+    <h1 class="au-title">Admin login</h1>
+    <p class="au-subtitle">For administrator and superadmin accounts.</p>
     <form method="POST" action="{{ route('login') }}">
         @csrf
 
@@ -40,12 +42,7 @@
         <button type="submit" class="au-btn">Log in</button>
     </form>
 
-    @if (Route::has('register'))
-        <p class="au-alt">
-            Don't have an account?
-            <a href="{{ route('register') }}" class="au-link">Register</a>
-        </p>
-    @endif
+    <p class="au-alt"><a href="{{ route('orderpanel.login') }}" class="au-link">Staff login</a> · <a href="{{ route('otp.login') }}" class="au-link">Customer website login</a></p>
 @endsection
 
 @push('scripts')

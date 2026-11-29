@@ -13,6 +13,16 @@ class User extends Authenticatable
 {
     use HasFactory, Notifiable, TwoFactorAuthenticatable, HasRoles;
 
+    /**
+     * Admin, staff, and website sessions share the users table, while all
+     * existing Spatie roles and permissions are stored with the web guard.
+     * Keep permission resolution on that guard regardless of login session.
+     */
+    public function guardName(): string
+    {
+        return 'web';
+    }
+
     protected $table = 'users';
 
     protected $fillable = [

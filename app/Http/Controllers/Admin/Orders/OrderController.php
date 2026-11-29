@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin\Orders;
 
 use App\Http\Controllers\Controller;
+use App\Http\Controllers\Frontend\CheckoutController;
 use App\Models\Customer;
 use App\Models\Coupon;
 use App\Models\CouponUsage;
@@ -16,6 +17,7 @@ use App\Models\VendorOrder;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 
 class OrderController extends Controller
 {
@@ -36,7 +38,12 @@ class OrderController extends Controller
             });
         }
         if ($code = trim((string) $request->input('code'))) {
-            $query->where('order_number', 'like', "%{$code}%");
+            $query->where(function ($orders) use ($code) {
+                $orders->where('order_number', 'like', "%{$code}%");
+                if (preg_match('/^BD-ORD-(\d+)$/i', $code, $matches)) {
+                    $orders->orWhereKey((int) $matches[1]);
+                }
+            });
         }
         if ($request->filled('from')) $query->whereDate('created_at', '>=', $request->input('from'));
         if ($request->filled('to')) $query->whereDate('created_at', '<=', $request->input('to'));
@@ -57,8 +64,10 @@ class OrderController extends Controller
     {
         $customers = Customer::with('user')->whereHas('user')->orderByDesc('id')->get();
         $products = Product::query()->where('status', 'published')->orderBy('name')->get(['id', 'name', 'sku', 'price', 'discount_price']);
+        $districts  = CheckoutController::$districts;
+        $postCodes  = CheckoutController::$postCodes;
 
-        return view('admin.orders.create', compact('customers', 'products'));
+        return view('admin.orders.create', compact('customers', 'products', 'districts', 'postCodes'));
     }
 
     public function applyCoupon(Request $request)
@@ -103,8 +112,8 @@ class OrderController extends Controller
             'billing_postal_code' => ['nullable', 'string', 'max:20'],
             'notes' => ['nullable', 'string', 'max:2000'],
             'coupon_code' => ['nullable', 'string', 'max:50'],
-            'status' => ['required', 'in:pending,processing'],
-            'source' => ['required', 'in:facebook,whatsapp,phone,walk_in'],
+            'status' => ['required', Rule::in(config('order.initial_statuses', ['pending', 'processing']))],
+            'source' => ['required', Rule::in(config('order.initial_sources', ['reference', 'website']))],
             'shipping_cost' => ['nullable', 'numeric', 'min:0', 'max:99999999'],
             'extra_charge' => ['nullable', 'numeric', 'min:0', 'max:99999999'],
             'discount' => ['nullable', 'numeric', 'min:0', 'max:99999999'],

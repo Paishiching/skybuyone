@@ -385,7 +385,7 @@
                         @if($hasSponsored)
                             <a class="pd-tab-sponsored" href="#sec-sponsored">
                                 <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4 6.1 20.5l1.2-6.5L2.5 9.4l6.6-.9z"/></svg>
-                                Socket
+                                Showcase
                             </a>
                         @endif
                         <a class="active" href="#sec-spec">Specification</a>
@@ -396,7 +396,7 @@
 
                     @if($hasSponsored)
                         <section class="pd-card pd-section" id="sec-sponsored">
-                            <h3 class="pd-h">Socket</h3>
+                            <h3 class="pd-h">Showcase</h3>
                             <div class="pd-sponsored-list">
                                 @foreach($videoSlides as $s)
                                     <article class="pd-sponsored-item">

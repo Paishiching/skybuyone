@@ -124,10 +124,11 @@
 </style>
 @php
     $policyLinks = [
-        'policy.shipping' => ['Free Shipping', 'ion-android-car'],
-        'policy.returns'  => ['Free Returns', 'ion-refresh'],
+        'policy.shipping' => ['Delivery Terms', 'ion-android-car'],
+        'policy.returns'  => ['Returns Policy', 'ion-refresh'],
+        'policy.refund'   => ['Refund Policy', 'ion-cash'],
         'policy.support'  => ['24/7 Support', 'ion-headphone'],
-        'policy.payment'  => ['100% Secure Payment', 'ion-locked'],
+        'policy.payment'  => ['EMI & Payment Policy', 'ion-locked'],
         'policy.faq'      => ['FAQ & Guarantee', 'ion-help-buoy'],
         'policy.privacy'  => ['Privacy Policy', 'ion-document-text'],
     ];

@@ -6,6 +6,13 @@
     // Header e white logo dorkar (orange background). Admin > Settings theke logo_dark upload korle seta use hobe, na thakle normal logo.
     $ebLogoPath = $site->logo_dark ?: $site->logo;
     $ebLogo     = $ebLogoPath ? asset('storage/' . $ebLogoPath) : null;
+    $frontendUser = auth('web')->user();
+    $frontendRoles = $frontendUser?->getRoleNames()->map(fn ($role) => strtolower(trim($role))) ?? collect();
+    $isFrontendCustomer = $frontendUser && (
+        $frontendRoles->isEmpty()
+            ? $frontendUser->customer()->exists()
+            : $frontendRoles->contains('customer') && $frontendRoles->every(fn ($role) => $role === 'customer')
+    );
 @endphp
 
 <header class="eb-header eb-desktop">
@@ -55,20 +62,20 @@
 
                     {{-- User --}}
                     <div class="eb-user">
-                        <a href="{{ auth()->check() ? route('dashboard') : route('login') }}" class="eb-circle" aria-label="Account">
+                        <a href="{{ $isFrontendCustomer ? route('customer.dashboard') : route('otp.login') }}" class="eb-circle" aria-label="Account">
                             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg>
                         </a>
                         <div class="eb-user-menu">
-                            @auth
-                                <a href="{{ route('dashboard') }}">My Dashboard</a>
+                            @if($isFrontendCustomer)
+                                <a href="{{ route('customer.dashboard') }}">My Dashboard</a>
                                 <a href="{{ route('wishlist.index') }}">Wishlist</a>
                                 <a href="{{ route('checkout.index') }}">Checkout</a>
-                                <form method="POST" action="{{ route('logout') }}">
+                                <form method="POST" action="{{ route('web.logout') }}">
                                     @csrf
                                     <button type="submit">Logout</button>
                                 </form>
                             @else
-                                <a href="{{ route('login') }}">Sign in</a>
+                                <a href="{{ route('otp.login') }}">Sign in</a>
                                 <a href="{{ route('register') }}">Register</a>
                                 <a href="{{ route('wishlist.index') }}">Wishlist</a>
                                 <a href="{{ route('checkout.index') }}">Checkout</a>

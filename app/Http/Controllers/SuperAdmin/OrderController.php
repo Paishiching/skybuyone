@@ -40,7 +40,12 @@ class OrderController extends Controller
         }
 
         if ($code = trim((string) $request->input('code'))) {
-            $query->where('order_number', 'like', "%{$code}%");
+            $query->where(function ($orders) use ($code) {
+                $orders->where('order_number', 'like', "%{$code}%");
+                if (preg_match('/^BD-ORD-(\d+)$/i', $code, $matches)) {
+                    $orders->orWhereKey((int) $matches[1]);
+                }
+            });
         }
 
         if ($request->filled('status')) {

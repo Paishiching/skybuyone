@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Invoice {{ $order->order_number ?? $order->id }}</title>
+    <title>Invoice {{ $order->formatted_reference }}</title>
     <style>
         * { box-sizing: border-box; }
         body { font-family: Arial, Helvetica, sans-serif; font-size: 13px; color: #222; margin: 0; background: #f3f3f3; }
@@ -82,7 +82,7 @@
             @endif
         </div>
         <div class="right">
-            <div>Invoice: <b>{{ $order->order_number ?? $order->id }}</b></div>
+            <div>Invoice: <b>{{ $order->formatted_reference }}</b></div>
             <div>Date: {{ $order->created_at->format('d/m/Y h:i A') }}</div>
             <div>Payment Method: {{ \Illuminate\Support\Str::headline($method) }}</div>
             @if ($order->createdBy)

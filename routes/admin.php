@@ -112,7 +112,7 @@ use App\Http\Controllers\Admin\Users\PermissionController;
 use App\Http\Controllers\Admin\NotificationController;
 use App\Http\Controllers\Admin\RfqController;
 
-Route::prefix('admin')->name('admin.')->middleware(['auth', 'route.permission'])->group(function () {
+Route::prefix('admin')->name('admin.')->middleware(['panel.guard', 'auth', 'route.permission'])->group(function () {
     Route::get('dashboards', [DashboardController::class, 'index'])->name('dashboards');
     Route::get('payment-deposits/{deposit}/receipt', [\App\Http\Controllers\PaymentDepositReceiptController::class, 'show'])->name('payment-deposits.receipt');
     Route::get('buyer-requests', [RfqController::class, 'index'])->name('rfqs.index');

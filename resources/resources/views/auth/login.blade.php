@@ -3,6 +3,8 @@
 @section('title', 'Login')
 
 @section('content')
+    <h1 class="au-title">Admin login</h1>
+    <p class="au-subtitle">For administrator and superadmin accounts.</p>
     <form method="POST" action="{{ route('login') }}">
         @csrf
 

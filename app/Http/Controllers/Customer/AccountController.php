@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Customer;
 
 use App\Http\Controllers\Controller;
+use App\Http\Controllers\Frontend\CheckoutController;
 use App\Models\Customer;
 use App\Models\Order;
 use App\Models\Rfq;
@@ -111,9 +112,11 @@ class AccountController extends Controller
 
     public function addressEdit($address)
     {
-        $address = $this->customer()->shippingAddress()->findOrFail($address);
+        $address   = $this->customer()->shippingAddress()->findOrFail($address);
+        $districts = CheckoutController::$districts;
+        $postCodes = CheckoutController::$postCodes;
 
-        return view('customer.account.address-edit', compact('address'));
+        return view('customer.account.address-edit', compact('address', 'districts', 'postCodes'));
     }
 
     public function addressUpdate(Request $request, $address)

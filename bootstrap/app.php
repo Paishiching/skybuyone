@@ -30,13 +30,34 @@ return Application::configure(basePath: dirname(__DIR__))
         },
     )
     ->withMiddleware(function (Middleware $middleware): void {
+        $middleware->prepend(\App\Http\Middleware\RewriteOrderPanelPath::class);
+
+        // /orderpanel routes: guard select kora must run before Laravel's auth middleware.
+        $middleware->prependToPriorityList(
+            \Illuminate\Contracts\Auth\Middleware\AuthenticatesRequests::class,
+            \App\Http\Middleware\SelectPanelGuard::class
+        );
+
         $middleware->alias([
             'role'               => RoleMiddleware::class,
             'permission'         => PermissionMiddleware::class,
             'role_or_permission' => RoleOrPermissionMiddleware::class,
             'route.permission'   => EnsureRoutePermission::class,
             'partner.approved'   => EnsurePartnerApproved::class,
+            'customer.only'      => \App\Http\Middleware\EnsureCustomerAccount::class,
+            'panel.guard'        => \App\Http\Middleware\SelectPanelGuard::class,
         ]);
+        $middleware->redirectGuestsTo(function (\Illuminate\Http\Request $request) {
+            if ((bool) $request->attributes->get('orderpanel_staff')) {
+                return $request->getSchemeAndHttpHost() . '/orderpanel';
+            }
+
+            if ($request->is('customer/*', 'account/*')) {
+                return route('otp.login');
+            }
+
+            return route('login');
+        });
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->render(function (\Symfony\Component\HttpKernel\Exception\HttpExceptionInterface $exception, \Illuminate\Http\Request $request) {

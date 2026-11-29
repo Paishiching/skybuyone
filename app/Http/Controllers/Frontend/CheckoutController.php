@@ -27,7 +27,7 @@ class CheckoutController extends Controller
         $this->orderService = $orderService;
     }
 
-    protected array $districts = [
+    public static array $districts = [
         'Bagerhat','Bandarban','Barguna','Barishal','Bhola','Bogura','Brahmanbaria','Chandpur',
         'Chattogram','Chuadanga','Cox\'s Bazar','Cumilla','Dhaka','Dinajpur','Faridpur','Feni',
         'Gaibandha','Gazipur','Gopalganj','Habiganj','Jamalpur','Jashore','Jhalokati','Jhenaidah',
@@ -36,6 +36,26 @@ class CheckoutController extends Controller
         'Narail','Narayanganj','Narsingdi','Natore','Netrokona','Nilphamari','Noakhali','Pabna',
         'Panchagarh','Patuakhali','Pirojpur','Rajbari','Rajshahi','Rangamati','Rangpur','Satkhira',
         'Shariatpur','Sherpur','Sirajganj','Sunamganj','Sylhet','Tangail','Thakurgaon',
+    ];
+
+    /** City (district) wise postal code. Na pele user nije type korte parbe. */
+    public static array $postCodes = [
+        'Bagerhat' => '9300', 'Bandarban' => '4600', 'Barguna' => '8700', 'Barishal' => '8200',
+        'Bhola' => '8300', 'Bogura' => '5800', 'Brahmanbaria' => '3400', 'Chandpur' => '3600',
+        'Chattogram' => '4000', 'Chuadanga' => '7200', "Cox's Bazar" => '4700', 'Cumilla' => '3500',
+        'Dhaka' => '1000', 'Dinajpur' => '5200', 'Faridpur' => '7800', 'Feni' => '3900',
+        'Gaibandha' => '5700', 'Gazipur' => '1700', 'Gopalganj' => '8100', 'Habiganj' => '3300',
+        'Jamalpur' => '2000', 'Jashore' => '7400', 'Jhalokati' => '8400', 'Jhenaidah' => '7300',
+        'Joypurhat' => '5900', 'Khagrachhari' => '4900', 'Khulna' => '9000', 'Kishoreganj' => '2300',
+        'Kurigram' => '5600', 'Kushtia' => '7000', 'Lakshmipur' => '3700', 'Lalmonirhat' => '5500',
+        'Madaripur' => '7900', 'Magura' => '7500', 'Manikganj' => '1800', 'Meherpur' => '7100',
+        'Moulvibazar' => '3200', 'Munshiganj' => '1520', 'Mymensingh' => '2200', 'Naogaon' => '6500',
+        'Narail' => '7600', 'Narayanganj' => '1400', 'Narsingdi' => '1600', 'Natore' => '6400',
+        'Netrokona' => '2400', 'Nilphamari' => '5300', 'Noakhali' => '3800', 'Pabna' => '6600',
+        'Panchagarh' => '5000', 'Patuakhali' => '8600', 'Pirojpur' => '8500', 'Rajbari' => '7740',
+        'Rajshahi' => '6000', 'Rangamati' => '4500', 'Rangpur' => '5400', 'Satkhira' => '9400',
+        'Shariatpur' => '8000', 'Sherpur' => '2100', 'Sirajganj' => '6750', 'Sunamganj' => '3000',
+        'Sylhet' => '3100', 'Tangail' => '1800', 'Thakurgaon' => '5100',
     ];
 
     public function index()
@@ -86,7 +106,7 @@ class CheckoutController extends Controller
             ? Auth::user()->customer->shippingAddress
             : collect();
 
-        $districts = $this->districts;
+        $districts = self::$districts;
 
         // Verify kora email/name + ager save kora phone => form e auto boshbe (abar type korte hobe na)
         $user    = Auth::user();

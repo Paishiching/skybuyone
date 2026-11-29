@@ -18,6 +18,13 @@
     $payImg   = asset('/') . 'frontend/assets/images/icons/payment.png';
 
     $footerAbout = $site->footer_about ?: "Welcome to Buydor, your trusted destination for top-tier electronics. We are committed to redefining your shopping experience by offering an unmatched selection of authentic domestic and international brands. Driven by a passion for quality and innovation, our core mission is to ensure absolute customer satisfaction at every step. At Buydor, we don't just sell electronics—we build lasting relationships through reliability, excellence, and exceptional service.";
+    $frontendUser = auth('web')->user();
+    $frontendRoles = $frontendUser?->getRoleNames()->map(fn ($role) => strtolower(trim($role))) ?? collect();
+    $isFrontendCustomer = $frontendUser && (
+        $frontendRoles->isEmpty()
+            ? $frontendUser->customer()->exists()
+            : $frontendRoles->contains('customer') && $frontendRoles->every(fn ($role) => $role === 'customer')
+    );
 @endphp
 
 
@@ -177,7 +184,8 @@
                 <h6 class="sf-title">Information</h6>
                 <ul class="sf-links">
                     <li><a href="{{ route('policy.shipping') }}">Delivery</a></li>
-                    <li><a href="{{ route('policy.returns') }}">Returns &amp; Refunds</a></li>
+                    <li><a href="{{ route('policy.returns') }}">Returns Policy</a></li>
+                    <li><a href="{{ route('policy.refund') }}">Refund Policy</a></li>
                     <li><a href="{{ route('policy.payment') }}">Secure Payment</a></li>
                     <li><a href="{{ route('policy.support') }}">Support</a></li>
                     <li><a href="{{ route('policy.faq') }}">FAQ</a></li>
@@ -200,15 +208,15 @@
                     <li><a href="{{ route('become-supplier.create') }}">Become a Supplier</a></li>
                     <li><a href="{{ route('become-affiliate.create') }}">Become an Affiliate</a></li>
                     <li><a href="{{ route('become-reseller.create') }}">Become a Reseller</a></li> --}}
-                    @guest
+                    @if(!$isFrontendCustomer)
                         @if(\Illuminate\Support\Facades\Route::has('login'))
-                            <li><a href="{{ route('login') }}">Login</a></li>
+                            <li><a href="{{ route('otp.login') }}">Login</a></li>
                         @endif
                         @if(\Illuminate\Support\Facades\Route::has('register'))
                             <li><a href="{{ route('register') }}">Register</a></li>
                         @endif
                     @else
-                        <li><a href="{{ route('dashboard') }}">My Dashboard</a></li>
+                        <li><a href="{{ route('customer.dashboard') }}">My Dashboard</a></li>
                     @endguest
                 </ul>
             </div>

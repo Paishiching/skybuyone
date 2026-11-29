@@ -114,13 +114,13 @@
         <div class="card mb-3 summary-card manual-setup-card"><div class="card-body">
             <h5 class="section-title mb-3"><span class="section-number">03</span> Price and status</h5>
             <div class="row g-3">
-                <div class="col-md-6"><label class="form-label" for="orderStatus">Order status <span class="text-danger">*</span></label><select class="form-select" name="status" id="orderStatus" required><option value="pending" @selected(old('status') === 'pending')>Pending</option><option value="processing" @selected(old('status', 'processing') === 'processing')>Processing</option></select></div>
-                <div class="col-md-6"><label class="form-label" for="orderSource">Order source <span class="text-danger">*</span></label><select class="form-select" name="source" id="orderSource" required><option value="">Select source</option>@foreach(['facebook' => 'Facebook', 'whatsapp' => 'WhatsApp', 'phone' => 'Phone call', 'walk_in' => 'Walk-in'] as $sourceValue => $sourceLabel)<option value="{{ $sourceValue }}" @selected(old('source') === $sourceValue)>{{ $sourceLabel }}</option>@endforeach</select></div>
+                <div class="col-md-6"><label class="form-label" for="orderStatus">Order status <span class="text-danger">*</span></label><select class="form-select" name="status" id="orderStatus" required>@foreach(config('order.initial_statuses', ['pending', 'processing']) as $status)<option value="{{ $status }}" @selected(old('status', 'pending_payment') === $status)>{{ config("order.statuses.$status.label", str($status)->replace('_', ' ')->title()) }}</option>@endforeach</select></div>
+                <div class="col-md-6"><label class="form-label" for="orderSource">Order source <span class="text-danger">*</span></label><select class="form-select" name="source" id="orderSource" required><option value="">Select source</option>@foreach(config('order.initial_sources', ['reference', 'website']) as $sourceValue)<option value="{{ $sourceValue }}" @selected(old('source', 'reference') === $sourceValue)>{{ config("order.sources.$sourceValue.label", str($sourceValue)->replace('_', ' ')->title()) }}</option>@endforeach</select></div>
                 <div class="col-md-4"><label class="form-label" for="shippingCost">Shipping cost (৳)</label><input class="form-control amount-input" type="number" min="0" step="0.01" name="shipping_cost" id="shippingCost" value="{{ old('shipping_cost', 0) }}"></div>
                 <div class="col-md-4"><label class="form-label" for="extraCharge">Extra charge (৳)</label><input class="form-control amount-input" type="number" min="0" step="0.01" name="extra_charge" id="extraCharge" value="{{ old('extra_charge', 0) }}"></div>
                 <div class="col-md-4"><label class="form-label" for="discount">Discount (৳)</label><input class="form-control amount-input" type="number" min="0" step="0.01" name="discount" id="discount" value="{{ old('discount', 0) }}"></div>
                 <div class="col-12 col-lg-6"><label class="form-label" for="couponCode">Coupon code</label><div class="input-group flex-nowrap"><input class="form-control" type="text" name="coupon_code" id="couponCode" value="{{ old('coupon_code') }}" maxlength="50" placeholder="Enter coupon code" autocomplete="off"><button type="button" class="btn btn-outline-primary text-nowrap" id="applyCoupon">Apply</button><button type="button" class="btn btn-light text-danger d-none" id="removeCoupon" aria-label="Remove coupon"><i class="bx bx-x"></i></button></div><div class="small mt-2" id="couponFeedback" aria-live="polite"></div></div>
-                <div class="col-12 col-lg-6"><div class="summary-line"><span>Subtotal</span><strong>৳ <span id="subtotalAmount">0.00</span></strong></div><div class="summary-line"><span>Shipping + extra</span><strong>৳ <span id="chargesAmount">0.00</span></strong></div><div class="summary-line"><span>Discount</span><strong class="text-danger">− ৳ <span id="discountAmount">0.00</span></strong></div><div class="summary-line d-none" id="couponSummaryLine"><span>Coupon (<span id="appliedCouponLabel"></span>)</span><strong class="text-danger">− ৳ <span id="couponDiscountAmount">0.00</span></strong></div><div class="summary-line summary-total"><span>Total payable</span><span>৳ <span id="grandTotal">0.00</span></span></div></div>
+                <div class="col-12 col-lg-6"><div class="summary-line"><span>Subtotal</span><strong>৳ <span id="subtotalAmount">0.00</span></strong></div><div class="summary-line"><span>Shipping cost</span><strong>৳ <span id="shippingAmount">0.00</span></strong></div><div class="summary-line"><span>Extra charge</span><strong>৳ <span id="extraChargeAmount">0.00</span></strong></div><div class="summary-line"><span>Discount</span><strong class="text-danger">− ৳ <span id="discountAmount">0.00</span></strong></div><div class="summary-line d-none" id="couponSummaryLine"><span>Coupon (<span id="appliedCouponLabel"></span>)</span><strong class="text-danger">− ৳ <span id="couponDiscountAmount">0.00</span></strong></div><div class="summary-line summary-total"><span>Total payable</span><span>৳ <span id="grandTotal">0.00</span></span></div></div>
                 <div class="col-12"><label class="form-label" for="orderNotes">Delivery instruction / order note</label><textarea class="form-control" name="notes" id="orderNotes" rows="2" maxlength="2000" placeholder="Add delivery or customer instructions">{{ old('notes') }}</textarea></div>
             </div>
         </div></div>
@@ -140,11 +140,11 @@
                 <div class="col-md-4"><label class="form-label" for="orderName">Full name <span class="text-danger">*</span></label><input class="form-control" name="name" id="orderName" value="{{ old('name') }}" maxlength="150" required></div>
                 <div class="col-md-4"><label class="form-label" for="orderPhone">Mobile number <span class="text-danger">*</span></label><input class="form-control" name="phone" id="orderPhone" value="{{ old('phone') }}" maxlength="20" required></div>
                 <div class="col-md-4"><label class="form-label" for="orderEmail">Email <span class="text-muted fw-normal">(optional)</span></label><input class="form-control" type="email" name="email" id="orderEmail" value="{{ old('email') }}" maxlength="150"></div>
+                <div class="col-md-6"><label class="form-label" for="billingDivisionSelect">Division</label><select class="form-select billing-address" id="billingDivisionSelect"><option value="">Select division</option></select><input type="hidden" name="billing_state" id="billingStateHidden" value="{{ old('billing_state') }}"></div>
+                <div class="col-md-6"><label class="form-label" for="billingCitySelect">City</label><select class="form-select billing-address" id="billingCitySelect"><option value="">Select city</option></select><input type="hidden" name="billing_city" id="billingCityHidden" value="{{ old('billing_city') }}"></div>
+                <div class="col-md-6"><label class="form-label" for="billingPostCode">Post code</label><input class="form-control billing-address" name="billing_postal_code" id="billingPostCode" value="{{ old('billing_postal_code') }}" maxlength="20"></div>
                 <div class="col-md-6"><label class="form-label" for="billingAddress1">Address line 1</label><input class="form-control billing-address" name="billing_address_line1" id="billingAddress1" value="{{ old('billing_address_line1') }}" maxlength="255"></div>
                 <div class="col-md-6"><label class="form-label" for="billingAddress2">Address line 2</label><input class="form-control billing-address" name="billing_address_line2" id="billingAddress2" value="{{ old('billing_address_line2') }}" maxlength="255"></div>
-                <div class="col-md-4"><label class="form-label" for="billingCity">City</label><input class="form-control billing-address" name="billing_city" id="billingCity" value="{{ old('billing_city') }}" maxlength="100"></div>
-                <div class="col-md-4"><label class="form-label" for="billingState">Division / state</label><input class="form-control billing-address" name="billing_state" id="billingState" value="{{ old('billing_state') }}" maxlength="100"></div>
-                <div class="col-md-4"><label class="form-label" for="billingPostCode">Post code</label><input class="form-control billing-address" name="billing_postal_code" id="billingPostCode" value="{{ old('billing_postal_code') }}" maxlength="20"></div>
             </div>
         </div></div>
 
@@ -153,11 +153,11 @@
             <div class="row g-3">
                 <div class="col-md-6"><label class="form-label" for="shippingName">Recipient name</label><input class="form-control shipping-address" name="shipping[recipient_name]" id="shippingName" value="{{ old('shipping.recipient_name') }}" maxlength="150"></div>
                 <div class="col-md-6"><label class="form-label" for="shippingPhone">Mobile number</label><input class="form-control shipping-address" name="shipping[phone]" id="shippingPhone" value="{{ old('shipping.phone') }}" maxlength="20"></div>
+                <div class="col-md-6"><label class="form-label" for="shippingDivisionSelect">Division</label><select class="form-select shipping-address" id="shippingDivisionSelect"><option value="">Select division</option></select><input type="hidden" name="shipping[state]" id="shippingStateHidden" value="{{ old('shipping.state') }}"></div>
+                <div class="col-md-6"><label class="form-label" for="shippingCitySelect">City</label><select class="form-select shipping-address" id="shippingCitySelect"><option value="">Select city</option></select><input type="hidden" name="shipping[city]" id="shippingCityHidden" value="{{ old('shipping.city') }}"></div>
+                <div class="col-md-6"><label class="form-label" for="shippingPostCode">Post code</label><input class="form-control shipping-address" name="shipping[postal_code]" id="shippingPostCode" value="{{ old('shipping.postal_code') }}" maxlength="20"></div>
                 <div class="col-md-6"><label class="form-label" for="shippingAddress1">Address line 1</label><input class="form-control shipping-address" name="shipping[address_line1]" id="shippingAddress1" value="{{ old('shipping.address_line1') }}" maxlength="255"></div>
                 <div class="col-md-6"><label class="form-label" for="shippingAddress2">Address line 2</label><input class="form-control shipping-address" name="shipping[address_line2]" id="shippingAddress2" value="{{ old('shipping.address_line2') }}" maxlength="255"></div>
-                <div class="col-md-4"><label class="form-label" for="shippingCity">City</label><input class="form-control shipping-address" name="shipping[city]" id="shippingCity" value="{{ old('shipping.city') }}" maxlength="100"></div>
-                <div class="col-md-4"><label class="form-label" for="shippingState">Division / state</label><input class="form-control shipping-address" name="shipping[state]" id="shippingState" value="{{ old('shipping.state') }}" maxlength="100"></div>
-                <div class="col-md-4"><label class="form-label" for="shippingPostCode">Post code</label><input class="form-control shipping-address" name="shipping[postal_code]" id="shippingPostCode" value="{{ old('shipping.postal_code') }}" maxlength="20"></div>
             </div>
             <div class="muted-hint mt-3">Leave shipping address blank to use the billing address automatically, or enter a separate shipping address.</div>
         </div></div>
@@ -193,18 +193,165 @@
     const escapeHtml = (value) => String(value ?? '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'}[ch]));
     const money = (value) => Number(value || 0).toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2});
 
+    /* ===== Division -> City dropdown (checkout-er sathe same mapping) ===== */
+    const allDistricts = @json(collect($districts)->values());
+    const postCodes = @json($postCodes);
+    const norm = (s) => String(s || '').toLowerCase().replace(/[^a-z]/g, '');
+    const divisionDefs = {
+        'Dhaka': [
+            ['Dhaka Metro', 'Dhaka Metro|Dhaka City|Dhaka'],
+            ['Dhaka Suburb', 'Dhaka Suburb|Dhaka'],
+            ['Faridpur'], ['Gazipur'], ['Gopalganj'], ['Kishoreganj'], ['Madaripur'], ['Manikganj'],
+            ['Munshiganj', 'Munshiganj|Munsiganj|Munsigonj'], ['Narayanganj'],
+            ['Narsingdi', 'Narsingdi|Narshingdi'], ['Rajbari'], ['Shariatpur'], ['Tangail']
+        ],
+        'Chattogram': [
+            ['Chattogram', 'Chattogram|Chittagong'],
+            ["Cox's Bazar", 'Coxs Bazar|Cox Bazar|Coxsbazar'],
+            ['Cumilla', 'Cumilla|Comilla'], ['Feni'], ['Brahmanbaria'], ['Noakhali'],
+            ['Lakshmipur', 'Lakshmipur|Laxmipur'], ['Chandpur'],
+            ['Khagrachhari', 'Khagrachhari|Khagrachari'], ['Rangamati'], ['Bandarban']
+        ],
+        'Rajshahi': [
+            ['Rajshahi'], ['Bogura', 'Bogura|Bogra'], ['Pabna'], ['Sirajganj'], ['Natore'], ['Naogaon'],
+            ['Chapainawabganj', 'Chapainawabganj|Chapai Nawabganj'], ['Joypurhat']
+        ],
+        'Khulna': [
+            ['Khulna'], ['Jashore', 'Jashore|Jessore'], ['Satkhira'], ['Bagerhat'], ['Kushtia'], ['Chuadanga'],
+            ['Meherpur'], ['Magura'], ['Narail'], ['Jhenaidah']
+        ],
+        'Barishal': [
+            ['Barishal', 'Barishal|Barisal'], ['Bhola'], ['Patuakhali'], ['Pirojpur'],
+            ['Jhalokati', 'Jhalokati|Jhalakathi'], ['Barguna']
+        ],
+        'Sylhet': [
+            ['Sylhet'], ['Moulvibazar', 'Moulvibazar|Maulvibazar'], ['Habiganj'], ['Sunamganj']
+        ],
+        'Rangpur': [
+            ['Rangpur'], ['Dinajpur'], ['Kurigram'], ['Gaibandha'], ['Nilphamari'], ['Lalmonirhat'],
+            ['Thakurgaon'], ['Panchagarh']
+        ],
+        'Mymensingh': [
+            ['Mymensingh'], ['Jamalpur'], ['Netrokona'], ['Sherpur']
+        ]
+    };
+    const divCities = {}, cityIndex = {}, usedDistricts = {};
+    Object.keys(divisionDefs).forEach(div => {
+        divCities[div] = [];
+        divisionDefs[div].forEach(def => {
+            const label = def[0];
+            const aliases = (def[1] || label).split('|').map(norm);
+            const district = allDistricts.find(d => aliases.indexOf(norm(d)) !== -1);
+            if (district) {
+                divCities[div].push(label);
+                cityIndex[label] = district;
+                usedDistricts[district] = true;
+            }
+        });
+    });
+    function labelOfDistrict(district) {
+        let found = '';
+        Object.keys(divCities).some(div => divCities[div].some(lb => {
+            if (cityIndex[lb] === district) { found = lb; return true; }
+            return false;
+        }));
+        return found;
+    }
+    function fillCities(citySelect, div, selectedLabel) {
+        citySelect.innerHTML = '<option value="">Select city</option>';
+        (divCities[div] || []).forEach(lb => {
+            const o = document.createElement('option');
+            o.value = lb; o.textContent = lb;
+            if (selectedLabel && lb === selectedLabel) o.selected = true;
+            citySelect.appendChild(o);
+        });
+    }
+    function initLocation(cfg) {
+        const divSelect = document.getElementById(cfg.div);
+        const citySelect = document.getElementById(cfg.cityId);
+        const cityHidden = document.getElementById(cfg.cityHidden);
+        const stateHidden = document.getElementById(cfg.stateHidden);
+        const postInput = document.getElementById(cfg.postcodeId);
+        if (!divSelect || !citySelect || !cityHidden || !stateHidden) return;
+
+        Object.keys(divCities).forEach(div => {
+            if (!divCities[div].length) return;
+            const o = document.createElement('option');
+            o.value = div; o.textContent = div;
+            divSelect.appendChild(o);
+        });
+
+        let initLabel = labelOfDistrict(cfg.selectedCity);
+        if (cfg.selectedState && divCities[cfg.selectedState] && initLabel && divCities[cfg.selectedState].indexOf(initLabel) !== -1) {
+            divSelect.value = cfg.selectedState;
+        } else if (initLabel) {
+            Object.keys(divCities).some(div => {
+                if (divCities[div].indexOf(initLabel) !== -1) { divSelect.value = div; return true; }
+                return false;
+            });
+        }
+        if (divSelect.value) fillCities(citySelect, divSelect.value, initLabel);
+        else if (cfg.selectedCity) {
+            const o = document.createElement('option');
+            o.value = cfg.selectedCity; o.textContent = cfg.selectedCity; o.selected = true;
+            citySelect.appendChild(o);
+        }
+        cityHidden.value = cfg.selectedCity || '';
+        stateHidden.value = divSelect.value || cfg.selectedState || '';
+        if (postInput && postCodes[cityHidden.value]) postInput.value = postCodes[cityHidden.value];
+
+        divSelect.addEventListener('change', function () {
+            stateHidden.value = this.value;
+            cityHidden.value = '';
+            fillCities(citySelect, this.value, '');
+            document.dispatchEvent(new Event('locationchange'));
+        });
+        citySelect.addEventListener('change', function () {
+            const district = cityIndex[this.value] || this.value || '';
+            cityHidden.value = district;
+            stateHidden.value = divSelect.value;
+            // Post code auto-fill; mapping na thakle existing value rakhe (user type korte parbe)
+            if (postInput && postCodes[district]) postInput.value = postCodes[district];
+            document.dispatchEvent(new Event('locationchange'));
+        });
+    }
+    initLocation({div:'billingDivisionSelect', cityId:'billingCitySelect', cityHidden:'billingCityHidden', stateHidden:'billingStateHidden', postcodeId:'billingPostCode', selectedCity: @json(old('billing_city')), selectedState: @json(old('billing_state'))});
+    initLocation({div:'shippingDivisionSelect', cityId:'shippingCitySelect', cityHidden:'shippingCityHidden', stateHidden:'shippingStateHidden', postcodeId:'shippingPostCode', selectedCity: @json(old('shipping.city')), selectedState: @json(old('shipping.state'))});
+    document.addEventListener('locationchange', syncShipping);
+
     function syncShipping() {
         const same = sameAsBilling.checked;
+
+        // City dropdown copy korar age shipping-er city options gulo populate korte hobe.
+        // Na korle value set kora hoy na (option thake na), kintu hidden city chole jay —
+        // tai dropdown faka dekhai.
+        if (same) {
+            const bDiv  = document.getElementById('billingDivisionSelect');
+            const sDiv  = document.getElementById('shippingDivisionSelect');
+            const bCity = document.getElementById('billingCitySelect');
+            const sCity = document.getElementById('shippingCitySelect');
+            if (bDiv && sDiv && bCity && sCity) {
+                const bHidden = document.getElementById('billingCityHidden');
+                const label = bCity.value || labelOfDistrict(bHidden ? bHidden.value : '');
+                fillCities(sCity, bDiv.value, label);
+                if (label) sCity.value = label;
+            }
+        }
+
         const pairs = [
             ['orderName', 'shippingName'], ['orderPhone', 'shippingPhone'],
             ['billingAddress1', 'shippingAddress1'], ['billingAddress2', 'shippingAddress2'],
-            ['billingCity', 'shippingCity'], ['billingState', 'shippingState'], ['billingPostCode', 'shippingPostCode']
+            ['billingDivisionSelect', 'shippingDivisionSelect'], ['billingStateHidden', 'shippingStateHidden'],
+            ['billingCitySelect', 'shippingCitySelect'], ['billingCityHidden', 'shippingCityHidden'],
+            ['billingPostCode', 'shippingPostCode']
         ];
         pairs.forEach(([sourceId, targetId]) => {
             const source = document.getElementById(sourceId);
             const target = document.getElementById(targetId);
+            if (!source || !target) return;
             if (same) target.value = source.value;
-            target.readOnly = same;
+            if (target.tagName === 'SELECT') target.disabled = same;
+            else target.readOnly = same;
         });
     }
 
@@ -263,7 +410,8 @@
         discountInput.setCustomValidity(invalidDiscount ? 'Discount cannot be greater than the order amount.' : '');
         document.getElementById('itemCount').textContent = rows.length + (rows.length === 1 ? ' item' : ' items');
         document.getElementById('subtotalAmount').textContent = money(subtotal);
-        document.getElementById('chargesAmount').textContent = money(charges);
+        document.getElementById('shippingAmount').textContent = money(shippingCostInput.value);
+        document.getElementById('extraChargeAmount').textContent = money(extraChargeInput.value);
         document.getElementById('discountAmount').textContent = money(discount);
         document.getElementById('couponDiscountAmount').textContent = money(appliedCouponDiscount);
         document.getElementById('appliedCouponLabel').textContent = appliedCouponCode;

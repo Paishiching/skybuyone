@@ -2,6 +2,13 @@
     $navSlides = $navDeals['items'] ?? [];
     $navHasMore = $navDeals['has_more'] ?? false;
     $navWhatsapp = preg_replace('/[^0-9]/', '', (string) ($site->whatsapp_number ?? ''));
+    $frontendUser = auth('web')->user();
+    $frontendRoles = $frontendUser?->getRoleNames()->map(fn ($role) => strtolower(trim($role))) ?? collect();
+    $isFrontendCustomer = $frontendUser && (
+        $frontendRoles->isEmpty()
+            ? $frontendUser->customer()->exists()
+            : $frontendRoles->contains('customer') && $frontendRoles->every(fn ($role) => $role === 'customer')
+    );
 @endphp
 
 <nav class="eb-bottom-nav eb-mobile-only" aria-label="Mobile navigation">
@@ -56,13 +63,13 @@
         Inquiry
     </a>
 
-    @auth
-        <a href="{{ route('dashboard') }}" class="eb-bn-item {{ request()->routeIs('dashboard') ? 'active' : '' }}">
+    @if($isFrontendCustomer)
+        <a href="{{ route('customer.dashboard') }}" class="eb-bn-item {{ request()->routeIs('customer.dashboard') ? 'active' : '' }}">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg>
             Account
         </a>
     @else
-        <a href="{{ route('login') }}" class="eb-bn-item {{ request()->routeIs('login') ? 'active' : '' }}">
+        <a href="{{ route('otp.login') }}" class="eb-bn-item {{ request()->routeIs('otp.login') ? 'active' : '' }}">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg>
             Sign In
         </a>

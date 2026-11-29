@@ -27,11 +27,11 @@
 @if($cpWa || $cpMessenger || $cpEmail)
 <style>
     /* ===== Floating contact popup (cp) — only #fd6801, #2a3582, #ffffff ===== */
-    .cp-wrap{position:fixed;left:20px;bottom:44px;z-index:9990;font-family:'Poppins','Open Sans',sans-serif}
+    .cp-wrap{position:fixed;right:20px;left:auto;bottom:110px;z-index:9990;font-family:'Poppins','Open Sans',sans-serif}
     .cp-wrap *{box-sizing:border-box}
 
     /* floating button */
-    .cp-fab{position:relative;display:inline-flex;align-items:center;gap:0;height:58px;padding:0 8px;border:0;border-radius:50px;background:#fd6801;color:#ffffff;font-size:15px;font-weight:700;cursor:pointer;box-shadow:0 10px 26px rgba(253,104,1,.45);transition:transform .2s ease,box-shadow .2s ease}
+    .cp-fab{position:relative;display:inline-flex;flex-direction:row-reverse;align-items:center;gap:0;height:58px;padding:0 8px;border:0;border-radius:50px;background:#fd6801;color:#ffffff;font-size:15px;font-weight:700;cursor:pointer;box-shadow:0 10px 26px rgba(253,104,1,.45);transition:transform .2s ease,box-shadow .2s ease}
     .cp-fab:hover{transform:translateY(-3px);box-shadow:0 14px 32px rgba(253,104,1,.55)}
 
     /* icon circle: headset <-> WhatsApp fade toggle (5 second por por) */
@@ -43,7 +43,7 @@
     .cp-wrap.cp-wa-state .cp-fab-whatsapp-icon{opacity:1;transform:scale(1)}
 
     /* Keep the label in sync with the alternating icon. */
-    .cp-fab-text{white-space:nowrap;overflow:hidden;max-width:140px;padding:0 14px 0 10px;opacity:1;transition:max-width .4s ease,opacity .3s ease,padding .4s ease}
+    .cp-fab-text{white-space:nowrap;overflow:hidden;max-width:140px;padding:0 10px 0 14px;opacity:1;transition:max-width .4s ease,opacity .3s ease,padding .4s ease}
     .cp-fab-whatsapp-label{display:none}
     .cp-wrap.cp-wa-state .cp-fab-contact-label{display:none}
     .cp-wrap.cp-wa-state .cp-fab-whatsapp-label{display:inline}
@@ -53,7 +53,7 @@
     .cp-wrap.open .cp-fab:before{animation:none}
 
     /* popup card */
-    .cp-pop{position:absolute;left:0;bottom:74px;width:330px;max-width:calc(100vw - 32px);background:#ffffff;border-radius:22px;overflow:hidden;box-shadow:0 24px 60px rgba(42,53,130,.30);border:1px solid rgba(42,53,130,.12);opacity:0;visibility:hidden;transform:translateY(16px) scale(.97);transform-origin:bottom left;transition:all .25s ease}
+    .cp-pop{position:absolute;right:0;left:auto;bottom:74px;width:330px;max-width:calc(100vw - 32px);background:#ffffff;border-radius:22px;overflow:hidden;box-shadow:0 24px 60px rgba(42,53,130,.30);border:1px solid rgba(42,53,130,.12);opacity:0;visibility:hidden;transform:translateY(16px) scale(.97);transform-origin:bottom right;transition:all .25s ease}
     .cp-wrap.open .cp-pop{opacity:1;visibility:visible;transform:none}
 
     .cp-head{position:relative;background:#2a3582;color:#ffffff;padding:20px 20px 18px;border-bottom:4px solid #fd6801}
@@ -84,12 +84,12 @@
     /* mobile : bottom nav (62px) er upore.
        Label "Contact Us" 2 second por por ashe-jay (JS .cp-show class toggle kore) */
     @media(max-width:1199px){
-        .cp-wrap{left:14px;bottom:98px}
+        .cp-wrap{right:20px;left:auto;bottom:120px}
         .cp-fab{height:52px;padding:0 5px;gap:0}
         .cp-fab-ico{width:42px;height:42px;background:#ffffff;color:#2a3582;flex:0 0 42px}
         .cp-fab-text{max-width:0;overflow:hidden;opacity:0;padding:0;transition:max-width .45s ease,opacity .35s ease,padding .45s ease}
-        .cp-wrap.cp-show:not(.open) .cp-fab-text{max-width:120px;opacity:1;padding:0 14px 0 10px}
-        .cp-wrap.cp-wa-state .cp-fab-text{max-width:120px!important;opacity:1!important;padding:0 14px 0 10px!important}
+        .cp-wrap.cp-show:not(.open) .cp-fab-text{max-width:120px;opacity:1;padding:0 10px 0 14px}
+        .cp-wrap.cp-wa-state .cp-fab-text{max-width:120px!important;opacity:1!important;padding:0 10px 0 14px!important}
         .cp-pop{bottom:66px}
     }
     .cp-wrap.cp-label-hidden .cp-fab-text{max-width:0!important;opacity:0!important;padding:0!important}

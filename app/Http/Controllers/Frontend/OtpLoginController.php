@@ -31,8 +31,14 @@ class OtpLoginController extends Controller
     /** Login page (email dewar page) */
     public function showLogin()
     {
-        // Already login thakle verify lagbe na => home index
-        if (Auth::check()) {
+        // Only a customer web session should skip the customer login page.
+        // Legacy staff/admin web sessions must not block a separate customer login.
+        $websiteUser = Auth::guard('web')->user();
+        $hasCustomerIdentity = $websiteUser && (
+            $websiteUser->hasRole('customer') || $websiteUser->customer()->exists()
+        );
+
+        if ($hasCustomerIdentity && ! $this->isStaff($websiteUser)) {
             return redirect()->intended(route('homes'));
         }
 
@@ -162,7 +168,7 @@ class OtpLoginController extends Controller
 
         // remember = true => customer abar ashle verify korte hobe na
         // Do not issue a persistent remember-me cookie; logout must require verification again.
-        Auth::login($user, false);
+        Auth::guard('web')->login($user, false);
         $request->session()->regenerate();
         $request->session()->forget('otp_email');
 

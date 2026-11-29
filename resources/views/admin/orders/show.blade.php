@@ -1,10 +1,10 @@
 @extends(auth()->user()->hasRole('superadmin') ? 'layouts.superadmin.panel' : 'layouts.admin.app')
-@section('title', 'Order '.$order->order_number)
+@section('title', 'Order '.$order->formatted_reference)
 @section('panel_content')
 @php($ordersIndexRoute = auth()->user()->hasRole('superadmin') ? 'superadmin.manual-orders.index' : 'admin.orders.orders.index')
 @php($transportCreateRoute = auth()->user()->hasRole('superadmin') ? 'superadmin.delivery-transport.create' : 'admin.orders.shipments.create')
 @php($depositReceiptRoute = auth()->user()->hasRole('superadmin') ? 'superadmin.payment-deposits.receipt' : 'admin.payment-deposits.receipt')
-<div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3"><div><h3 class="mb-1">Order {{ $order->order_number }}</h3><div class="text-muted">{{ $order->created_at?->format('d M Y, g:i A') }}</div></div><div class="d-flex gap-2"><a class="btn btn-primary" href="{{ route('admin.orders.orders.invoice', $order) }}" target="_blank" rel="noopener"><i class="bx bx-printer"></i> View / Print Invoice</a><a class="btn btn-outline-secondary" href="{{ route($ordersIndexRoute) }}">Back to orders</a></div></div>
+<div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3"><div><h3 class="mb-1">Order {{ $order->formatted_reference }}</h3><div class="text-muted">{{ $order->created_at?->format('d M Y, g:i A') }}</div></div><div class="d-flex gap-2"><a class="btn btn-primary" href="{{ route('admin.orders.orders.invoice', $order) }}" target="_blank" rel="noopener"><i class="bx bx-printer"></i> View / Print Invoice</a><a class="btn btn-outline-secondary" href="{{ route($ordersIndexRoute) }}">Back to orders</a></div></div>
 <div class="card mb-3">
     <div class="card-body">
         <h5>Order items</h5>

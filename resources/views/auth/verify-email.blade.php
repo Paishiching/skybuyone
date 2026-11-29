@@ -19,7 +19,7 @@
             <a href="{{ route('profile.show') }}" class="au-link">Edit Profile</a>
         @endif
 
-        <form method="POST" action="{{ route('logout') }}">
+        <form method="POST" action="{{ route('admin.logout') }}">
             @csrf
             <button type="submit" class="au-link">Log Out</button>
         </form>

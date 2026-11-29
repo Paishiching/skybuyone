@@ -1,7 +1,40 @@
 @php
-    // Category image helper : column er naam 'image' na hole ekhane bodlan
+    // Category image helper : storage / uploads / full URL — jeta available seta use kori
     $catImg = function ($c) {
-        return !empty($c->image) ? asset('storage/' . $c->image) : null;
+        $raw = trim((string) ($c->image ?? ''));
+        if ($raw === '') {
+            return null;
+        }
+        if (preg_match('#^https?://#i', $raw)) {
+            return $raw;
+        }
+
+        // "../uploads/categories/x.webp" ba "/categories/x.webp" — normalized path
+        $normalized = preg_replace('#^(?:\.\./|/)+#', '', $raw);
+        $normalized = ltrim($normalized, '/');
+
+        $candidates = [
+            'storage/' . ltrim($raw, '/'),
+            'storage/' . $normalized,
+            $normalized,
+        ];
+        if (! str_starts_with($normalized, 'uploads/')) {
+            $candidates[] = 'uploads/' . $normalized;
+        }
+        if (! str_starts_with($normalized, 'categories/')) {
+            $candidates[] = 'uploads/categories/' . basename($normalized);
+            $candidates[] = 'storage/categories/' . basename($normalized);
+        }
+
+        foreach ($candidates as $path) {
+            $path = ltrim($path, '/');
+            $storagePath = preg_replace('#^storage/#', '', $path);
+            if (file_exists(public_path($path)) || \Illuminate\Support\Facades\Storage::disk('public')->exists($storagePath)) {
+                return asset($path);
+            }
+        }
+
+        return null; // image na pele letter fallback dekhabe
     };
 @endphp
 
