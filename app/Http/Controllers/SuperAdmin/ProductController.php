@@ -134,11 +134,16 @@ class ProductController extends Controller
         ]);
 
         $newOfferPaths = [];
+        $inlineImagePaths = [];
 
         DB::beginTransaction();
 
         try {
             $thumbnailPath = $request->file('thumbnail')->store('products/thumbnails', 'public');
+
+            // description / short_description er moddhe paste kora base64 image gulo file e convert
+            $description      = $this->extractInlineImages($validated['description'] ?? null, $inlineImagePaths);
+            $shortDescription = $this->extractInlineImages($validated['short_description'] ?? null, $inlineImagePaths);
 
             $product = Product::create([
                 'vendor_id'           => $validated['vendor_id'] ?? null,
@@ -150,11 +155,11 @@ class ProductController extends Controller
                 'sku'                 => $validated['sku'] ?? null,
                 'model_number'        => $validated['model_number'] ?? null,
                 'warranty'            => $validated['warranty'] ?? null,
-                'description'         => $validated['description'] ?? null,
+                'description'         => $description,
                 'price'               => $validated['price'],
                 'discount_price'      => $validated['discount_price'] ?? null,
                 'product_type'        => $validated['product_type'],
-                'short_description'   => $validated['short_description'] ?? null,
+                'short_description'   => $shortDescription,
                 'cost_price'          => $validated['cost_price'] ?? null,
                 'tags'                => $validated['tags'] ?? null,
                 'thumbnail'           => $thumbnailPath,
@@ -207,6 +212,9 @@ class ProductController extends Controller
                 Storage::disk('public')->delete($thumbnailPath);
             }
             foreach ($newOfferPaths as $p) {
+                Storage::disk('public')->delete($p);
+            }
+            foreach ($inlineImagePaths as $p) {
                 Storage::disk('public')->delete($p);
             }
 
@@ -330,6 +338,7 @@ class ProductController extends Controller
 
         $newOfferPaths = [];
         $pathsToDelete = [];
+        $inlineImagePaths = [];
 
         DB::beginTransaction();
 
@@ -344,6 +353,10 @@ class ProductController extends Controller
                 $thumbnailPath = $request->file('thumbnail')->store('products/thumbnails', 'public');
             }
 
+            // description / short_description er moddhe paste kora base64 image gulo file e convert
+            $descriptionHtml      = $this->extractInlineImages($validated['description'] ?? null, $inlineImagePaths);
+            $shortDescriptionHtml = $this->extractInlineImages($validated['short_description'] ?? null, $inlineImagePaths);
+
             $product->update([
                 'vendor_id'           => $validated['vendor_id'] ?? null,
                 'category_id'         => $validated['category_id'],
@@ -354,11 +367,11 @@ class ProductController extends Controller
                 'sku'                 => $validated['sku'] ?? null,
                 'model_number'        => $validated['model_number'] ?? null,
                 'warranty'            => $validated['warranty'] ?? null,
-                'description'         => $validated['description'] ?? null,
+                'description'         => $descriptionHtml,
                 'price'               => $validated['price'],
                 'discount_price'      => $validated['discount_price'] ?? null,
                 'product_type'        => $validated['product_type'],
-                'short_description'   => $validated['short_description'] ?? null,
+                'short_description'   => $shortDescriptionHtml,
                 'cost_price'          => $validated['cost_price'] ?? null,
                 'tags'                => $validated['tags'] ?? null,
                 'thumbnail'           => $thumbnailPath,
@@ -434,6 +447,12 @@ class ProductController extends Controller
             foreach ($newOfferPaths as $p) {
                 Storage::disk('public')->delete($p);
             }
+            foreach ($inlineImagePaths as $p) {
+                Storage::disk('public')->delete($p);
+            }
+            if (isset($thumbnailPath) && $thumbnailPath !== $oldThumbnail) {
+                Storage::disk('public')->delete($thumbnailPath);
+            }
 
             return back()->withInput()->with('error', 'Something went wrong: ' . $e->getMessage());
         }
@@ -487,6 +506,44 @@ class ProductController extends Controller
         }
 
         return redirect()->route('superadmin.products.index')->with('success', 'Product deleted successfully.');
+    }
+
+    /**
+     * Rich text editor e paste kora base64 image (<img src="data:image/...;base64,...">)
+     * gulo file hishebe storage/products/description e save kore, src e URL boshay.
+     * Save howa path gulo $savedPaths e jama hoy (error hole muchte).
+     */
+    private function extractInlineImages(?string $html, array &$savedPaths): ?string
+    {
+        if ($html === null || $html === '' || stripos($html, 'data:image') === false) {
+            return $html;
+        }
+
+        $allowed = ['jpeg' => 'jpg', 'jpg' => 'jpg', 'png' => 'png', 'gif' => 'gif', 'webp' => 'webp'];
+
+        return preg_replace_callback(
+            '#(<img\b[^>]*?\bsrc=)(["\'])data:image/([a-zA-Z0-9.+-]+);base64,([A-Za-z0-9+/=\s]++)\2#i',
+            function ($m) use (&$savedPaths, $allowed) {
+                $type = strtolower($m[3]);
+
+                if (! isset($allowed[$type])) {
+                    return $m[0];
+                }
+
+                $binary = base64_decode(preg_replace('/\s+/', '', $m[4]), true);
+
+                if ($binary === false || $binary === '') {
+                    return $m[0];
+                }
+
+                $path = 'products/description/' . Str::random(40) . '.' . $allowed[$type];
+                Storage::disk('public')->put($path, $binary);
+                $savedPaths[] = $path;
+
+                return $m[1] . $m[2] . asset('storage/' . $path) . $m[2];
+            },
+            $html
+        ) ?? $html;
     }
 
     /**
