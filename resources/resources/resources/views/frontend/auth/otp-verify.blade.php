@@ -111,40 +111,106 @@
                 form.requestSubmit ? form.requestSubmit() : form.submit();
             }
             // A single one-time-code field supports browser/email OTP autofill.
-            function fillCode(code) {
+            function fillCode(code, shouldSubmit) {
+                shouldSubmit = shouldSubmit !== false;
                 code = String(code || '').replace(/\D/g, '').slice(0, 6);
                 if (!code) return;
                 codeInput.value = code;
                 collect();
                 codeInput.focus();
-                if (code.length === 6) submitNow();
+                if (code.length === 6 && shouldSubmit) submitNow();
             }
 
             codeInput.addEventListener('input', function () {
                 collect();
                 if (codeInput.value.length === 6) submitNow();
             });
+            function handlePaste(text) {
+                var digits = String(text || '').replace(/\D/g, '');
+                if (!digits) return false;
+                if (digits.length === 5) {
+                    fillCode('0' + digits, true);
+                    if (typeof showToast === 'function') showToast('OTP', 'Added leading 0 and verifying.', 'success');
+                    return true;
+                }
+                var match = digits.match(/\d{6}/);
+                fillCode(match ? match[0] : digits);
+                return true;
+            }
+
             codeInput.addEventListener('paste', function (e) {
                 var text = (e.clipboardData || window.clipboardData).getData('text');
                 if (!text) return;
                 e.preventDefault();
-                fillCode(text);
+                handlePaste(text);
             });
+
+            // Gmail copy → page paste: catch it even when the input is not focused.
+            document.addEventListener('paste', function (e) {
+                if (e.target === codeInput) return;
+                var text = (e.clipboardData || window.clipboardData).getData('text');
+                if (!text) return;
+                e.preventDefault();
+                handlePaste(text);
+            });
+
+            // Fallback for the email's Copy code button. Gmail strips the email's
+            // JavaScript, so the code travels in a URL fragment (#otp=XXXXXX),
+            // which is never sent to the server. Here we copy + fill + verify.
+            function copyToClipboard(code) {
+                try {
+                    if (navigator.clipboard && navigator.clipboard.writeText) {
+                        navigator.clipboard.writeText(code).catch(function () {});
+                    }
+                    var area = document.createElement('textarea');
+                    area.value = code;
+                    area.setAttribute('readonly', '');
+                    area.style.position = 'fixed';
+                    area.style.opacity = '0';
+                    document.body.appendChild(area);
+                    area.select();
+                    document.execCommand('copy');
+                    document.body.removeChild(area);
+                } catch (e) {}
+            }
+            function applyEmailCode() {
+                var match = String(location.hash || '').match(/otp=(\d{6})/);
+                if (!match) return;
+                copyToClipboard(match[1]);
+                handlePaste(match[1]);
+                if (typeof showToast === 'function') showToast('OTP', 'Code copied and applied.', 'success');
+                history.replaceState(null, '', location.pathname + location.search);
+            }
+            applyEmailCode();
+            window.addEventListener('hashchange', applyEmailCode);
 
             // Paste code button : clipboard theke 6 digit khuje boshay
             var pasteBtn = document.getElementById('pasteOtp');
+            function pasteFailed(message) {
+                if (typeof showToast === 'function') showToast('Paste', message + ' Tap the code field, then paste.', 'error');
+                codeInput.focus();
+            }
+
             pasteBtn.addEventListener('click', function () {
                 if (!navigator.clipboard || !navigator.clipboard.readText) {
-                    if (typeof showToast === 'function') showToast('Paste', 'Long-press the code field and choose Paste.', 'error');
-                    codeInput.focus();
+                    pasteFailed('Clipboard read is not supported here.');
                     return;
                 }
-                navigator.clipboard.readText().then(function (t) {
-                    var m = String(t || '').match(/\d{6}/);
-                    if (m) { fillCode(m[0]); }
-                    else if (typeof showToast === 'function') { showToast('Paste', 'No 6-digit code found in clipboard.', 'error'); }
+
+                var reading;
+                try {
+                    reading = navigator.clipboard.readText();
+                } catch (e) {
+                    pasteFailed('Clipboard access was blocked.');
+                    return;
+                }
+
+                reading.then(function (t) {
+                    if (!handlePaste(t)) {
+                        pasteFailed('No code found in the clipboard. First tap Copy code in Gmail.');
+                    }
                 }).catch(function () {
-                    if (typeof showToast === 'function') showToast('Paste', 'Clipboard access denied. Long-press the code field and choose Paste.', 'error');
+                    pasteFailed('Clipboard access was denied.');
                 });
             });
 
@@ -159,6 +225,11 @@
 
             form.addEventListener('submit', function (e) {
                 collect();
+                // Gmail's native OTP copy can drop a leading zero. The real code
+                // is always 6 digits, so restore it before validating.
+                if (codeInput.value.length === 5) {
+                    codeInput.value = '0' + codeInput.value;
+                }
                 if (codeInput.value.length !== 6) {
                     e.preventDefault();
                     if (typeof showToast === 'function') showToast('OTP', 'Please enter the 6-digit code.', 'error');
