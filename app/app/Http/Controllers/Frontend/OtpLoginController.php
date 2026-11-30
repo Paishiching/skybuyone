@@ -59,10 +59,11 @@ class OtpLoginController extends Controller
 
         $data = $request->validate([
             'email' => ['required', 'email:rfc,dns', 'max:150'],
-            'phone' => ['nullable', 'regex:/^01[3-9]\d{8}$/'],
+            'phone' => ['required', 'regex:/^01[3-9]\d{8}$/'],
         ], [
             'email.email' => 'Please verify your email address and enter a valid email you can access.',
             'email.required' => 'Please verify your email address before continuing.',
+            'phone.required' => 'Please enter your mobile number.',
             'phone.regex' => 'Please enter a valid Bangladeshi mobile number (01XXXXXXXXX).',
         ]);
 

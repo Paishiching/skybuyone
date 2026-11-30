@@ -61,8 +61,8 @@
                     <form method="POST" action="{{ route('otp.send') }}" id="otpLoginForm" novalidate>
                         @csrf
 
-                        {{-- Phone ekhane dile account e save thake, checkout e auto boshe --}}
-                        <input type="text" name="phone" id="phoneInput" class="ebl-input" value="{{ old('phone') }}" inputmode="tel" placeholder="Enter Your Phone Number" autocomplete="tel">
+                        {{-- Mobile number mandatory; account e save hoy, checkout e auto boshe --}}
+                        <input type="text" name="phone" id="phoneInput" class="ebl-input" value="{{ old('phone') }}" inputmode="tel" placeholder="Enter Your Phone Number" autocomplete="tel" required>
                         <span class="ebl-err" id="phoneErr" style="{{ $errors->has('phone') ? '' : 'display:none' }}">{{ $errors->first('phone') }}</span>
 
                         <div class="ebl-or">and</div>
@@ -130,9 +130,15 @@
                     return;
                 }
 
-                // phone optional, kintu dile thik format hote hobe (01XXXXXXXXX / +8801XXXXXXXXX)
+                // Mobile number mandatory (01XXXXXXXXX / +8801XXXXXXXXX).
                 var p = phone.value.replace(/[\s\-]/g, '');
-                if (p !== '' && !/^(\+?88)?01[3-9]\d{8}$/.test(p)) {
+                if (p === '') {
+                    e.preventDefault();
+                    showErr('Please enter your mobile number.');
+                    phone.focus();
+                    return;
+                }
+                if (!/^(\+?88)?01[3-9]\d{8}$/.test(p)) {
                     e.preventDefault();
                     showErr('Please enter a valid Bangladeshi mobile number (01XXXXXXXXX).');
                     return;
