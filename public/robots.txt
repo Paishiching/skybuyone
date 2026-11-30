@@ -1,2 +1,25 @@
 User-agent: *
-Disallow:
+Allow: /
+
+# Private, transactional or duplicative areas.
+Disallow: /account/
+Disallow: /admin/
+Disallow: /api/
+Disallow: /cart
+Disallow: /checkout
+Disallow: /compare-index
+Disallow: /customer/
+Disallow: /login-verify
+Disallow: /orderpanel
+Disallow: /product-specs
+Disallow: /ref/
+Disallow: /register
+Disallow: /searches
+Disallow: /staff/
+Disallow: /storage/
+Disallow: /superadmin/
+Disallow: /vendor/
+Disallow: /wholesale/
+Disallow: /wishlist-index
+
+Sitemap: https://buydorbd.com/sitemap.xml

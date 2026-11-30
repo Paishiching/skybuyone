@@ -3,6 +3,7 @@
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Storage;
 use App\Http\Controllers\Frontend\HomeController;
+use App\Http\Controllers\Frontend\SitemapController;
 use App\Http\Controllers\Frontend\ProductController;
 use App\Http\Controllers\Frontend\CategoryController;
 use App\Http\Controllers\Frontend\BrandController;
@@ -32,6 +33,8 @@ use App\Http\Controllers\Frontend\PolicyController;
 use App\Http\Controllers\Frontend\ContactController;
 use App\Http\Controllers\Auth\PanelAuthController;
 use App\Http\Controllers\Auth\CustomerRegistrationController;
+
+Route::get('/sitemap.xml', [SitemapController::class, 'index'])->name('sitemap.xml');
 
 Route::get('/ref/{code}', [AffiliateController::class, 'track'])->name('affiliate.track');
 

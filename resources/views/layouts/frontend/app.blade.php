@@ -4,11 +4,27 @@
     <meta charset="utf-8" />
     <meta http-equiv="x-ua-compatible" content="ie=edge" />
 
-    <title>Buydor-@yield('title')</title>
+    @php
+        $seoTitle = trim((string) ($site->meta_title ?? ''));
+        $metaDescription = trim((string) ($site->meta_description ?? ''));
+        $canonicalUrl = url()->current();
+        $ogImageUrl = !empty($site->og_image)
+            ? asset('storage/' . $site->og_image)
+            : asset('frontend/assets/images/favicon/favicon.png');
+    @endphp
 
-    <meta name="robots" content="noindex, follow" />
+    <title>@if($seoTitle !== ''){{ $seoTitle }}@else Buydor-@yield('title')@endif</title>
+
+    <meta name="robots" content="index, follow" />
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <meta name="description" content="" />
+    <meta name="description" content="{{ $metaDescription }}" />
+    @if(!empty($site->meta_keywords))<meta name="keywords" content="{{ $site->meta_keywords }}" />@endif
+    <link rel="canonical" href="{{ $canonicalUrl }}" />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="{{ $canonicalUrl }}" />
+    <meta property="og:title" content="{{ $seoTitle !== '' ? $seoTitle : 'Buydor-' . $__env->yieldContent('title') }}" />
+    <meta property="og:description" content="{{ $metaDescription }}" />
+    <meta property="og:image" content="{{ $ogImageUrl }}" />
     <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no" />
     <!-- Phone browser address bar color -->
     <meta name="theme-color" content="#fd6801">
