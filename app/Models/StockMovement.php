@@ -13,6 +13,7 @@ class StockMovement extends Model
 
     protected $fillable = [
         'product_id',
+        'variant_id',
         'warehouse_id',
         'type',
         'quantity',

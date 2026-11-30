@@ -4,6 +4,7 @@ namespace App\Support;
 
 use App\Models\Order;
 use App\Models\Shipment;
+use App\Services\StockService;
 
 class DeliveryOrderStatusSync
 {
@@ -15,7 +16,9 @@ class DeliveryOrderStatusSync
 
         $order = Order::find($shipment->order_id);
         if ($order && $order->status !== $orderStatus) {
+            $oldStatus = (string) $order->status;
             $order->forceFill(['status' => $orderStatus])->saveQuietly();
+            app(StockService::class)->syncStatus($order->fresh(), $oldStatus, $orderStatus);
         }
 
         Shipment::where('order_id', $shipment->order_id)

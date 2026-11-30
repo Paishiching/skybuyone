@@ -24,8 +24,10 @@ class ProductController extends Controller
             ->withFragment('sec-questions');
     }
 
-    public function show(Product $product)
+    public function show(Request $request, Product $product)
     {
+        $embedPreview = $request->boolean('preview');
+
         $product->load([
             'category', 'subCategory', 'brand', 'vendor',
             'productImages', 'colorValues', 'sizeValues',
@@ -54,7 +56,7 @@ class ProductController extends Controller
             ->get();
 
         return view('frontend.products.show', compact(
-            'product', 'relatedProducts', 'sameCategoryProducts'
+            'product', 'relatedProducts', 'sameCategoryProducts', 'embedPreview'
         ));
     }
 }

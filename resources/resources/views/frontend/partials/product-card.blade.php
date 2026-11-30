@@ -32,10 +32,14 @@
         $brandName = $attrs['brand'];
     }
 
-    // stock
+    // stock : Product model er available_stock (variant + products.stock_quantity) age dekha hoy
     $stockQty = null;
-    foreach (['stock', 'stock_quantity', 'quantity', 'qty'] as $col) {
-        if (array_key_exists($col, $attrs) && $attrs[$col] !== null) { $stockQty = (int) $attrs[$col]; break; }
+    if (is_object($product) && method_exists($product, 'getAvailableStockAttribute')) {
+        $stockQty = (int) $product->available_stock;
+    } else {
+        foreach (['stock', 'stock_quantity', 'quantity', 'qty'] as $col) {
+            if (array_key_exists($col, $attrs) && $attrs[$col] !== null) { $stockQty = (int) $attrs[$col]; break; }
+        }
     }
     $inStock = $stockQty === null ? true : $stockQty > 0;
 

@@ -201,7 +201,7 @@
                             @foreach($cartItems as $item)
                                 @php
                                     $stockQty  = optional($item->productVariant)->stock_quantity
-                                        ?? $item->product->productVariants->sum('stock_quantity');
+                                        ?: (int) $item->product->available_stock;
                                     $brandName = optional($item->product->brand ?? null)->name;
 
                                     // Capacity etc. : cart item-e select kora thakle seta, na hole product-er ekmatro value

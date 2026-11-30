@@ -285,7 +285,7 @@
                                     <div class="col-md-4">
                                         <label class="form-label">Stock Quantity</label>
                                         <input type="number" min="0" name="simple_stock_quantity" class="form-control" placeholder="e.g. 50"
-                                               value="{{ old('simple_stock_quantity', $singleVariant['stock_quantity'] ?? '') }}">
+                                               value="{{ old('simple_stock_quantity', $singleVariant['stock_quantity'] ?? $product->stock_quantity ?? '') }}">
                                     </div>
                                     <div class="col-md-4">
                                         <label class="form-label">SKU (optional)</label>
@@ -491,9 +491,35 @@
                                            class="form-control @error('sponsored_video_url') is-invalid @enderror"
                                            placeholder="https://www.youtube.com/watch?v=xxxxxxxxxxx"
                                            value="{{ old('sponsored_video_url', $product->sponsored_video_url) }}">
-                                    <small class="text-muted">YouTube / Vimeo link, ba direct .mp4 link</small>
+                                    <small class="text-muted">YouTube / Vimeo link, ba direct video link (mp4/webm/ogg/mov)</small>
                                     @error('sponsored_video_url') <div class="invalid-feedback d-block">{{ $message }}</div> @enderror
                                 </div>
+
+                                <div class="mb-3">
+                                    <label for="sponsored_video_file" class="form-label">Upload Video File</label>
+                                    <input type="file" name="sponsored_video_file" id="sponsored_video_file"
+                                           accept="video/mp4,video/webm,video/ogg,video/quicktime"
+                                           class="form-control @error('sponsored_video_file') is-invalid @enderror">
+                                    <small class="text-muted">Chai korle file upload korte parben. Link ar file duto-i dile uploaded file priority pabe. Max 20 MB.</small>
+                                    @error('sponsored_video_file') <div class="invalid-feedback d-block">{{ $message }}</div> @enderror
+                                </div>
+
+                                @if ($product->isUploadedSponsoredVideo())
+                                    <div class="mb-3">
+                                        <label class="form-label fw-semibold">Current Uploaded Video</label>
+                                        <div>
+                                            <video src="{{ $product->sponsoredVideoSrc() }}" controls preload="metadata"
+                                                   style="max-width:100%;max-height:260px;border-radius:8px;background:#000;"></video>
+                                        </div>
+                                        <div class="form-check mt-2">
+                                            <input class="form-check-input" type="checkbox" name="remove_sponsored_video"
+                                                   id="remove_sponsored_video" value="1">
+                                            <label class="form-check-label small text-danger" for="remove_sponsored_video">
+                                                Remove uploaded video
+                                            </label>
+                                        </div>
+                                    </div>
+                                @endif
 
                                 @if ($product->offerImages->count())
                                     <div class="mb-3">
@@ -647,6 +673,8 @@
                                 </div>
                             </div>
                             <!-- /Pricing -->
+
+                            @include('components.product-delivery-fields')
 
                             <!-- Status -->
                             <div class="card border-0 shadow-sm">

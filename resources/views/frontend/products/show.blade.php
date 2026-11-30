@@ -16,8 +16,8 @@
             ->merge($product->productImages->map(fn ($img) => asset('storage/' . $img->image_path)))
             ->values();
 
-        // stock + price
-        $stockQty  = (int) $product->productVariants->sum('stock_quantity');
+        // stock + price (product.stock_quantity fallback including hole)
+        $stockQty  = (int) $product->available_stock;
         $inStock   = $stockQty > 0;
         $onSale    = (bool) $product->is_on_sale;
         $unitPrice = $onSale ? $product->discount_price : $product->price;
@@ -116,12 +116,16 @@
         $sponsoredUrl = trim((string) ($product->sponsored_video_url ?? ''));
 
         if ($sponsoredUrl !== '') {
-            if (preg_match('~(?:youtube\.com/(?:watch\?(?:.*&)?v=|embed/|shorts/)|youtu\.be/)([A-Za-z0-9_-]{11})~', $sponsoredUrl, $m)) {
-                $slides[] = ['type' => 'embed', 'src' => 'https://www.youtube.com/embed/' . $m[1] . '?rel=0'];
-            } elseif (preg_match('~vimeo\.com/(\d+)~', $sponsoredUrl, $m)) {
-                $slides[] = ['type' => 'embed', 'src' => 'https://player.vimeo.com/video/' . $m[1]];
-            } elseif (preg_match('~^https?://.+\.(mp4|webm)(\?.*)?$~i', $sponsoredUrl)) {
-                $slides[] = ['type' => 'file', 'src' => $sponsoredUrl];
+            if ($product->isUploadedSponsoredVideo()) {
+                $slides[] = ['type' => 'file', 'src' => $product->sponsoredVideoSrc()];
+            } elseif (preg_match('~^https?://~i', $sponsoredUrl)) {
+                if (preg_match('~(?:youtube\.com/(?:watch\?(?:.*&)?v=|embed/|shorts/)|youtu\.be/)([A-Za-z0-9_-]{11})~', $sponsoredUrl, $m)) {
+                    $slides[] = ['type' => 'embed', 'src' => 'https://www.youtube.com/embed/' . $m[1] . '?rel=0'];
+                } elseif (preg_match('~vimeo\.com/(\d+)~', $sponsoredUrl, $m)) {
+                    $slides[] = ['type' => 'embed', 'src' => 'https://player.vimeo.com/video/' . $m[1]];
+                } elseif (preg_match('~^https?://.+\.(mp4|webm|ogg|mov|m4v)(\?.*)?$~i', $sponsoredUrl)) {
+                    $slides[] = ['type' => 'file', 'src' => $sponsoredUrl];
+                }
             }
         }
 

@@ -15,7 +15,11 @@
 
     <title>@if($seoTitle !== ''){{ $seoTitle }}@else Buydor-@yield('title')@endif</title>
 
-    <meta name="robots" content="index, follow" />
+    @if($embedPreview ?? false)
+        <meta name="robots" content="noindex, nofollow" />
+    @else
+        <meta name="robots" content="index, follow" />
+    @endif
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <meta name="description" content="{{ $metaDescription }}" />
     @if(!empty($site->meta_keywords))<meta name="keywords" content="{{ $site->meta_keywords }}" />@endif
@@ -61,30 +65,34 @@
 
 <body class="{{ request()->routeIs('products.details') ? 'is-product-detail' : '' }}">
 
-<!-- Header Section Start From Here -->
-@include('layouts.frontend.header')
-<!-- Header Section End Here -->
+@unless($embedPreview ?? false)
+    <!-- Header Section Start From Here -->
+    @include('layouts.frontend.header')
+    <!-- Header Section End Here -->
 
-<!-- Mobile Header Section Start -->
-@include('layouts.frontend.mobile-header')
-<!-- Mobile Header Section End -->
+    <!-- Mobile Header Section Start -->
+    @include('layouts.frontend.mobile-header')
+    <!-- Mobile Header Section End -->
 
-@include('layouts.frontend.mobile-offCanvas')
-<div class="offcanvas-overlay"></div>
+    @include('layouts.frontend.mobile-offCanvas')
+    <div class="offcanvas-overlay"></div>
+@endunless
 
 
 <!-- content home area start -->
 @yield('content')
 <!-- content home area end -->
 
-<!-- Footer Area Start -->
-@include('layouts.frontend.footer')
-<!-- Footer Area End -->
+@unless($embedPreview ?? false)
+    <!-- Footer Area Start -->
+    @include('layouts.frontend.footer')
+    <!-- Footer Area End -->
 
-<!-- Mobile Bottom Navigation -->
-@include('layouts.frontend.mobile-bottom-nav')
-<!-- Floating Contact Popup -->
-@include('frontend.partials.contact-popup')
+    <!-- Mobile Bottom Navigation -->
+    @include('layouts.frontend.mobile-bottom-nav')
+    <!-- Floating Contact Popup -->
+    @include('frontend.partials.contact-popup')
+@endunless
 
 <!-- Modal -->
 <div class="modal fade" id="exampleModal" tabindex="-1" role="dialog">

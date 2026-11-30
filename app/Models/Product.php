@@ -30,6 +30,7 @@ class Product extends Model
         'discount_price',
         'cost_price',
         'tags',
+        'stock_quantity',
         'product_type',
         'thumbnail',
         'sponsored_video_url',
@@ -95,9 +96,29 @@ class Product extends Model
 
     public function scopeInStock($query)
     {
-        return $query->whereHas('inventories', function ($q) {
-            $q->where('quantity', '>', 0);
+        return $query->where(function ($q) {
+            $q->where('stock_quantity', '>', 0)
+                ->orWhereHas('productVariants', function ($variantQuery) {
+                    $variantQuery->where('stock_quantity', '>', 0);
+                });
         });
+    }
+
+    /**
+     * Single source of truth for "how many can the customer buy?".
+     * Older products keep stock only in products.stock_quantity, newer ones
+     * keep it in product_variants.stock_quantity. Take the higher value so a
+     * product with stock never shows as Out of Stock.
+     */
+    public function getAvailableStockAttribute(): int
+    {
+        $variantStock = $this->relationLoaded('productVariants')
+            ? (int) $this->productVariants->sum('stock_quantity')
+            : (int) $this->productVariants()->sum('stock_quantity');
+
+        $productStock = (int) ($this->stock_quantity ?? 0);
+
+        return max(0, $variantStock, $productStock);
     }
 
     /*
@@ -351,5 +372,27 @@ class Product extends Model
     public function productEmiPlans()
     {
         return $this->hasMany(ProductEmiPlan::class)->orderBy('sort_order')->orderBy('tenure_months');
+    }
+
+    public function isUploadedSponsoredVideo(): bool
+    {
+        $value = trim((string) ($this->sponsored_video_url ?? ''));
+
+        return $value !== ''
+            && ! preg_match('~^https?://~i', $value)
+            && preg_match('~\.(mp4|m4v|webm|ogg|mov)(\?.*)?$~i', $value);
+    }
+
+    public function sponsoredVideoSrc(): ?string
+    {
+        $value = trim((string) ($this->sponsored_video_url ?? ''));
+
+        if ($value === '') {
+            return null;
+        }
+
+        return preg_match('~^https?://~i', $value)
+            ? $value
+            : asset('storage/' . $value);
     }
 }

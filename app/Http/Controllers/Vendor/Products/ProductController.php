@@ -10,6 +10,7 @@ use App\Models\Product;
 use App\Models\ProductAttribute;
 use App\Models\ProductImage;
 use App\Models\Vendor;
+use App\Services\ProductDeliveryRateService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
@@ -67,6 +68,7 @@ class ProductController extends Controller
                 'discount_price'    => $validated['discount_price'] ?? null,
                 'cost_price'        => $validated['cost_price'] ?? null,
                 'tags'              => $validated['tags'] ?? null,
+                'stock_quantity'    => (int) ($validated['simple_stock_quantity'] ?? 0),
                 'product_type'      => 'vendor',
                 'thumbnail'         => $thumbnailPath,
                 'status'            => 'pending',              // admin approve korle published hobe
@@ -101,6 +103,14 @@ class ProductController extends Controller
                 ]);
             }
 
+            if ($product->productVariants()->exists() || $request->filled('simple_stock_quantity')) {
+                $product->forceFill([
+                    'stock_quantity' => (int) $product->productVariants()->sum('stock_quantity'),
+                ])->saveQuietly();
+            }
+
+            app(ProductDeliveryRateService::class)->sync($product, $validated);
+
             DB::commit();
         } catch (\Throwable $e) {
             DB::rollBack();
@@ -129,7 +139,11 @@ class ProductController extends Controller
 
         $subCategories = Category::where('parent_id', $product->category_id)->get(['id', 'name']);
 
-        return view('vendor.products.edit', $this->formData() + compact('product', 'subCategories'));
+        return view('vendor.products.edit', array_merge(
+            $this->formData(),
+            compact('product', 'subCategories'),
+            ['delivery' => app(ProductDeliveryRateService::class)->valuesFor($product)]
+        ));
     }
 
     public function update(Request $request, $id)
@@ -171,6 +185,7 @@ class ProductController extends Controller
                 'discount_price'    => $validated['discount_price'] ?? null,
                 'cost_price'        => $validated['cost_price'] ?? null,
                 'tags'              => $validated['tags'] ?? null,
+                'stock_quantity'    => (int) ($validated['simple_stock_quantity'] ?? 0),
                 'thumbnail'         => $thumbnailPath,
                 'status'            => 'pending',   // edit korle abar admin approval lagbe
             ]);
@@ -210,6 +225,14 @@ class ProductController extends Controller
                     ]);
                 }
             }
+
+            if ($product->productVariants()->exists() || $request->filled('simple_stock_quantity')) {
+                $product->forceFill([
+                    'stock_quantity' => (int) $product->productVariants()->sum('stock_quantity'),
+                ])->saveQuietly();
+            }
+
+            app(ProductDeliveryRateService::class)->sync($product, $validated);
 
             DB::commit();
         } catch (\Throwable $e) {
@@ -283,11 +306,16 @@ class ProductController extends Controller
 
     private function formData(): array
     {
+        $deliveryService = app(ProductDeliveryRateService::class);
+
         return [
-            'categories' => Category::whereNull('parent_id')->where('status', 1)->get(['id', 'name']),
-            'brands'     => Brand::where('status', 1)->get(['id', 'name']),
-            'colors'     => Attribute::where('name', 'Color')->first()?->attributeValues()->get(['id', 'value']) ?? collect(),
-            'sizes'      => Attribute::where('name', 'Size')->first()?->attributeValues()->get(['id', 'value']) ?? collect(),
+            'categories'        => Category::whereNull('parent_id')->where('status', 1)->get(['id', 'name']),
+            'brands'            => Brand::where('status', 1)->get(['id', 'name']),
+            'colors'            => Attribute::where('name', 'Color')->first()?->attributeValues()->get(['id', 'value']) ?? collect(),
+            'sizes'             => Attribute::where('name', 'Size')->first()?->attributeValues()->get(['id', 'value']) ?? collect(),
+            'zones'             => $deliveryService->zoneOptions(),
+            'deliveryTemplates' => $deliveryService->templateOptions(),
+            'delivery'          => $deliveryService->defaults(),
         ];
     }
 
@@ -323,6 +351,11 @@ class ProductController extends Controller
             'variants.*.price'          => ['required_with:variants', 'numeric', 'min:0'],
             'variants.*.stock_quantity' => ['required_with:variants', 'integer', 'min:0'],
             'variants.*.sku'            => ['nullable', 'string', 'max:100'],
+            'delivery_rate_template_id' => ['nullable', 'exists:shipping_rates,id'],
+            'delivery_inside_zone_id'   => ['nullable', 'exists:shipping_zones,id'],
+            'delivery_outside_zone_id'  => ['nullable', 'exists:shipping_zones,id'],
+            'delivery_inside_rate'      => ['nullable', 'numeric', 'min:0'],
+            'delivery_outside_rate'     => ['nullable', 'numeric', 'min:0'],
         ];
     }
 

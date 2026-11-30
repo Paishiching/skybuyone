@@ -268,11 +268,12 @@ class CartService
             return [(float) $variant->price, (int) $variant->stock_quantity];
         }
 
-        // variant না দেওয়া থাকলে — product-এর is_on_sale অনুযায়ী price, আর সব variant stock যোগফল
+        // variant না দেওয়া থাকলে — product-এর is_on_sale অনুযায়ী price,
+        // আর stock Product::available_stock (variant + products.stock_quantity) থেকে নেব।
         $unitPrice = $product->is_on_sale ? $product->discount_price : $product->price;
-        $stock = $product->productVariants()->sum('stock_quantity');
+        $stock = (int) $product->available_stock;
 
-        return [(float) $unitPrice, (int) $stock];
+        return [(float) $unitPrice, $stock];
     }
 
     /**

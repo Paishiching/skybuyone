@@ -4,11 +4,31 @@
     <meta charset="utf-8" />
     <meta http-equiv="x-ua-compatible" content="ie=edge" />
 
-    <title>MarketPlace–@yield('title')</title>
+    @php
+        $seoTitle = trim((string) ($site->meta_title ?? ''));
+        $metaDescription = trim((string) ($site->meta_description ?? ''));
+        $canonicalUrl = url()->current();
+        $ogImageUrl = !empty($site->og_image)
+            ? asset('storage/' . $site->og_image)
+            : asset('frontend/assets/images/favicon/favicon.png');
+    @endphp
 
-    <meta name="robots" content="noindex, follow" />
+    <title>@if($seoTitle !== ''){{ $seoTitle }}@else Buydor-@yield('title')@endif</title>
+
+    @if($embedPreview ?? false)
+        <meta name="robots" content="noindex, nofollow" />
+    @else
+        <meta name="robots" content="index, follow" />
+    @endif
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <meta name="description" content="" />
+    <meta name="description" content="{{ $metaDescription }}" />
+    @if(!empty($site->meta_keywords))<meta name="keywords" content="{{ $site->meta_keywords }}" />@endif
+    <link rel="canonical" href="{{ $canonicalUrl }}" />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="{{ $canonicalUrl }}" />
+    <meta property="og:title" content="{{ $seoTitle !== '' ? $seoTitle : 'Buydor-' . $__env->yieldContent('title') }}" />
+    <meta property="og:description" content="{{ $metaDescription }}" />
+    <meta property="og:image" content="{{ $ogImageUrl }}" />
     <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no" />
     <!-- Phone browser address bar color -->
     <meta name="theme-color" content="#fd6801">
@@ -31,7 +51,7 @@
     <link rel="stylesheet" href="{{asset('/')}}frontend/assets/css/plugins/plugins.min.css" />
     <link rel="stylesheet" href="{{asset('/')}}frontend/assets/css/style.min.css">
     <!-- EB Theme (navy + orange, electronicsbangladesh style) - must load AFTER style.min.css -->
-    <link rel="stylesheet" href="{{asset('/')}}frontend/assets/css/eb-theme.css?v=6">
+    <link rel="stylesheet" href="{{asset('/')}}frontend/assets/css/eb-theme.css?v=9">
     <link rel="stylesheet" href="{{ asset('css/responsive-overrides.css') }}?v=1">
     @stack('styles')
     <style>
@@ -45,30 +65,34 @@
 
 <body class="{{ request()->routeIs('products.details') ? 'is-product-detail' : '' }}">
 
-<!-- Header Section Start From Here -->
-@include('layouts.frontend.header')
-<!-- Header Section End Here -->
+@unless($embedPreview ?? false)
+    <!-- Header Section Start From Here -->
+    @include('layouts.frontend.header')
+    <!-- Header Section End Here -->
 
-<!-- Mobile Header Section Start -->
-@include('layouts.frontend.mobile-header')
-<!-- Mobile Header Section End -->
+    <!-- Mobile Header Section Start -->
+    @include('layouts.frontend.mobile-header')
+    <!-- Mobile Header Section End -->
 
-@include('layouts.frontend.mobile-offCanvas')
-<div class="offcanvas-overlay"></div>
+    @include('layouts.frontend.mobile-offCanvas')
+    <div class="offcanvas-overlay"></div>
+@endunless
 
 
 <!-- content home area start -->
 @yield('content')
 <!-- content home area end -->
 
-<!-- Footer Area Start -->
-@include('layouts.frontend.footer')
-<!-- Footer Area End -->
+@unless($embedPreview ?? false)
+    <!-- Footer Area Start -->
+    @include('layouts.frontend.footer')
+    <!-- Footer Area End -->
 
-<!-- Mobile Bottom Navigation -->
-@include('layouts.frontend.mobile-bottom-nav')
-<!-- Floating Contact Popup -->
-@include('frontend.partials.contact-popup')
+    <!-- Mobile Bottom Navigation -->
+    @include('layouts.frontend.mobile-bottom-nav')
+    <!-- Floating Contact Popup -->
+    @include('frontend.partials.contact-popup')
+@endunless
 
 <!-- Modal -->
 <div class="modal fade" id="exampleModal" tabindex="-1" role="dialog">

@@ -16,8 +16,8 @@
             ->merge($product->productImages->map(fn ($img) => asset('storage/' . $img->image_path)))
             ->values();
 
-        // stock + price
-        $stockQty  = (int) $product->productVariants->sum('stock_quantity');
+        // stock + price (product.stock_quantity fallback including hole)
+        $stockQty  = (int) $product->available_stock;
         $inStock   = $stockQty > 0;
         $onSale    = (bool) $product->is_on_sale;
         $unitPrice = $onSale ? $product->discount_price : $product->price;
@@ -116,12 +116,16 @@
         $sponsoredUrl = trim((string) ($product->sponsored_video_url ?? ''));
 
         if ($sponsoredUrl !== '') {
-            if (preg_match('~(?:youtube\.com/(?:watch\?(?:.*&)?v=|embed/|shorts/)|youtu\.be/)([A-Za-z0-9_-]{11})~', $sponsoredUrl, $m)) {
-                $slides[] = ['type' => 'embed', 'src' => 'https://www.youtube.com/embed/' . $m[1] . '?rel=0'];
-            } elseif (preg_match('~vimeo\.com/(\d+)~', $sponsoredUrl, $m)) {
-                $slides[] = ['type' => 'embed', 'src' => 'https://player.vimeo.com/video/' . $m[1]];
-            } elseif (preg_match('~^https?://.+\.(mp4|webm)(\?.*)?$~i', $sponsoredUrl)) {
-                $slides[] = ['type' => 'file', 'src' => $sponsoredUrl];
+            if ($product->isUploadedSponsoredVideo()) {
+                $slides[] = ['type' => 'file', 'src' => $product->sponsoredVideoSrc()];
+            } elseif (preg_match('~^https?://~i', $sponsoredUrl)) {
+                if (preg_match('~(?:youtube\.com/(?:watch\?(?:.*&)?v=|embed/|shorts/)|youtu\.be/)([A-Za-z0-9_-]{11})~', $sponsoredUrl, $m)) {
+                    $slides[] = ['type' => 'embed', 'src' => 'https://www.youtube.com/embed/' . $m[1] . '?rel=0'];
+                } elseif (preg_match('~vimeo\.com/(\d+)~', $sponsoredUrl, $m)) {
+                    $slides[] = ['type' => 'embed', 'src' => 'https://player.vimeo.com/video/' . $m[1]];
+                } elseif (preg_match('~^https?://.+\.(mp4|webm|ogg|mov|m4v)(\?.*)?$~i', $sponsoredUrl)) {
+                    $slides[] = ['type' => 'file', 'src' => $sponsoredUrl];
+                }
             }
         }
 
@@ -385,7 +389,7 @@
                         @if($hasSponsored)
                             <a class="pd-tab-sponsored" href="#sec-sponsored">
                                 <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4 6.1 20.5l1.2-6.5L2.5 9.4l6.6-.9z"/></svg>
-                                Socket
+                                Showcase
                             </a>
                         @endif
                         <a class="active" href="#sec-spec">Specification</a>
@@ -396,7 +400,7 @@
 
                     @if($hasSponsored)
                         <section class="pd-card pd-section" id="sec-sponsored">
-                            <h3 class="pd-h">Socket</h3>
+                            <h3 class="pd-h">Showcase</h3>
                             <div class="pd-sponsored-list">
                                 @foreach($videoSlides as $s)
                                     <article class="pd-sponsored-item">

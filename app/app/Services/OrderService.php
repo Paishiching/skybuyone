@@ -15,6 +15,8 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Str;
 use Exception;
 
+use App\Services\StockService;
+
 class OrderService
 {
     protected CartService $cartService;
@@ -140,6 +142,10 @@ class OrderService
 
             // ---- ৬. Vendor অনুযায়ী ভাগ করা ----
             $order->load('orderItems');
+
+            // Stock immediately reserve korun: 50 thakle 2 ta order korle 48 dekhabe.
+            app(StockService::class)->apply($order);
+
             $order->orderItems->groupBy('vendor_id')->each(function ($items, $vendorId) use ($order) {
                 if (! $vendorId) {
                     return;

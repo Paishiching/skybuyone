@@ -6,6 +6,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use App\Support\DeliveryOrderStatusSync;
+use App\Services\StockService;
 
 class Order extends Model
 {
@@ -21,7 +22,9 @@ class Order extends Model
 
         static::updated(function (Order $order) {
             if ($order->wasChanged('status')) {
+                $oldStatus = (string) $order->getOriginal('status');
                 DeliveryOrderStatusSync::syncFromOrder($order);
+                app(StockService::class)->syncStatus($order, $oldStatus, (string) $order->status);
             }
         });
     }

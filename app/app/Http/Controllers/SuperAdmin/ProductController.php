@@ -11,6 +11,7 @@ use App\Models\Product;
 use App\Models\ProductAttribute;
 use App\Models\ProductImage;
 use App\Models\Vendor;
+use App\Services\ProductDeliveryRateService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
@@ -65,9 +66,15 @@ class ProductController extends Controller
 
         $otherAttributes = $this->otherAttributes();
 
+        $deliveryService = app(ProductDeliveryRateService::class);
+
         return view('superadmin.products.create', compact(
             'categories', 'brands', 'vendors', 'colors', 'sizes', 'otherAttributes'
-        ));
+        ) + [
+            'zones'            => $deliveryService->zoneOptions(),
+            'deliveryTemplates' => $deliveryService->templateOptions(),
+            'delivery'         => $deliveryService->defaults(),
+        ]);
     }
 
     public function store(Request $request)
@@ -121,6 +128,7 @@ class ProductController extends Controller
             'specifications.*.name'      => ['nullable', 'string', 'max:255'],
             'specifications.*.value'     => ['nullable', 'string', 'max:2000'],
             'sponsored_video_url'        => ['nullable', 'url', 'max:500'],
+            'sponsored_video_file'       => ['nullable', 'file', 'mimes:mp4,m4v,webm,ogg,mov', 'max:20480'],
             'offer_images'               => ['nullable', 'array', 'max:5'],
             'offer_images.*'             => ['image', 'max:2048'],
             'offer_descriptions'         => ['nullable', 'array', 'max:5'],
@@ -130,14 +138,24 @@ class ProductController extends Controller
             'emi_plans.*.tenure_months'  => ['required', 'integer', 'min:1', 'max:120'],
             'emi_plans.*.fee_percentage' => ['required', 'numeric', 'min:0', 'max:100'],
             'emi_plans.*.is_active'      => ['nullable', 'boolean'],
+            'delivery_rate_template_id'  => ['nullable', 'exists:shipping_rates,id'],
+            'delivery_inside_zone_id'    => ['nullable', 'exists:shipping_zones,id'],
+            'delivery_outside_zone_id'   => ['nullable', 'exists:shipping_zones,id'],
+            'delivery_inside_rate'       => ['nullable', 'numeric', 'min:0'],
+            'delivery_outside_rate'      => ['nullable', 'numeric', 'min:0'],
         ]);
 
         $newOfferPaths = [];
+        $newVideoPath = null;
 
         DB::beginTransaction();
 
         try {
             $thumbnailPath = $request->file('thumbnail')->store('products/thumbnails', 'public');
+
+            if ($request->hasFile('sponsored_video_file')) {
+                $newVideoPath = $request->file('sponsored_video_file')->store('products/videos', 'public');
+            }
 
             $product = Product::create([
                 'vendor_id'           => $validated['vendor_id'] ?? null,
@@ -156,8 +174,9 @@ class ProductController extends Controller
                 'short_description'   => $validated['short_description'] ?? null,
                 'cost_price'          => $validated['cost_price'] ?? null,
                 'tags'                => $validated['tags'] ?? null,
+                'stock_quantity'      => (int) ($validated['simple_stock_quantity'] ?? 0),
                 'thumbnail'           => $thumbnailPath,
-                'sponsored_video_url' => $validated['sponsored_video_url'] ?? null,
+                'sponsored_video_url' => $newVideoPath ?: ($validated['sponsored_video_url'] ?? null),
                 'status'              => $validated['status'],
                 'is_new'              => $request->boolean('is_new'),
                 'is_featured'         => $request->boolean('is_featured'),
@@ -198,12 +217,25 @@ class ProductController extends Controller
                 ]);
             }
 
+            // products.stock_quantity-oh variant stock er sathe sync rakhe.
+            // Simple edit-e kono input na hole purano product-level stock rakhe rakhun.
+            if ($product->productVariants()->exists() || $request->filled('simple_stock_quantity')) {
+                $product->forceFill([
+                    'stock_quantity' => (int) $product->productVariants()->sum('stock_quantity'),
+                ])->saveQuietly();
+            }
+
+            app(ProductDeliveryRateService::class)->sync($product, $validated);
+
             DB::commit();
         } catch (\Throwable $e) {
             DB::rollBack();
 
             if (isset($thumbnailPath)) {
                 Storage::disk('public')->delete($thumbnailPath);
+            }
+            if ($newVideoPath) {
+                Storage::disk('public')->delete($newVideoPath);
             }
             foreach ($newOfferPaths as $p) {
                 Storage::disk('public')->delete($p);
@@ -243,10 +275,16 @@ class ProductController extends Controller
             ->map(fn ($id) => (int) $id)
             ->all();
 
+        $deliveryService = app(ProductDeliveryRateService::class);
+
         return view('superadmin.products.edit', compact(
             'product', 'categories', 'subCategories', 'brands', 'vendors', 'colors', 'sizes',
             'otherAttributes', 'selectedOtherValueIds'
-        ));
+        ) + [
+            'zones'            => $deliveryService->zoneOptions(),
+            'deliveryTemplates' => $deliveryService->templateOptions(),
+            'delivery'         => $deliveryService->valuesFor($product),
+        ]);
     }
 
     public function update(Request $request, Product $product)
@@ -301,10 +339,12 @@ class ProductController extends Controller
             'specifications.*.name'      => ['nullable', 'string', 'max:255'],
             'specifications.*.value'     => ['nullable', 'string', 'max:2000'],
             'sponsored_video_url'        => ['nullable', 'url', 'max:500'],
+            'sponsored_video_file'       => ['nullable', 'file', 'mimes:mp4,m4v,webm,ogg,mov', 'max:20480'],
             'offer_images'               => ['nullable', 'array', 'max:5'],
             'offer_images.*'             => ['image', 'max:2048'],
             'offer_descriptions'         => ['nullable', 'array', 'max:5'],
             'offer_descriptions.*'       => ['nullable', 'string', 'max:1000'],
+            'remove_sponsored_video'     => ['nullable', 'boolean'],
             'existing_offer_descriptions'   => ['nullable', 'array'],
             'existing_offer_descriptions.*' => ['nullable', 'string', 'max:1000'],
             'remove_offer_images'        => ['nullable', 'array'],
@@ -314,6 +354,11 @@ class ProductController extends Controller
             'emi_plans.*.tenure_months'  => ['required', 'integer', 'min:1', 'max:120'],
             'emi_plans.*.fee_percentage' => ['required', 'numeric', 'min:0', 'max:100'],
             'emi_plans.*.is_active'      => ['nullable', 'boolean'],
+            'delivery_rate_template_id'  => ['nullable', 'exists:shipping_rates,id'],
+            'delivery_inside_zone_id'    => ['nullable', 'exists:shipping_zones,id'],
+            'delivery_outside_zone_id'   => ['nullable', 'exists:shipping_zones,id'],
+            'delivery_inside_rate'       => ['nullable', 'numeric', 'min:0'],
+            'delivery_outside_rate'      => ['nullable', 'numeric', 'min:0'],
         ]);
 
         // Offer image : moot 5 tar beshi rakha jabe na (ager thaka - remove kora + notun)
@@ -329,6 +374,27 @@ class ProductController extends Controller
 
         $newOfferPaths = [];
         $pathsToDelete = [];
+        $newVideoPath = null;
+
+        $oldVideoPath = $product->isUploadedSponsoredVideo()
+            ? $product->sponsored_video_url
+            : null;
+        $sponsoredVideoValue = $validated['sponsored_video_url'] ?? null;
+
+        if ($request->hasFile('sponsored_video_file')) {
+            $newVideoPath = $request->file('sponsored_video_file')->store('products/videos', 'public');
+            $sponsoredVideoValue = $newVideoPath;
+            if ($oldVideoPath) {
+                $pathsToDelete[] = $oldVideoPath;
+            }
+        } elseif ($request->boolean('remove_sponsored_video')) {
+            if ($oldVideoPath) {
+                $pathsToDelete[] = $oldVideoPath;
+            }
+            $sponsoredVideoValue = null;
+        } elseif ($sponsoredVideoValue === null && $oldVideoPath) {
+            $sponsoredVideoValue = $oldVideoPath;
+        }
 
         DB::beginTransaction();
 
@@ -360,8 +426,9 @@ class ProductController extends Controller
                 'short_description'   => $validated['short_description'] ?? null,
                 'cost_price'          => $validated['cost_price'] ?? null,
                 'tags'                => $validated['tags'] ?? null,
+                'stock_quantity'      => (int) ($validated['simple_stock_quantity'] ?? 0),
                 'thumbnail'           => $thumbnailPath,
-                'sponsored_video_url' => $validated['sponsored_video_url'] ?? null,
+                'sponsored_video_url' => $sponsoredVideoValue,
                 'status'              => $validated['status'],
                 'is_new'              => $request->boolean('is_new'),
                 'is_featured'         => $request->boolean('is_featured'),
@@ -421,6 +488,16 @@ class ProductController extends Controller
                 }
             }
 
+            // products.stock_quantity-oh variant stock er sathe sync rakhe.
+            // Simple edit-e kono input na hole purano product-level stock rakhe rakhun.
+            if ($product->productVariants()->exists() || $request->filled('simple_stock_quantity')) {
+                $product->forceFill([
+                    'stock_quantity' => (int) $product->productVariants()->sum('stock_quantity'),
+                ])->saveQuietly();
+            }
+
+            app(ProductDeliveryRateService::class)->sync($product, $validated);
+
             DB::commit();
 
             // commit hoyar por purano file gulo muche felo
@@ -430,6 +507,9 @@ class ProductController extends Controller
         } catch (\Throwable $e) {
             DB::rollBack();
 
+            if ($newVideoPath) {
+                Storage::disk('public')->delete($newVideoPath);
+            }
             foreach ($newOfferPaths as $p) {
                 Storage::disk('public')->delete($p);
             }
@@ -466,6 +546,10 @@ class ProductController extends Controller
         try {
             if ($product->thumbnail) {
                 Storage::disk('public')->delete($product->thumbnail);
+            }
+
+            if ($product->isUploadedSponsoredVideo()) {
+                Storage::disk('public')->delete($product->sponsored_video_url);
             }
 
             foreach ($product->productImages as $image) {

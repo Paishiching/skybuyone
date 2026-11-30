@@ -364,13 +364,13 @@
                             </div>
                         </div>
 
-                                                <!-- Sponsored / Offers -->
+                                                <!-- Showcase -->
                         <div class="card border-0 shadow-sm" id="sponsoredCard">
                             <div class="card-body p-4">
                                 <h5 class="card-title d-flex align-items-center gap-2">
-                                    <i class="bx bx-gift text-primary"></i> Sponsored / Offers
+                                    <i class="bx bx-gift text-primary"></i> Showcase
                                 </h5>
-                                <p class="text-muted small mb-3">Product page-er "Sponsored" button-e click korle video ba offer image dekhabe. Duto-i optional.</p>
+                                <p class="text-muted small mb-3">Product page-er "Showcase" button-e click korle video ba offer image dekhabe. Duto-i optional.</p>
                                 <hr/>
 
                                 <div class="mb-3">
@@ -379,8 +379,17 @@
                                            class="form-control @error('sponsored_video_url') is-invalid @enderror"
                                            placeholder="https://www.youtube.com/watch?v=xxxxxxxxxxx"
                                            value="{{ old('sponsored_video_url') }}">
-                                    <small class="text-muted">YouTube / Vimeo link, ba direct .mp4 link</small>
+                                    <small class="text-muted">YouTube / Vimeo link, ba direct video link (mp4/webm/ogg/mov)</small>
                                     @error('sponsored_video_url') <div class="invalid-feedback d-block">{{ $message }}</div> @enderror
+                                </div>
+
+                                <div class="mb-3">
+                                    <label for="sponsored_video_file" class="form-label">Upload Video File</label>
+                                    <input type="file" name="sponsored_video_file" id="sponsored_video_file"
+                                           accept="video/mp4,video/webm,video/ogg,video/quicktime"
+                                           class="form-control @error('sponsored_video_file') is-invalid @enderror">
+                                    <small class="text-muted">Chai korle file upload korte parben. Link ar file duto-i dile uploaded file priority pabe. Max 20 MB.</small>
+                                    @error('sponsored_video_file') <div class="invalid-feedback d-block">{{ $message }}</div> @enderror
                                 </div>
 
                                 <div class="mb-0">
@@ -393,7 +402,7 @@
                                 </div>
                             </div>
                         </div>
-                        <!-- /Sponsored / Offers -->
+                        <!-- /Showcase -->
 
                     </div>
                     <!-- /LEFT COLUMN -->
@@ -514,6 +523,8 @@
                             </div>
                         </div>
                         <!-- /Pricing -->
+
+                        @include('components.product-delivery-fields')
 
                             <!-- Status -->
                             <div class="card border-0 shadow-sm">

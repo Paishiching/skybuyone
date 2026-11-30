@@ -351,6 +351,8 @@
                 </div>
             </div>
 
+            @include('components.product-delivery-fields')
+
             <div class="card border-0 shadow-sm">
                 <div class="card-body p-4">
                     <h5 class="card-title d-flex align-items-center gap-2">
