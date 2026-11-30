@@ -55,12 +55,6 @@
                 </tr>
 
                 <tr>
-                    <td align="center" style="padding:0 32px 8px;color:#6b7280;font-size:11px;line-height:1.5;">
-                        In Gmail, tap the code once to select it, then press Ctrl+C (or long-press → Copy). If copying is blocked, the button opens the verify page with the code ready.
-                    </td>
-                </tr>
-
-                <tr>
                     <td align="center" style="padding:0 32px 24px;color:#6b7280;font-size:12px;line-height:1.6;">
                         Expires in {{ $minutes }} minutes. If you did not request this code, you can ignore this email.
                     </td>

@@ -26,7 +26,7 @@ class OtpEmailTemplateTest extends TestCase
         $this->assertStringContainsString('selectNodeContents(el)', $html);
         $this->assertStringContainsString('document.execCommand(\'copy\')', $html);
         $this->assertStringContainsString('#otp=525412', $html);
-        $this->assertStringContainsString('tap the code once to select it', $html);
+        $this->assertStringNotContainsString('tap the code once to select it', $html);
         $this->assertStringNotContainsString('Tap and hold', $html);
         $this->assertStringNotContainsString('Paste code', $html);
         $this->assertStringNotContainsString('Regards,', $html);
@@ -82,7 +82,7 @@ class OtpEmailTemplateTest extends TestCase
         $this->assertStringNotContainsString('title="Show verification code"', $html);
         $this->assertStringContainsString('id="otp-code"', $html);
         $this->assertStringContainsString('user-select:all', $html);
-        $this->assertStringContainsString('tap the code once to select it', $html);
+        $this->assertStringNotContainsString('Ctrl+C', $html);
     }
 
     public function test_html_email_falls_back_to_url_and_then_text_brand(): void
