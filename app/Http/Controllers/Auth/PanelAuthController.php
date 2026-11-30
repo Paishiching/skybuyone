@@ -50,6 +50,7 @@ class PanelAuthController extends Controller
     public function logoutStaff(Request $request): RedirectResponse
     {
         Auth::guard('staff')->logout();
+        $request->session()->regenerateToken();
 
         return redirect('/orderpanel')->with('status', 'You have been signed out.');
     }
@@ -57,6 +58,7 @@ class PanelAuthController extends Controller
     public function logoutAdmin(Request $request): RedirectResponse
     {
         Auth::guard('admin')->logout();
+        $request->session()->regenerateToken();
 
         return redirect()->route('login')->with('status', 'You have been signed out.');
     }
@@ -64,6 +66,7 @@ class PanelAuthController extends Controller
     public function logoutWebsite(Request $request): RedirectResponse
     {
         Auth::guard('web')->logout();
+        $request->session()->regenerateToken();
 
         return redirect()->route('homes')->with('status', 'You have been signed out.');
     }

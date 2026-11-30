@@ -23,6 +23,9 @@ class RfqFormSmokeTest extends TestCase
     public function test_create_page_has_expected_fields(): void
     {
         $user = User::factory()->create(['email_verified_at' => now(), 'status' => 1]);
+        \Spatie\Permission\Models\Role::firstOrCreate(['name' => 'customer', 'guard_name' => 'web']);
+        $user->assignRole('customer');
+        \App\Models\Customer::firstOrCreate(['user_id' => $user->id]);
 
         $this->actingAs($user)
             ->get('/account/rfqs/create')
@@ -37,6 +40,9 @@ class RfqFormSmokeTest extends TestCase
     public function test_request_can_be_submitted_with_selected_and_custom_products(): void
     {
         $user = User::factory()->create(['email_verified_at' => now(), 'status' => 1]);
+        \Spatie\Permission\Models\Role::firstOrCreate(['name' => 'customer', 'guard_name' => 'web']);
+        $user->assignRole('customer');
+        \App\Models\Customer::firstOrCreate(['user_id' => $user->id]);
         $product = Product::where('status', 'published')->first() ?? Product::first();
 
         $response = $this->actingAs($user)->post('/account/rfqs', [
@@ -85,6 +91,9 @@ class RfqFormSmokeTest extends TestCase
     public function test_request_can_use_a_separate_whatsapp_number(): void
     {
         $user = User::factory()->create(['email_verified_at' => now(), 'status' => 1]);
+        \Spatie\Permission\Models\Role::firstOrCreate(['name' => 'customer', 'guard_name' => 'web']);
+        $user->assignRole('customer');
+        \App\Models\Customer::firstOrCreate(['user_id' => $user->id]);
         $product = Product::where('status', 'published')->first() ?? Product::first();
 
         $this->actingAs($user)->post('/account/rfqs', [

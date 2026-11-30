@@ -46,13 +46,13 @@ Route::post('/register', [CustomerRegistrationController::class, 'store'])->midd
 
 // Vendor / Supplier / Affiliate / Reseller hishebe apply (ek controller, ek view)
 Route::get('/become-a-vendor', [PartnerRegistrationController::class, 'create'])->defaults('type', 'vendor')->name('become-vendor.create');
-Route::post('/become-a-vendor', [PartnerRegistrationController::class, 'store'])->defaults('type', 'vendor')->name('become-vendor.store');
+Route::post('/become-a-vendor', [PartnerRegistrationController::class, 'store'])->defaults('type', 'vendor')->middleware('throttle:partner-register')->name('become-vendor.store');
 Route::get('/become-a-supplier', [PartnerRegistrationController::class, 'create'])->defaults('type', 'supplier')->name('become-supplier.create');
-Route::post('/become-a-supplier', [PartnerRegistrationController::class, 'store'])->defaults('type', 'supplier')->name('become-supplier.store');
+Route::post('/become-a-supplier', [PartnerRegistrationController::class, 'store'])->defaults('type', 'supplier')->middleware('throttle:partner-register')->name('become-supplier.store');
 Route::get('/become-an-affiliate', [PartnerRegistrationController::class, 'create'])->defaults('type', 'affiliate')->name('become-affiliate.create');
-Route::post('/become-an-affiliate', [PartnerRegistrationController::class, 'store'])->defaults('type', 'affiliate')->name('become-affiliate.store');
+Route::post('/become-an-affiliate', [PartnerRegistrationController::class, 'store'])->defaults('type', 'affiliate')->middleware('throttle:partner-register')->name('become-affiliate.store');
 Route::get('/become-a-reseller', [PartnerRegistrationController::class, 'create'])->defaults('type', 'reseller')->name('become-reseller.create');
-Route::post('/become-a-reseller', [PartnerRegistrationController::class, 'store'])->defaults('type', 'reseller')->name('become-reseller.store');
+Route::post('/become-a-reseller', [PartnerRegistrationController::class, 'store'])->defaults('type', 'reseller')->middleware('throttle:partner-register')->name('become-reseller.store');
 
 // Login korar por role onujayi dashboard e pathabe
 // (Customer account routes ekhon routes/customer.php te)
@@ -157,10 +157,10 @@ Route::group([], function () {
     Route::post('contacts-store', [ContactController::class, 'store'])->name('contacts.store');
 
     Route::get('/login-verify', [\App\Http\Controllers\Frontend\OtpLoginController::class, 'showLogin'])->name('otp.login');
-    Route::post('/login-verify/send', [\App\Http\Controllers\Frontend\OtpLoginController::class, 'send'])->middleware('throttle:6,1')->name('otp.send');
+    Route::post('/login-verify/send', [\App\Http\Controllers\Frontend\OtpLoginController::class, 'send'])->middleware(['throttle:6,1', 'throttle:otp-send'])->name('otp.send');
     Route::get('/login-verify/code', [\App\Http\Controllers\Frontend\OtpLoginController::class, 'showVerify'])->name('otp.verify.form');
-    Route::post('/login-verify/code', [\App\Http\Controllers\Frontend\OtpLoginController::class, 'verify'])->middleware('throttle:10,1')->name('otp.verify');
-    Route::post('/login-verify/resend', [\App\Http\Controllers\Frontend\OtpLoginController::class, 'resend'])->middleware('throttle:6,1')->name('otp.resend');
+    Route::post('/login-verify/code', [\App\Http\Controllers\Frontend\OtpLoginController::class, 'verify'])->middleware(['throttle:10,1', 'throttle:otp-verify'])->name('otp.verify');
+    Route::post('/login-verify/resend', [\App\Http\Controllers\Frontend\OtpLoginController::class, 'resend'])->middleware(['throttle:6,1', 'throttle:otp-send'])->name('otp.resend');
     Route::post('/login-verify/password', [\App\Http\Controllers\Frontend\OtpLoginController::class, 'passwordLogin'])->middleware('throttle:6,1')->name('otp.password');
     Route::get('/auth/google/redirect', [\App\Http\Controllers\Frontend\GoogleAuthController::class, 'redirect'])->name('google.login');
     Route::get('/auth/google/callback', [\App\Http\Controllers\Frontend\GoogleAuthController::class, 'callback'])->name('google.callback');
@@ -174,7 +174,10 @@ Route::group([], function () {
 |--------------------------------------------------------------------------
 */
 Route::get('/storage/{path}', function (string $path) {
-    if (str_contains($path, '..')) {
+    $path = str_replace('\\', '/', $path);
+
+    if ($path === '' || str_starts_with($path, '/') || str_contains($path, "\0")
+        || preg_match('/(^|\/)\.\.(\/|$)/', $path)) {
         abort(404);
     }
 
@@ -184,7 +187,15 @@ Route::get('/storage/{path}', function (string $path) {
         abort(404);
     }
 
-    return response()->file($disk->path($path), [
+    $root = realpath($disk->path(''));
+    $file = realpath($disk->path($path));
+
+    if ($root === false || $file === false || ! str_starts_with($file, $root . DIRECTORY_SEPARATOR)) {
+        abort(404);
+    }
+
+    return response()->file($file, [
         'Cache-Control' => 'public, max-age=604800',
+        'X-Content-Type-Options' => 'nosniff',
     ]);
 })->where('path', '.*');

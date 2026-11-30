@@ -13,6 +13,10 @@
     RewriteCond %{HTTP:x-xsrf-token} .
     RewriteRule .* - [E=HTTP_X_XSRF_TOKEN:%{HTTP:X-XSRF-Token}]
 
+    # Mark HTTPS requests so HSTS is never sent over plain HTTP.
+    RewriteCond %{HTTPS} on
+    RewriteRule ^ - [E=BUYDOR_HTTPS:1]
+
     # Redirect Trailing Slashes If Not A Folder...
     RewriteCond %{REQUEST_FILENAME} !-d
     RewriteCond %{REQUEST_URI} (.+)/$
@@ -22,4 +26,32 @@
     RewriteCond %{REQUEST_FILENAME} !-d
     RewriteCond %{REQUEST_FILENAME} !-f
     RewriteRule ^ index.php [L]
+</IfModule>
+
+# Block accidental exposure of sensitive files if they land in public/.
+<IfModule mod_authz_core.c>
+    <FilesMatch "^\.">
+        Require all denied
+    </FilesMatch>
+
+    <FilesMatch "(?i)^([Cc]omposer\.(json|lock)|[Pp]ackage(-lock)?\.json|[Aa]rtisan|\.env.*|.*\.(sql|bak|old|orig|save|log|ini|phar|dist|example))$">
+        Require all denied
+    </FilesMatch>
+
+    # Common backup archives only; app assets such as js.zip stay accessible.
+    <FilesMatch "(?i)^(app|resources|routes|database|storage|project|site|backup|backuply)[-_.]?.*\.zip$">
+        Require all denied
+    </FilesMatch>
+</IfModule>
+
+<IfModule mod_headers.c>
+    Header always set X-Content-Type-Options "nosniff"
+    Header always set X-Frame-Options "SAMEORIGIN"
+    Header always set Referrer-Policy "strict-origin-when-cross-origin"
+    Header always set Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=()"
+    Header always set Strict-Transport-Security "max-age=31536000" env=BUYDOR_HTTPS
+</IfModule>
+
+<IfModule mod_php.c>
+    php_flag display_errors Off
 </IfModule>

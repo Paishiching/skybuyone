@@ -49,6 +49,13 @@ class AppServiceProvider extends ServiceProvider
         RateLimiter::for('partner-register', fn (Request $request) => Limit::perMinute(5)
             ->by('partner-register|' . $request->ip()));
 
+        // Email/phone-level OTP limits. Route throttles already limit by IP;
+        // these stop distributed bots from spraying one target inbox.
+        RateLimiter::for('otp-send', fn (Request $request) => Limit::perMinutes(10, 6)
+            ->by('otp-send|' . hash('sha256', strtolower(trim((string) $request->input('email'))))));
+        RateLimiter::for('otp-verify', fn (Request $request) => Limit::perMinute(10)
+            ->by('otp-verify|' . hash('sha256', strtolower(trim((string) $request->session()->get('otp_email', ''))))));
+
         // Super admin shob permission/@can check e auto allowed
         Gate::before(function ($user, $ability) {
             return $user->hasRole(config('route_permissions.super_admin_role', 'superadmin')) ? true : null;

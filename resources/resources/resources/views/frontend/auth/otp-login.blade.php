@@ -70,7 +70,7 @@
                         <input type="email" name="email" id="emailInput" class="ebl-input" value="{{ old('email') }}" placeholder="Enter Your Email" autocomplete="email" required>
                         @error('email')<span class="ebl-err">{{ $message }}</span>@enderror
 
-                        @if(config('recaptcha.site_key'))
+                        @if(config('recaptcha.site_key') && ! app()->environment('local'))
                             <div class="ebl-captcha">
                                 <div class="g-recaptcha" data-sitekey="{{ config('recaptcha.site_key') }}"></div>
                             </div>
@@ -138,11 +138,13 @@
                     return;
                 }
 
+                @if(! app()->environment('local'))
                 if (window.grecaptcha && document.querySelector('.g-recaptcha') && !grecaptcha.getResponse()) {
                     e.preventDefault();
                     showErr('Please confirm that you are not a robot.');
                     return;
                 }
+                @endif
 
                 var btn = document.getElementById('loginBtn');
                 btn.disabled = true;

@@ -30,67 +30,29 @@ use App\Http\Controllers\Frontend\FAQController;
 use App\Http\Controllers\Frontend\PageController;
 use App\Http\Controllers\Frontend\PolicyController;
 use App\Http\Controllers\Frontend\ContactController;
-
-
-
-Route::get('/_gmail-test', function () {
-    $out = [];
-
-    foreach ([587, 465] as $port) {
-        $ctx = stream_context_create(['ssl' => [
-            'verify_peer'       => false,
-            'verify_peer_name'  => false,
-            'capture_peer_cert' => true,
-        ]]);
-
-        $errno = 0; $errstr = '';
-        $fp = @stream_socket_client(
-            ($port === 465 ? 'ssl://' : 'tcp://') . 'smtp.gmail.com:' . $port,
-            $errno, $errstr, 8, STREAM_CLIENT_CONNECT, $ctx
-        );
-
-        if (!$fp) {
-            $out["port $port"] = "CONNECT FAILED: $errstr";
-            continue;
-        }
-
-        if ($port === 587) {
-            fgets($fp, 512);
-            fwrite($fp, "EHLO buydorbd.com\r\n");
-            while (($l = fgets($fp, 512)) && substr($l, 3, 1) === '-') {}
-            fwrite($fp, "STARTTLS\r\n");
-            fgets($fp, 512);
-            @stream_socket_enable_crypto($fp, true, STREAM_CRYPTO_METHOD_TLS_CLIENT);
-        }
-
-        $params = stream_context_get_params($fp);
-        $cert = isset($params['options']['ssl']['peer_certificate'])
-            ? openssl_x509_parse($params['options']['ssl']['peer_certificate'])
-            : null;
-
-        $out["port $port"] = $cert ? [
-            'subject_CN' => $cert['subject']['CN'] ?? null,
-            'issuer'     => $cert['issuer']['CN'] ?? null,
-            'SAN'        => $cert['extensions']['subjectAltName'] ?? null,
-        ] : 'NO CERT';
-
-        fclose($fp);
-    }
-
-    return '<pre>' . e(json_encode($out, JSON_PRETTY_PRINT)) . '</pre>';
-});
+use App\Http\Controllers\Auth\PanelAuthController;
+use App\Http\Controllers\Auth\CustomerRegistrationController;
 
 Route::get('/ref/{code}', [AffiliateController::class, 'track'])->name('affiliate.track');
 
+Route::get('/orderpanel', [PanelAuthController::class, 'showStaffLogin'])->name('orderpanel.login');
+Route::get('/orderpanel/login', [PanelAuthController::class, 'showStaffLogin'])->name('orderpanel.login.form');
+Route::post('/orderpanel/login', [PanelAuthController::class, 'staffLogin'])->middleware('throttle:6,1')->name('orderpanel.login.submit');
+Route::post('/orderpanel/logout', [PanelAuthController::class, 'logoutStaff'])->middleware('auth:staff')->name('orderpanel.logout');
+Route::post('/admin/logout', [PanelAuthController::class, 'logoutAdmin'])->middleware(['panel.guard', 'auth'])->name('admin.logout');
+Route::post('/web/logout', [PanelAuthController::class, 'logoutWebsite'])->middleware('auth:web')->name('web.logout');
+Route::get('/register', [CustomerRegistrationController::class, 'create'])->name('register');
+Route::post('/register', [CustomerRegistrationController::class, 'store'])->middleware('throttle:6,1')->name('register.store');
+
 // Vendor / Supplier / Affiliate / Reseller hishebe apply (ek controller, ek view)
 Route::get('/become-a-vendor', [PartnerRegistrationController::class, 'create'])->defaults('type', 'vendor')->name('become-vendor.create');
-Route::post('/become-a-vendor', [PartnerRegistrationController::class, 'store'])->defaults('type', 'vendor')->name('become-vendor.store');
+Route::post('/become-a-vendor', [PartnerRegistrationController::class, 'store'])->defaults('type', 'vendor')->middleware('throttle:partner-register')->name('become-vendor.store');
 Route::get('/become-a-supplier', [PartnerRegistrationController::class, 'create'])->defaults('type', 'supplier')->name('become-supplier.create');
-Route::post('/become-a-supplier', [PartnerRegistrationController::class, 'store'])->defaults('type', 'supplier')->name('become-supplier.store');
+Route::post('/become-a-supplier', [PartnerRegistrationController::class, 'store'])->defaults('type', 'supplier')->middleware('throttle:partner-register')->name('become-supplier.store');
 Route::get('/become-an-affiliate', [PartnerRegistrationController::class, 'create'])->defaults('type', 'affiliate')->name('become-affiliate.create');
-Route::post('/become-an-affiliate', [PartnerRegistrationController::class, 'store'])->defaults('type', 'affiliate')->name('become-affiliate.store');
+Route::post('/become-an-affiliate', [PartnerRegistrationController::class, 'store'])->defaults('type', 'affiliate')->middleware('throttle:partner-register')->name('become-affiliate.store');
 Route::get('/become-a-reseller', [PartnerRegistrationController::class, 'create'])->defaults('type', 'reseller')->name('become-reseller.create');
-Route::post('/become-a-reseller', [PartnerRegistrationController::class, 'store'])->defaults('type', 'reseller')->name('become-reseller.store');
+Route::post('/become-a-reseller', [PartnerRegistrationController::class, 'store'])->defaults('type', 'reseller')->middleware('throttle:partner-register')->name('become-reseller.store');
 
 // Login korar por role onujayi dashboard e pathabe
 // (Customer account routes ekhon routes/customer.php te)
@@ -157,6 +119,7 @@ Route::group([], function () {
 
     Route::get('/policy/free-shipping', [PolicyController::class, 'shipping'])->name('policy.shipping');
     Route::get('/policy/free-returns', [PolicyController::class, 'returns'])->name('policy.returns');
+    Route::get('/policy/refund', [PolicyController::class, 'refund'])->name('policy.refund');
     Route::get('/policy/support', [PolicyController::class, 'support'])->name('policy.support');
     Route::get('/policy/secure-payment', [PolicyController::class, 'payment'])->name('policy.payment');
     Route::get('/policy/faq', [PolicyController::class, 'faq'])->name('policy.faq');
@@ -194,10 +157,10 @@ Route::group([], function () {
     Route::post('contacts-store', [ContactController::class, 'store'])->name('contacts.store');
 
     Route::get('/login-verify', [\App\Http\Controllers\Frontend\OtpLoginController::class, 'showLogin'])->name('otp.login');
-    Route::post('/login-verify/send', [\App\Http\Controllers\Frontend\OtpLoginController::class, 'send'])->middleware('throttle:6,1')->name('otp.send');
+    Route::post('/login-verify/send', [\App\Http\Controllers\Frontend\OtpLoginController::class, 'send'])->middleware(['throttle:6,1', 'throttle:otp-send'])->name('otp.send');
     Route::get('/login-verify/code', [\App\Http\Controllers\Frontend\OtpLoginController::class, 'showVerify'])->name('otp.verify.form');
-    Route::post('/login-verify/code', [\App\Http\Controllers\Frontend\OtpLoginController::class, 'verify'])->middleware('throttle:10,1')->name('otp.verify');
-    Route::post('/login-verify/resend', [\App\Http\Controllers\Frontend\OtpLoginController::class, 'resend'])->middleware('throttle:6,1')->name('otp.resend');
+    Route::post('/login-verify/code', [\App\Http\Controllers\Frontend\OtpLoginController::class, 'verify'])->middleware(['throttle:10,1', 'throttle:otp-verify'])->name('otp.verify');
+    Route::post('/login-verify/resend', [\App\Http\Controllers\Frontend\OtpLoginController::class, 'resend'])->middleware(['throttle:6,1', 'throttle:otp-send'])->name('otp.resend');
     Route::post('/login-verify/password', [\App\Http\Controllers\Frontend\OtpLoginController::class, 'passwordLogin'])->middleware('throttle:6,1')->name('otp.password');
     Route::get('/auth/google/redirect', [\App\Http\Controllers\Frontend\GoogleAuthController::class, 'redirect'])->name('google.login');
     Route::get('/auth/google/callback', [\App\Http\Controllers\Frontend\GoogleAuthController::class, 'callback'])->name('google.callback');
@@ -211,7 +174,10 @@ Route::group([], function () {
 |--------------------------------------------------------------------------
 */
 Route::get('/storage/{path}', function (string $path) {
-    if (str_contains($path, '..')) {
+    $path = str_replace('\\', '/', $path);
+
+    if ($path === '' || str_starts_with($path, '/') || str_contains($path, "\0")
+        || preg_match('/(^|\/)\.\.(\/|$)/', $path)) {
         abort(404);
     }
 
@@ -221,7 +187,15 @@ Route::get('/storage/{path}', function (string $path) {
         abort(404);
     }
 
-    return response()->file($disk->path($path), [
+    $root = realpath($disk->path(''));
+    $file = realpath($disk->path($path));
+
+    if ($root === false || $file === false || ! str_starts_with($file, $root . DIRECTORY_SEPARATOR)) {
+        abort(404);
+    }
+
+    return response()->file($file, [
         'Cache-Control' => 'public, max-age=604800',
+        'X-Content-Type-Options' => 'nosniff',
     ]);
 })->where('path', '.*');

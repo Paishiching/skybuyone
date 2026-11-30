@@ -31,8 +31,14 @@ class OtpLoginController extends Controller
     /** Login page (email dewar page) */
     public function showLogin()
     {
-        // Already login thakle verify lagbe na => home index
-        if (Auth::check()) {
+        // Only a customer web session should skip the customer login page.
+        // Legacy staff/admin web sessions must not block a separate customer login.
+        $websiteUser = Auth::guard('web')->user();
+        $hasCustomerIdentity = $websiteUser && (
+            $websiteUser->hasRole('customer') || $websiteUser->customer()->exists()
+        );
+
+        if ($hasCustomerIdentity && ! $this->isStaff($websiteUser)) {
             return redirect()->intended(route('homes'));
         }
 
@@ -160,9 +166,9 @@ class OtpLoginController extends Controller
         // login page e deya phone ta account e save (checkout e auto boshbe)
         $this->rememberPhone($user, $request->session()->pull('otp_phone'));
 
-        // remember = true => customer abar ashle verify korte hobe na
-        // Do not issue a persistent remember-me cookie; logout must require verification again.
-        Auth::login($user, false);
+        // Customer dashboard: browser close korle-o login thakbe jokhon porjonto logout na kore.
+        // Logout korle Laravel remember cookie clear + token rotate kore, tai abar verify lagbe.
+        Auth::guard('web')->login($user, true);
         $request->session()->regenerate();
         $request->session()->forget('otp_email');
 
@@ -235,12 +241,18 @@ class OtpLoginController extends Controller
     }
 
     /**
-     * Google reCAPTCHA v2 check. Site key set na thakle (local) check skip hoy.
+     * Google reCAPTCHA v2 check. Local testing-e captcha skip kora hoy.
      */
     protected function captchaPasses(Request $request): bool
     {
-        if (! config('recaptcha.site_key') || ! config('recaptcha.secret_key')) {
+        if (app()->environment('local')) {
             return true;
+        }
+
+        if (! config('recaptcha.site_key') || ! config('recaptcha.secret_key')) {
+            Log::alert('reCAPTCHA keys are missing; OTP login is blocked until they are configured.');
+
+            return false;
         }
 
         $token = $request->input('g-recaptcha-response');
