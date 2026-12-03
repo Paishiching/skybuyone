@@ -27,6 +27,7 @@ Route::middleware(['auth:web', 'customer.only'])->group(function () {
     Route::post('/account/rfqs/draft', [RfqController::class, 'draft'])->middleware('throttle:8,1')->name('customer.rfqs.draft');
 
     Route::get('/account/orders', [AccountController::class, 'orders'])->name('account.orders');
+    Route::get('/account/orders/{order:order_number}/invoice', [AccountController::class, 'invoice'])->name('account.orders.invoice');
     Route::get('/account/orders/{order:order_number}', [AccountController::class, 'orderDetails'])->name('account.orders.show');
     Route::patch('/account/shipments/{shipment}/remark', [AccountController::class, 'updateShipmentRemark'])->name('customer.shipments.remark');
 

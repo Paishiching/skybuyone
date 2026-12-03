@@ -48,6 +48,7 @@
                                 <th>Parent</th>
                                 <th>Image</th>
                                 <th>Status</th>
+                                <th>Home</th>
                                 <th>Date</th>
                                 <th>View Details</th>
                                 <th>Actions</th>
@@ -82,6 +83,13 @@
                                             <div class="badge rounded-pill text-danger bg-light-danger p-2 text-uppercase px-3"><i class='bx bxs-circle me-1'></i>Inactive</div>
                                         @endif
                                     </td>
+                                    <td>
+                                        @if ($category->show_on_home)
+                                            <span class="badge bg-success">Shown</span>
+                                        @else
+                                            <span class="badge bg-light text-muted">Hidden</span>
+                                        @endif
+                                    </td>
                                     <td>{{ $category->created_at->format('M d, Y') }}</td>
                                     <td>
                                         <a href="{{ route('superadmin.categories.show', $category->id) }}" class="btn btn-primary radius-30" style="font-size:12px; padding:4px 12px;">View</a>
@@ -103,7 +111,7 @@
                                 </tr>
                             @empty
                                 <tr>
-                                    <td colspan="8" class="text-center py-4">No categories found.</td>
+                                    <td colspan="9" class="text-center py-4">No categories found.</td>
                                 </tr>
                             @endforelse
                             </tbody>
@@ -135,7 +143,7 @@
             var table = $('#example').DataTable({
                 order: [],                       // নিজে sort করবে না, Laravel-এর order (নতুন আগে) থাকবে
                 columnDefs: [
-                    { orderable: false, targets: [3, 6, 7] }
+                                    { orderable: false, targets: [3, 7, 8] }
                 ]
             });
 

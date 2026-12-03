@@ -4,7 +4,7 @@
 
 @section('content')
 
-    <link rel="stylesheet" href="{{ asset('/') }}frontend/assets/css/eb-home.css?v=30">
+<link rel="stylesheet" href="{{ asset('/') }}frontend/assets/css/eb-home.css?v=32">
 
     {{-- ================= HERO : main slider + side sliders (desktop 2 tile, mobile 4 tile) ================= --}}
     @php

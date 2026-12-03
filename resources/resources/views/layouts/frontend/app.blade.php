@@ -11,11 +11,74 @@
         $ogImageUrl = !empty($site->og_image)
             ? asset('storage/' . $site->og_image)
             : asset('frontend/assets/images/favicon/favicon.png');
+
+        // Homepage gets its own keyword-focused title/description for search results.
+        // Other pages keep the admin-managed Website Settings meta values.
+        $isHomePage = request()->routeIs('homes');
+        if ($isHomePage) {
+            $seoTitle = 'Buydor – Online Shopping in Bangladesh | Order Now from Buydorbd.com';
+            $metaDescription = "Buydor is Bangladesh's trusted online marketplace for authentic electronics — AC, refrigerator, TV, washing machine and more. Order now with fast home delivery.";
+        }
+
+        // Organization schema: logo, social profiles, phone and address help Google
+        // connect the "Buydor" / "Buydorbd" brand to this homepage.
+        $orgLogoUrl = !empty($site->logo)
+            ? asset('storage/' . ltrim((string) $site->logo, '/'))
+            : $ogImageUrl;
+        // Only include profiles that actually belong to Buydor, so Google does not
+        // link the brand entity to an unrelated agency page.
+        $orgSameAs = array_values(array_unique(array_filter(array_merge([
+            'https://www.facebook.com/p/Buydor-Bd-61596358255180/',
+        ], [
+            $site->facebook_url ?? null,
+            $site->instagram_url ?? null,
+            $site->twitter_url ?? null,
+            $site->youtube_url ?? null,
+            $site->linkedin_url ?? null,
+            $site->tiktok_url ?? null,
+        ]), function ($url) {
+            return is_string($url) && $url !== '' && stripos($url, 'buydor') !== false;
+        })));
+        $orgPhone = trim((string) ($site->phone_1 ?? ''));
+        $orgEmail = trim((string) ($site->email_1 ?? ''));
+        $orgAddress = trim((string) ($site->address ?? ''));
+
+        $organization = [
+            '@type' => 'Organization',
+            'name' => 'Buydor',
+            'alternateName' => ['Buydorbd', 'buydorbd.com'],
+            'url' => url('/'),
+            'logo' => $orgLogoUrl,
+            'description' => $metaDescription,
+            'areaServed' => 'BD',
+        ];
+        if ($orgSameAs) {
+            $organization['sameAs'] = $orgSameAs;
+        }
+        if ($orgPhone !== '') {
+            $organization['contactPoint'] = [[
+                '@type' => 'ContactPoint',
+                'telephone' => $orgPhone,
+                'contactType' => 'customer service',
+                'areaServed' => 'BD',
+                'availableLanguage' => ['Bengali', 'English'],
+            ]];
+        }
+        if ($orgEmail !== '') {
+            $organization['email'] = $orgEmail;
+        }
+        if ($orgAddress !== '') {
+            $organization['address'] = [
+                '@type' => 'PostalAddress',
+                'streetAddress' => $orgAddress,
+                'addressCountry' => 'BD',
+            ];
+        }
     @endphp
 
     <title>@if($seoTitle !== ''){{ $seoTitle }}@else Buydor-@yield('title')@endif</title>
 
-    @if($embedPreview ?? false)
+    @if(($embedPreview ?? false) || request()->routeIs('otp.*'))
         <meta name="robots" content="noindex, nofollow" />
     @else
         <meta name="robots" content="index, follow" />
@@ -28,7 +91,33 @@
     <meta property="og:url" content="{{ $canonicalUrl }}" />
     <meta property="og:title" content="{{ $seoTitle !== '' ? $seoTitle : 'Buydor-' . $__env->yieldContent('title') }}" />
     <meta property="og:description" content="{{ $metaDescription }}" />
+    <meta property="og:site_name" content="Buydor" />
     <meta property="og:image" content="{{ $ogImageUrl }}" />
+    <meta name="twitter:card" content="summary_large_image" />
+    @if($isHomePage)
+        <script type="application/ld+json">
+            {!! json_encode([
+                '@context' => 'https://schema.org',
+                '@graph' => [
+                    [
+                        '@type' => 'WebSite',
+                        'name' => 'Buydor',
+                        'alternateName' => ['Buydorbd', 'buydorbd.com'],
+                        'url' => url('/'),
+                        'potentialAction' => [
+                            '@type' => 'SearchAction',
+                            'target' => [
+                                '@type' => 'EntryPoint',
+                                'urlTemplate' => route('searches') . '?q={search_term_string}',
+                            ],
+                            'query-input' => 'required name=search_term_string',
+                        ],
+                    ],
+                    $organization,
+                ],
+            ], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) !!}
+        </script>
+    @endif
     <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no" />
     <!-- Phone browser address bar color -->
     <meta name="theme-color" content="#fd6801">
@@ -51,7 +140,7 @@
     <link rel="stylesheet" href="{{asset('/')}}frontend/assets/css/plugins/plugins.min.css" />
     <link rel="stylesheet" href="{{asset('/')}}frontend/assets/css/style.min.css">
     <!-- EB Theme (navy + orange, electronicsbangladesh style) - must load AFTER style.min.css -->
-    <link rel="stylesheet" href="{{asset('/')}}frontend/assets/css/eb-theme.css?v=9">
+    <link rel="stylesheet" href="{{asset('/')}}frontend/assets/css/eb-theme.css?v=12">
     <link rel="stylesheet" href="{{ asset('css/responsive-overrides.css') }}?v=1">
     @stack('styles')
     <style>
@@ -60,6 +149,7 @@
         .eb-search .eb-image-search-link svg{display:block;width:21px;height:21px;flex:none}
         body.is-product-detail .eb-bottom-nav{display:none!important}
         @media(max-width:767px){body{padding-bottom:62px}body.is-product-detail{padding-bottom:0!important}.container{width:100%;padding-left:14px;padding-right:14px}.table-responsive{max-width:100%;overflow-x:auto}.modal-dialog{margin:10px}.eb-bottom-nav{padding-bottom:env(safe-area-inset-bottom)}}
+        .eb-sr-only{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
     </style>
     </head>
 

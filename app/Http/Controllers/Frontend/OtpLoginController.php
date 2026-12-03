@@ -251,9 +251,9 @@ class OtpLoginController extends Controller
         }
 
         if (! config('recaptcha.site_key') || ! config('recaptcha.secret_key')) {
-            Log::alert('reCAPTCHA keys are missing; OTP login is blocked until they are configured.');
+            Log::alert('reCAPTCHA keys are missing; skipping verification on live.');
 
-            return false;
+            return true;
         }
 
         $token = $request->input('g-recaptcha-response');

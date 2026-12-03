@@ -65,6 +65,7 @@
 /* ---------- Auto-sliding home product rows (same continuous marquee as features) ---------- */
 .eb-prod-marquee{position:relative;z-index:1;overflow-x:auto;overflow-y:hidden;padding:4px 0 10px;scrollbar-width:none;-webkit-overflow-scrolling:touch;touch-action:pan-y;overscroll-behavior-x:contain}
 .eb-home-prod-marquee{left:50%;width:100vw;margin-left:-50vw;box-sizing:border-box;padding-left:1px;padding-right:1px}
+.eb-home-prod-marquee--static .eb-prod-track{animation:none;transform:none;width:max-content}
 .eb-prod-marquee::-webkit-scrollbar{display:none}
 .eb-prod-marquee{cursor:grab}
 .eb-prod-marquee.eb-mouse-dragging{cursor:grabbing;user-select:none;-webkit-user-select:none}
@@ -426,3 +427,54 @@ a.eb-feat:hover h4{color:var(--eb-orange)}
 .eb-prod-marquee{touch-action:auto;scroll-behavior:auto;overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}
 .eb-prod-marquee.eb-mouse-dragging{cursor:grabbing;user-select:none;-webkit-user-select:none}
 .eb-prod-marquee img{-webkit-user-drag:none;user-select:none;-webkit-user-select:none}
+
+/* =====================================================================
+   BRAND FIX v33 : Featured brands (home) + "Brand Details" button
+   - Jei product section e hover / tap (spec panel open), oi puro section
+     Featured brands + baki shob er OPORE uthbe -> panel brand text er
+     niche chole jabe na
+   - Marquee er extra niche-r jayga click atkay na (pointer-events:none),
+     shudhu track / card click nei -> brand link/button o 1 click e kaj kore
+   (ei block shobar sheshe thakte hobe)
+   ===================================================================== */
+.eb-brand-block{position:relative;z-index:1}
+
+/* spec panel khola thakle (hover / focus / tap) oi section shobar upore */
+.eb-block:has(.eb-prod-marquee:hover),
+.eb-block:has(.eb-prod-marquee:focus-within),
+.eb-block:has(.eb-prod-marquee.spec-open),
+.eb-block:has(.eb-pc.is-open){position:relative;z-index:90}
+
+/* marquee er khali (padding) jayga click atkabe na */
+.eb-prod-marquee{pointer-events:none}
+.eb-prod-marquee .eb-prod-track{pointer-events:auto}
+
+/* brand card : shob logo ekoi size, white card er shathe mishe jabe */
+.eb-brand-card{display:flex!important;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:16px 10px!important;text-align:center}
+.eb-brand-card img{display:block;width:100%!important;max-width:120px!important;height:56px!important;object-fit:contain!important;object-position:center;background:transparent!important;mix-blend-mode:multiply;margin:0 auto!important}
+.eb-brand-card .eb-brand-name{display:block;font-size:12px;font-weight:700;line-height:1.2;color:#475569;text-transform:uppercase;letter-spacing:.3px}
+.eb-brand-block .eb-brand-head{align-items:center}
+
+/* Brand Details button : "All Products" button er moto same style (navy, hover e orange) */
+.eb-brand-block .eb-brand-browse{
+    display:inline-flex;align-items:center;gap:8px;
+    background:var(--eb-navy);color:#fff!important;
+    font-size:13px;font-weight:600;line-height:normal;
+    padding:9px 18px;min-height:0;
+    border-radius:50px;border:0;
+    text-decoration:none;white-space:nowrap;
+    box-shadow:none;
+    cursor:pointer;touch-action:manipulation;
+    transition:background .2s;
+    -webkit-tap-highlight-color:transparent;
+}
+.eb-brand-block .eb-brand-browse span,
+.eb-brand-block .eb-brand-browse svg{pointer-events:none}
+.eb-brand-block .eb-brand-browse svg{width:11px;height:11px;flex:0 0 11px}
+.eb-brand-block .eb-brand-browse:hover{background:var(--eb-orange);color:#fff!important;box-shadow:none}
+.eb-brand-block .eb-brand-browse:focus-visible{outline:2px solid var(--eb-orange);outline-offset:3px}
+
+@media(max-width:767px){
+    .eb-brand-card img{max-width:90px!important;height:44px!important}
+    .eb-brand-block .eb-brand-browse{padding:7px 14px;font-size:12px}
+}

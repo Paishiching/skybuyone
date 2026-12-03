@@ -7,9 +7,11 @@
     <style>
         * { box-sizing: border-box; }
         body { font-family: Arial, Helvetica, sans-serif; font-size: 13px; color: #222; margin: 0; background: #f3f3f3; }
-        .toolbar { max-width: 820px; margin: 15px auto 0; display: flex; gap: 8px; justify-content: flex-end; padding: 0 10px; }
+        .toolbar { max-width: 820px; margin: 15px auto 0; display: flex; gap: 8px; justify-content: flex-end; padding: 0 10px; flex-wrap: wrap; }
         .toolbar button, .toolbar a { background: #6c2bd9; color: #fff; border: 0; padding: 8px 18px; border-radius: 4px; cursor: pointer; text-decoration: none; font-size: 13px; }
         .toolbar a.back { background: #6c757d; }
+        .toolbar button.download { background: #198754; }
+        .toolbar button:disabled { opacity: .6; cursor: wait; }
         .sheet { max-width: 820px; margin: 15px auto; background: #fff; padding: 30px 35px; }
         .head { display: flex; justify-content: space-between; align-items: flex-start; border-bottom: 2px solid #555; padding-bottom: 15px; }
         .head h2 { margin: 0 0 4px; font-size: 22px; }
@@ -31,6 +33,13 @@
         .notes { margin-top: 30px; font-size: 12px; line-height: 1.7; }
         .notes ul { padding-left: 18px; margin: 5px 0 0; }
         .badge { display: inline-block; border: 1px solid #999; padding: 1px 8px; border-radius: 10px; font-size: 11px; text-transform: uppercase; }
+        @media (max-width: 640px) {
+            .sheet { padding: 18px 14px; }
+            .parties { flex-direction: column; gap: 12px; }
+            .head { flex-direction: column; gap: 12px; }
+            .head .right { text-align: left; }
+            .totals { width: 100%; }
+        }
         @media print {
             body { background: #fff; }
             .toolbar { display: none; }
@@ -56,23 +65,27 @@
     $custPhone = $addr->phone ?? $order->phone ?? '—';
     $method    = optional($order->payments->first())->payment_method
         ?? optional($order->payments->first())->method
+        ?? optional($order->payments->first())->payment_method_code
         ?? 'Cash On Delivery';
 
     // Invoice white background: dark logo age, na thakle normal logo
     $logoPath = $site->logo ?: $site->logo_dark;
     $logoUrl  = $logoPath ? asset('storage/' . $logoPath) : null;
     $siteName = $site->site_name ?: config('app.name');
-    $invoiceBackUrl = auth()->user()->hasRole('superadmin')
-        ? route('superadmin.orders.show', $order->id)
-        : route('admin.orders.orders.show', $order->id);
+    if (!isset($invoiceBackUrl)) {
+        $invoiceBackUrl = auth()->user()->hasRole('superadmin')
+            ? route('superadmin.orders.show', $order->id)
+            : route('admin.orders.orders.show', $order->id);
+    }
 @endphp
 
 <div class="toolbar">
     <a href="{{ $invoiceBackUrl }}" class="back">Back</a>
-    <button onclick="window.print()">Print / Save PDF</button>
+    <button type="button" onclick="window.print()">Print</button>
+    <button type="button" class="download" id="downloadInvoice">Download PDF</button>
 </div>
 
-<div class="sheet">
+<div class="sheet" id="invoiceSheet">
     <div class="head">
         <div class="logo">
             @if ($logoUrl)
@@ -182,6 +195,43 @@
         @endif
     </div>
 </div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+<script>
+    (function () {
+        var button = document.getElementById('downloadInvoice');
+        var sheet = document.getElementById('invoiceSheet');
+        if (!button || !sheet) return;
+
+        button.addEventListener('click', function () {
+            // Library load na hole browser er print dialog (Save as PDF) diye kaj chalabe
+            if (typeof html2pdf === 'undefined') {
+                window.print();
+                return;
+            }
+
+            var label = button.textContent;
+            button.disabled = true;
+            button.textContent = 'Preparing PDF...';
+
+            html2pdf().set({
+                margin: [8, 8, 8, 8],
+                filename: 'invoice-{{ $order->formatted_reference }}.pdf',
+                image: { type: 'jpeg', quality: 0.98 },
+                html2canvas: { scale: 2, useCORS: true, scrollY: 0 },
+                jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' },
+                pagebreak: { mode: ['avoid-all', 'css', 'legacy'] }
+            }).from(sheet).save().then(function () {
+                button.disabled = false;
+                button.textContent = label;
+            }).catch(function () {
+                button.disabled = false;
+                button.textContent = label;
+                window.print();
+            });
+        });
+    })();
+</script>
 
 </body>
 </html>

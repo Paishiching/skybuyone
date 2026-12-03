@@ -150,12 +150,17 @@
                                         <label class="form-label fw-semibold">Current Gallery Images</label>
                                         <div class="d-flex flex-wrap gap-2">
                                             @foreach ($product->productImages as $image)
-                                                <div class="position-relative">
-                                                    <img src="{{ asset('storage/' . $image->image_path) }}" style="width:90px;height:90px;object-fit:cover;border-radius:6px;">
+                                                <div class="position-relative gallery-thumb">
+                                                    <input type="checkbox" name="remove_gallery_images[]" value="{{ $image->id }}"
+                                                           id="rm_gallery_{{ $image->id }}" class="gallery-remove-input d-none"
+                                                           {{ in_array($image->id, old('remove_gallery_images', [])) ? 'checked' : '' }}>
+                                                    <label for="rm_gallery_{{ $image->id }}" class="gallery-remove-btn" title="Remove this image">&times;</label>
+                                                    <img src="{{ asset('storage/' . $image->image_path) }}" alt="{{ $product->name }}">
+                                                    <span class="gallery-removed-badge">Removed</span>
                                                 </div>
                                             @endforeach
                                         </div>
-                                        <small class="text-muted d-block mt-1">Gallery image remove korte product show/details page e jaan (removal ekhane support kora hoyni)</small>
+                                        <small class="text-muted d-block mt-1">Image-er upore red cross e click korle "Removed" hobe ebong Save korle oi image delete hobe. Bhul hole abar cross e click korle undo hobe.</small>
                                     </div>
                                 @endif
                             </div>
@@ -774,6 +779,28 @@
         @media (max-width: 1024px) {
             .fixed-action-bar { left: 0; }
         }
+
+        /* Current gallery image remove (red cross) */
+        .gallery-thumb { position: relative; display: inline-block; line-height: 0; }
+        .gallery-thumb img {
+            width: 90px; height: 90px; object-fit: cover; border-radius: 6px;
+            display: block; transition: opacity .15s ease, filter .15s ease;
+        }
+        .gallery-remove-btn {
+            position: absolute; top: -8px; right: -8px; z-index: 2;
+            width: 24px; height: 24px; margin: 0; border: 2px solid #fff; border-radius: 50%;
+            background: #dc3545; color: #fff; font-size: 16px; font-weight: 700; line-height: 20px;
+            text-align: center; cursor: pointer; box-shadow: 0 1px 4px rgba(0,0,0,.35);
+        }
+        .gallery-remove-btn:hover { background: #b02a37; }
+        .gallery-remove-input:checked ~ img { opacity: .25; filter: grayscale(1); }
+        .gallery-remove-input:checked ~ .gallery-remove-btn { background: #6c757d; }
+        .gallery-removed-badge {
+            display: none; position: absolute; left: 50%; top: 50%; z-index: 1;
+            transform: translate(-50%, -50%); padding: 3px 7px; border-radius: 4px;
+            background: rgba(0,0,0,.72); color: #fff; font-size: 10px; line-height: 1; white-space: nowrap;
+        }
+        .gallery-remove-input:checked ~ .gallery-removed-badge { display: block; }
     </style>
 @endpush
 
@@ -988,12 +1015,8 @@
                 calculatePercentFromPrice();
             }
 
-            // Update button-er click sorasori form submit korbe (plugin atkalew)
-            const productForm = document.getElementById('productForm');
-            productForm.querySelector('button[type=submit]').addEventListener('click', function (e) {
-                e.preventDefault();
-                productForm.submit();
-            });
+            // Gallery images imageuploadify plugin-er madhye diye submit hoy,
+            // tai button-e alada native submit lagbe na (sob file taholeo asbe).
         });
     </script>
 

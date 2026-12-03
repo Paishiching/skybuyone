@@ -44,7 +44,12 @@
     </FilesMatch>
 </IfModule>
 
+# Auth pages must never appear in search results. The Blade meta tag already
+# says noindex; this header repeats the signal at the HTTP level.
+SetEnvIf Request_URI "^/(register|login|login-verify)(/|$)" BUYDOR_AUTH_NOINDEX=1
+
 <IfModule mod_headers.c>
+    Header always set X-Robots-Tag "noindex, nofollow" env=BUYDOR_AUTH_NOINDEX
     Header always set X-Content-Type-Options "nosniff"
     Header always set X-Frame-Options "SAMEORIGIN"
     Header always set Referrer-Policy "strict-origin-when-cross-origin"

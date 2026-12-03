@@ -327,6 +327,8 @@ class ProductController extends Controller
             'thumbnail'                  => ['nullable', 'image', 'max:2048'],
             'gallery_images'             => ['nullable', 'array'],
             'gallery_images.*'           => ['image', 'max:2048'],
+            'remove_gallery_images'      => ['nullable', 'array'],
+            'remove_gallery_images.*'    => ['integer'],
             'colors'                     => ['nullable', 'array'],
             'colors.*'                   => ['exists:attribute_values,id'],
             'sizes'                      => ['nullable', 'array'],
@@ -452,6 +454,16 @@ class ProductController extends Controller
 
             if ($request->hasFile('thumbnail') && $oldThumbnail) {
                 $pathsToDelete[] = $oldThumbnail;
+            }
+
+            // Current gallery image : tick deya gulo muche, notun gulo add
+            $removeGalleryIds = collect($validated['remove_gallery_images'] ?? [])->map(fn ($id) => (int) $id)->all();
+
+            if (! empty($removeGalleryIds)) {
+                foreach ($product->productImages()->whereIn('id', $removeGalleryIds)->get() as $galleryImage) {
+                    $pathsToDelete[] = $galleryImage->image_path;
+                    $galleryImage->delete();
+                }
             }
 
             if ($request->hasFile('gallery_images')) {

@@ -36,6 +36,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>@yield('title') - {{ $authName }}</title>
+    <meta name="robots" content="noindex, nofollow" />
+    <link rel="canonical" href="{{ url('/') }}" />
 
     <!-- Favicon -->
     <link rel="icon" href="{{ $faviconUrl }}">
@@ -54,6 +56,8 @@
         .au-top img{height:52px;width:auto;max-width:100%;object-fit:contain;display:block;margin:0 auto}
         .au-top .au-sitename{font-size:24px;font-weight:700;color:var(--au-w)}
         .au-form{padding:28px 32px 30px}
+        .au-title{margin:0 0 6px;text-align:center;font-size:26px;font-weight:800;line-height:1.25;color:var(--au-n)}
+        .au-subtitle{margin:0 0 22px;text-align:center;font-size:14px;line-height:1.6;color:var(--au-n);opacity:.8}
         .au-text{margin:0 0 20px;font-size:14px;line-height:1.6;color:var(--au-n);opacity:.8}
         .au-field{margin-bottom:18px}
         .au-label{display:block;margin-bottom:6px;font-size:14px;font-weight:600;color:var(--au-n)}

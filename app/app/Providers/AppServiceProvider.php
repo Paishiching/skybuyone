@@ -29,7 +29,7 @@ use League\MimeTypeDetection\ExtensionMimeTypeDetector;
 class AppServiceProvider extends ServiceProvider
 {
     // Key bodle dile purano menu cache automatic bad hoye jay
-    public const HEADER_CATEGORIES_CACHE_KEY = 'header.categories.v3';
+    public const HEADER_CATEGORIES_CACHE_KEY = 'header.categories.v4';
 
     public function register(): void
     {
@@ -91,27 +91,46 @@ class AppServiceProvider extends ServiceProvider
                             ->orderBy('name')
                             ->get();
 
+                        $categoryIds = $categories->pluck('id');
                         $subCategoryIds = $categories->flatMap(fn ($category) => $category->children->pluck('id'));
-                        $brandsBySubCategory = $subCategoryIds->isEmpty()
+
+                        $brandRows = ($categoryIds->isEmpty() && $subCategoryIds->isEmpty())
                             ? collect()
                             : DB::table('products')
                                 ->join('brands', 'brands.id', '=', 'products.brand_id')
-                                ->join('categories as menu_subcategories', 'menu_subcategories.id', '=', 'products.sub_category_id')
-                                ->whereIn('products.sub_category_id', $subCategoryIds)
-                                ->whereColumn('products.category_id', 'menu_subcategories.parent_id')
                                 ->where('products.status', 'published')
                                 ->where('brands.status', true)
                                 ->whereNull('products.deleted_at')
-                                ->select('products.sub_category_id', 'brands.id', 'brands.name', 'brands.slug')
+                                ->where(function ($q) use ($categoryIds, $subCategoryIds) {
+                                    $q->whereIn('products.category_id', $categoryIds)
+                                        ->orWhereIn('products.sub_category_id', $subCategoryIds);
+                                })
+                                ->select('products.category_id', 'products.sub_category_id', 'brands.id', 'brands.name', 'brands.slug', 'brands.logo')
                                 ->distinct()
                                 ->orderBy('brands.name')
-                                ->get()
-                                ->groupBy('sub_category_id');
+                                ->get();
+
+                        // Brand list per sub-category + per parent category
+                        $brandsBySubCategory = $brandRows->whereNotNull('sub_category_id')->groupBy('sub_category_id');
+                        $brandsByOwnCategory = $brandRows->whereNull('sub_category_id')->groupBy('category_id');
+                        $brandsByCategory = $brandRows->groupBy('category_id');
 
                         foreach ($categories as $category) {
+                            $parentBrands = collect($brandsByCategory->get($category->id, collect()));
+
                             foreach ($category->children as $subCategory) {
-                                $subCategory->setRelation('menuBrands', $brandsBySubCategory->get($subCategory->id, collect()));
+                                $subCategoryBrands = collect($brandsBySubCategory->get($subCategory->id, collect()))
+                                    ->unique('id')
+                                    ->values();
+                                $subCategory->setRelation('menuBrands', $subCategoryBrands);
+                                $parentBrands = $parentBrands->merge($subCategoryBrands);
                             }
+
+                            $category->setRelation('menuBrands', $parentBrands->unique('id')->values());
+                            $category->setRelation(
+                                'menuBrandsOwn',
+                                collect($brandsByOwnCategory->get($category->id, collect()))->unique('id')->values()
+                            );
                         }
 
                         return $categories;

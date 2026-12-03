@@ -4,7 +4,9 @@
 
 @section('content')
 
-    <link rel="stylesheet" href="{{ asset('/') }}frontend/assets/css/eb-home.css?v=30">
+    <h1 class="eb-sr-only">Online Shopping in Bangladesh – Buydor | Order Now from Buydorbd.com</h1>
+
+    <link rel="stylesheet" href="{{ asset('/') }}frontend/assets/css/eb-home.css?v=34">
 
     {{-- ================= HERO : main slider + side sliders (desktop 2 tile, mobile 4 tile) ================= --}}
     @php
@@ -134,9 +136,10 @@
         </section>
     @endif
 
-    {{-- ================= CATEGORY WISE SECTIONS (+ dual banners after 2nd) ================= --}}
+    {{-- ================= CATEGORY WISE SECTIONS (Admin > Categories e "Shown" thaka category) ================= --}}
+    {{-- Heading + "All Products" button + product grid (electronicsbangladesh.com er moto) --}}
     @foreach($categorySections as $category)
-        <section class="eb-block">
+        <section class="eb-block eb-cat-section">
             <div class="container">
                 <div class="eb-sec-head">
                     <h2>{{ $category->section_title ?? $category->name }}</h2>
@@ -145,10 +148,13 @@
                         <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 2l4 4-4 4"/></svg>
                     </a>
                 </div>
-                <div class="eb-prod-marquee eb-home-prod-marquee" style="--prod-dur: {{ max(20, $category->sectionProducts->count() * 24) }}s">
+
+                {{-- 8ta ba beshi product thakle 1 bar, kom thakle 8 bar repeat (Hot Deals er moto), shob somoy auto slide --}}
+                @php($half = $category->sectionProducts->count() >= 8 ? 1 : 8)
+                <div class="eb-prod-marquee eb-home-prod-marquee" style="--prod-dur: {{ max(20, $category->sectionProducts->count() * $half * 24) }}s">
                     <div class="eb-prod-track">
-                        @foreach(range(1, 12) as $copy)
-                            @php($duplicate = $copy > 6)
+                        @foreach(range(1, $half * 2) as $copy)
+                            @php($duplicate = $copy > $half)
                             <div class="eb-prod-group" @if($duplicate) aria-hidden="true" @endif>
                                 @foreach($category->sectionProducts as $product)
                                     @include('frontend.partials.product-card', ['product' => $product, 'duplicate' => $duplicate, 'showChatNow' => true, 'chatNowBelowRating' => true])
@@ -186,9 +192,9 @@
                         <h2>Featured brands</h2>
                         <p>Authentic products from official and verified brand partners.</p>
                     </div>
-                    <a href="{{ route('brands.index') }}" class="eb-brand-browse">
-                        Browse all
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg>
+                    <a href="{{ route('brands.index') }}" class="eb-brand-browse" title="Brand Details">
+                        <span>Brand Details</span>
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg>
                     </a>
                 </div>
                 <div class="eb-brand-grid">

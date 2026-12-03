@@ -332,22 +332,24 @@ class CheckoutController extends Controller
         }
     }
 
-    public function success(Order $order)
+    /**
+     * Route parameter ta plain string hishebe nei (BD-ORD-0025),
+     * jate route model binding (id diye khuja) er upor depend na korte hoy.
+     */
+    public function success(string $order)
     {
+        $order = Order::query()
+            ->where('order_number', $order)
+            ->orWhere('id', ctype_digit($order) ? (int) $order : 0)
+            ->firstOrFail();
+
         // Shudhu nijer order dekhte parbe
         abort_unless(
             Auth::check() && (int) $order->customer_id === (int) optional(Auth::user()->customer)->id,
             403
         );
 
-        $order->load([
-            'orderItems.product.productSpecifications',
-            'shippingAddress',
-            'shippingZone',
-            'payments.paymentMethod',
-            'shipments.courier',
-        ]);
-
+        // Success page e relation lage na, tai eager load bad (missing relation e 500 hoto)
         return view('frontend.checkout.success', compact('order'));
     }
 }

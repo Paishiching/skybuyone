@@ -16,6 +16,23 @@
             .eb-shop .eb-pc-price{min-height:26px}
             .eb-shop .eb-pc-rate{min-height:18px}
         }
+
+        /* Brand logo strip under sub-category tiles */
+        .eb-brandstrip{margin-top:18px;padding-top:16px;border-top:1px solid var(--eb-line)}
+        .eb-brandstrip--solo{margin-top:0;padding-top:0;border-top:0}
+        .eb-brandstrip-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
+        .eb-brandstrip-head h3{margin:0;font-size:15px;font-weight:700;color:var(--eb-navy);font-family:'Poppins',sans-serif}
+        .eb-brandstrip-clear{font-size:12px;font-weight:600;color:var(--eb-orange)}
+        .eb-brandstrip-list{display:flex;flex-wrap:wrap;gap:10px}
+        .eb-brandchip{display:inline-flex;align-items:center;justify-content:center;min-width:92px;height:56px;padding:6px 14px;border:1px solid var(--eb-line);border-radius:10px;background:#fff;transition:border-color .2s,box-shadow .2s}
+        .eb-brandchip img{width:auto;height:auto;max-width:84px;max-height:40px;object-fit:contain;display:block}
+        .eb-brandchip span{font-size:13px;font-weight:600;color:var(--eb-navy);white-space:nowrap}
+        .eb-brandchip:hover,.eb-brandchip.is-active{border-color:var(--eb-orange);box-shadow:0 4px 12px rgba(253,104,1,.15)}
+        .eb-brandchip.is-active span{color:var(--eb-orange)}
+        @media (max-width:767px){
+            .eb-brandchip{min-width:74px;height:48px;padding:5px 10px}
+            .eb-brandchip img{max-width:64px;max-height:32px}
+        }
     </style>
 
     @php
@@ -40,6 +57,24 @@
         // Sub-category tile : parent/child hole parent er children, na hole sob parent category
         if ($parentObj) { $tiles = $parentObj->children; $tilesTitle = $parentObj->name; }
         else            { $tiles = $categories;           $tilesTitle = 'Shop by Category'; }
+
+        // Current category / sub-category er brand logo strip
+        $brandStrip = collect();
+        $brandStripCategory = null;
+        if (request('category') && isset($headerCategories)) {
+            $headerParent = $headerCategories->first(function ($c) {
+                return $c->slug === request('category')
+                    || $c->children->contains(fn ($child) => $child->slug === request('category'));
+            });
+
+            if ($headerParent) {
+                $headerChild = $headerParent->children->firstWhere('slug', request('category'));
+                $brandStripCategory = $headerChild ?: $headerParent;
+                $brandStrip = $headerChild
+                    ? ($headerChild->menuBrands ?? collect())
+                    : ($headerParent->menuBrands ?? collect());
+            }
+        }
     @endphp
 
     <nav class="eb-crumb" aria-label="Breadcrumb">
@@ -142,8 +177,9 @@
                 <div class="eb-shop-main">
 
                     {{-- ===== Sub-category tiles (Flipkart style) ===== --}}
-                    @if($tiles->isNotEmpty())
+                    @if($tiles->isNotEmpty() || $brandStrip->isNotEmpty())
                         <div class="eb-subcats">
+                            @if($tiles->isNotEmpty())
                             <h2 class="eb-subcats-title">{{ $tilesTitle }}</h2>
                             <div class="eb-subcats-grid">
                                 @if($parentObj)
@@ -173,6 +209,38 @@
                                     </a>
                                 @endforeach
                             </div>
+                            @endif
+
+                            @if($brandStrip->isNotEmpty())
+                                @php
+                                    $brandQueryBase = request()->except(['brands', 'page']);
+                                    $selectedBrands = array_map('strval', (array) request('brands', []));
+                                @endphp
+                                <div class="eb-brandstrip {{ $tiles->isEmpty() ? 'eb-brandstrip--solo' : '' }}">
+                                    <div class="eb-brandstrip-head">
+                                        <h3>{{ $brandStripCategory?->name }} Brands</h3>
+                                        @if(!empty($selectedBrands))
+                                            <a href="{{ route('categories.shop', $brandQueryBase) }}" class="eb-brandstrip-clear">View All</a>
+                                        @endif
+                                    </div>
+                                    <div class="eb-brandstrip-list">
+                                        @foreach($brandStrip as $brand)
+                                            @php $brandIsActive = in_array((string) $brand->slug, $selectedBrands, true); @endphp
+                                            <a href="{{ $brandIsActive
+                                                    ? route('categories.shop', $brandQueryBase)
+                                                    : route('categories.shop', array_merge($brandQueryBase, ['brands' => [$brand->slug]])) }}"
+                                               class="eb-brandchip {{ $brandIsActive ? 'is-active' : '' }}"
+                                               title="{{ $brand->name }}" aria-label="{{ $brand->name }}">
+                                                @if(!empty($brand->logo))
+                                                    <img src="{{ asset('storage/' . $brand->logo) }}" alt="{{ $brand->name }}" loading="lazy">
+                                                @else
+                                                    <span>{{ $brand->name }}</span>
+                                                @endif
+                                            </a>
+                                        @endforeach
+                                    </div>
+                                </div>
+                            @endif
                         </div>
                     @endif
 

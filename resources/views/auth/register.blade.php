@@ -1,6 +1,6 @@
 @extends('auth.layout')
 
-@section('title', 'Register')
+@section('title', 'Create Account')
 
 @section('content')
     <form method="POST" action="{{ route('register') }}">

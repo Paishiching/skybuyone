@@ -1,6 +1,6 @@
 @extends('auth.layout')
 
-@section('title', 'Register')
+@section('title', 'Create Account')
 
 @section('content')
     <form method="POST" action="{{ route('register') }}">
@@ -55,7 +55,7 @@
 
     <p class="au-alt">
         Already registered?
-        <a href="{{ route('login') }}" class="au-link">Log in</a>
+        <a href="{{ route('otp.login') }}" class="au-link">Log in</a>
     </p>
 @endsection
 

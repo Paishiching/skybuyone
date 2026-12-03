@@ -14,8 +14,8 @@
 |                       Array hole prothom ta (apnar slug) age khujbe, na pele porer naam gulo (naam diye) try korbe.
 |            limit    => koyta product anbe (default 10)
 |            order    => 'latest' (default) | 'discount' (beshi discount age) | 'best_selling' (beshi sold age)
-|            Slug na mille ba product na thakle oi section dekhabe na.
-|            Keno skip holo seta storage/logs/laravel.log e likha thakbe.
+|            Configured section category/product na thakleo homepage-e thakbe;
+|            product na thakle section-e empty-state message dekhabe.
 |            'sections' khali [] rakhle auto: product beshi thaka top category gulo dekhabe.
 */
 
@@ -30,11 +30,12 @@ return [
     ],
 
     'sections' => [
-        ['title' => 'Beat the Heat!',          'category' => ['air-conditioner',  'Air Conditioner', 'Air Conditioners', 'AC'],         'limit' => 10, 'order' => 'discount'],
+        ['title' => 'Air Conditioner',         'category' => ['air-conditioner',  'Air Conditioner', 'Air Conditioners', 'AC'],         'limit' => 10, 'order' => 'discount'],
         ['title' => 'Best Selling Television', 'category' => ['television',       'Television', 'Televisions', 'TV'],                   'limit' => 10, 'order' => 'best_selling'],
         ['title' => 'Refrigerator',            'category' => ['refrigerator',     'Refrigerator', 'Refrigerators', 'Fridge'],           'limit' => 10, 'order' => 'latest'],
         ['title' => 'Washing Machine',         'category' => ['washing-machine',  'Washing Machine', 'Washing Machines'],               'limit' => 10, 'order' => 'latest'],
         ['title' => 'Microwave Oven',          'category' => ['microwave-oven',   'Microwave Oven', 'Microwave Ovens', 'Microwave'],    'limit' => 10, 'order' => 'latest'],
+        ['title' => 'Geyser',                  'category' => ['geyser',           'Geyser', 'Water Heater'],                             'limit' => 10, 'order' => 'latest'],
         ['title' => 'Small Appliances',        'category' => ['small-appliances', 'Small Appliances', 'Small Appliance'],               'limit' => 10, 'order' => 'latest'],
     ],
 

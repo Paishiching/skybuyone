@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 40" role="img" aria-label="Credit Card">
+  <rect x="2" y="3" width="60" height="34" rx="5" fill="#fff" stroke="#263b80" stroke-width="3"/>
+  <path d="M3.5 12h57" stroke="#263b80" stroke-width="6"/>
+  <rect x="9" y="23" width="13" height="8" rx="2" fill="#e8b84a"/>
+  <path d="M39 27h14" stroke="#7b879b" stroke-width="3" stroke-linecap="round"/>
+</svg>

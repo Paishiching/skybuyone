@@ -9,7 +9,11 @@ Disallow: /cart
 Disallow: /checkout
 Disallow: /compare-index
 Disallow: /customer/
-Disallow: /login-verify
+# Auth pages also carry <meta name="robots" content="noindex, nofollow"> and
+# an X-Robots-Tag header. They are disallowed here as requested.
+Disallow: /login
+# /login-verify stays crawlable so Google can actually read its noindex tag.
+# Disallow: /login-verify
 Disallow: /orderpanel
 Disallow: /product-specs
 Disallow: /ref/

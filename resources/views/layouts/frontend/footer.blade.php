@@ -15,7 +15,14 @@
     ], fn ($s) => !empty($s['url']));
     $whatsapp = preg_replace('/[^0-9]/', '', (string) $site->whatsapp_number);
     $logoDark = $site->logo_dark ? asset('storage/' . $site->logo_dark) : null;
-    $payImg   = asset('/') . 'frontend/assets/images/icons/payment.png';
+    $paymentMethods = [
+        ['label' => 'Visa', 'src' => 'payment-visa.png'],
+        ['label' => 'Mastercard', 'src' => 'payment-mastercard.png'],
+        ['label' => 'SSLCommerz', 'src' => 'payment-sslcommerz.svg'],
+        ['label' => 'bKash', 'src' => 'payment-bkash.png'],
+        ['label' => 'Nagad', 'src' => 'payment-nagad.png'],
+        ['label' => 'Credit Card', 'src' => 'payment-credit-card.svg'],
+    ];
 
     $footerAbout = $site->footer_about ?: "Welcome to Buydor, your trusted destination for top-tier electronics. We are committed to redefining your shopping experience by offering an unmatched selection of authentic domestic and international brands. Driven by a passion for quality and innovation, our core mission is to ensure absolute customer satisfaction at every step. At Buydor, we don't just sell electronics—we build lasting relationships through reliability, excellence, and exceptional service.";
     $frontendUser = auth('web')->user();
@@ -88,7 +95,9 @@
     .sf-sep{display:inline-block;margin:0 8px;opacity:.5}
     .sf-dev a{color:#fff;font-weight:600;text-decoration:none;transition:color .2s ease}
     .sf-dev a:hover{color:#fd6801}
-    .sf-pay{background:#fff;border-radius:10px;padding:6px 12px;max-width:100%;height:auto;box-shadow:0 6px 18px rgba(42,53,130,.3)}
+    .sf-pay{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:7px;width:max-content;max-width:100%;margin:0 auto;background:#fff;border:1px solid rgba(42,53,130,.12);border-radius:8px;padding:6px 8px;box-shadow:0 6px 18px rgba(42,53,130,.3)}
+    .sf-pay img{display:block;width:auto;max-width:72px;height:25px;object-fit:contain}
+    .sf-pay img[alt="SSLCommerz"]{max-width:74px;height:22px}
 
     @media (max-width:767px){
         .sf-title{margin-top:8px}
@@ -202,7 +211,6 @@
                     <li><a href="{{ route('wishlist.index') }}">Wishlist</a></li>
                     <li><a href="{{ route('compare.index') }}">Compare</a></li>
                     <li><a href="{{ route('cart.index') }}">Cart</a></li>
-                    <li><a href="{{ route('blog.index') }}">Blog</a></li>
                     <li><a href="{{ route('stores') }}">Stores</a></li>
                     {{-- <li><a href="{{ route('become-vendor.create') }}">Become a Vendor</a></li>
                     <li><a href="{{ route('become-supplier.create') }}">Become a Supplier</a></li>
@@ -245,7 +253,11 @@
     {{-- MOBILE ONLY : payment logo -> social icons (divider soho) --}}
     <div class="sf-mob d-md-none">
         <div class="sf-pay-wrap">
-            <img class="sf-pay" src="{{ $payImg }}" alt="Accepted payment methods">
+            <div class="sf-pay" aria-label="Accepted payment methods">
+                @foreach($paymentMethods as $method)
+                    <img src="{{ asset('frontend/assets/images/icons/' . $method['src']) }}" alt="{{ $method['label'] }}" loading="lazy">
+                @endforeach
+            </div>
         </div>
         @if(count($socials))
             <div class="sf-social">
@@ -271,7 +283,11 @@
                 </div>
                 {{-- Desktop only payment logo --}}
                 <div class="col-lg-4 text-lg-end d-none d-lg-block">
-                    <img class="sf-pay" src="{{ $payImg }}" alt="Accepted payment methods">
+                    <div class="sf-pay ms-lg-auto" aria-label="Accepted payment methods">
+                        @foreach($paymentMethods as $method)
+                            <img src="{{ asset('frontend/assets/images/icons/' . $method['src']) }}" alt="{{ $method['label'] }}" loading="lazy">
+                        @endforeach
+                    </div>
                 </div>
             </div>
         </div>

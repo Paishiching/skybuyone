@@ -4,8 +4,8 @@
 
 @section('content')
 
-    <link rel="stylesheet" href="{{ asset('/') }}frontend/assets/css/eb-home.css?v=28">
-    <link rel="stylesheet" href="{{ asset('/') }}frontend/assets/css/eb-shop.css?v=3">
+    <link rel="stylesheet" href="{{ asset('/') }}frontend/assets/css/eb-home.css?v=32">
+    <link rel="stylesheet" href="{{ asset('/') }}frontend/assets/css/eb-shop.css?v=8">
 
     {{-- product card er price / rating / Chat Now button sob card e same line e rakhar jonno --}}
     <style>
@@ -15,6 +15,23 @@
         @media (max-width:767px){
             .eb-shop .eb-pc-price{min-height:26px}
             .eb-shop .eb-pc-rate{min-height:18px}
+        }
+
+        /* Brand logo strip under sub-category tiles */
+        .eb-brandstrip{margin-top:18px;padding-top:16px;border-top:1px solid var(--eb-line)}
+        .eb-brandstrip--solo{margin-top:0;padding-top:0;border-top:0}
+        .eb-brandstrip-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
+        .eb-brandstrip-head h3{margin:0;font-size:15px;font-weight:700;color:var(--eb-navy);font-family:'Poppins',sans-serif}
+        .eb-brandstrip-clear{font-size:12px;font-weight:600;color:var(--eb-orange)}
+        .eb-brandstrip-list{display:flex;flex-wrap:wrap;gap:10px}
+        .eb-brandchip{display:inline-flex;align-items:center;justify-content:center;min-width:92px;height:56px;padding:6px 14px;border:1px solid var(--eb-line);border-radius:10px;background:#fff;transition:border-color .2s,box-shadow .2s}
+        .eb-brandchip img{width:auto;height:auto;max-width:84px;max-height:40px;object-fit:contain;display:block}
+        .eb-brandchip span{font-size:13px;font-weight:600;color:var(--eb-navy);white-space:nowrap}
+        .eb-brandchip:hover,.eb-brandchip.is-active{border-color:var(--eb-orange);box-shadow:0 4px 12px rgba(253,104,1,.15)}
+        .eb-brandchip.is-active span{color:var(--eb-orange)}
+        @media (max-width:767px){
+            .eb-brandchip{min-width:74px;height:48px;padding:5px 10px}
+            .eb-brandchip img{max-width:64px;max-height:32px}
         }
     </style>
 
@@ -40,6 +57,29 @@
         // Sub-category tile : parent/child hole parent er children, na hole sob parent category
         if ($parentObj) { $tiles = $parentObj->children; $tilesTitle = $parentObj->name; }
         else            { $tiles = $categories;           $tilesTitle = 'Shop by Category'; }
+
+        // Mobile product pages should open directly on results after a subcategory
+        // or brand is selected. Keep browse tiles on parent/all-category pages.
+        $hideFilteredCategoryTiles = request()->filled('brands')
+            || ($parentObj && request()->filled('category') && request('category') !== $parentObj->slug);
+
+        // Current category / sub-category er brand logo strip
+        $brandStrip = collect();
+        $brandStripCategory = null;
+        if (request('category') && isset($headerCategories)) {
+            $headerParent = $headerCategories->first(function ($c) {
+                return $c->slug === request('category')
+                    || $c->children->contains(fn ($child) => $child->slug === request('category'));
+            });
+
+            if ($headerParent) {
+                $headerChild = $headerParent->children->firstWhere('slug', request('category'));
+                $brandStripCategory = $headerChild ?: $headerParent;
+                $brandStrip = $headerChild
+                    ? ($headerChild->menuBrands ?? collect())
+                    : ($headerParent->menuBrands ?? collect());
+            }
+        }
     @endphp
 
     <nav class="eb-crumb" aria-label="Breadcrumb">
@@ -61,6 +101,7 @@
                 <h1>{{ $pageTitle }}</h1>
             </div>
 
+            <div class="eb-filter-backdrop" id="ebFilterBackdrop" aria-hidden="true"></div>
             <div class="eb-shop-layout">
 
                 {{-- ================= SIDEBAR ================= --}}
@@ -98,6 +139,10 @@
                     </div>
 
                     <form method="GET" action="{{ route('categories.shop') }}" id="filterForm">
+                        <div class="eb-filter-drawer-head">
+                            <h2>Filters</h2>
+                            <button type="button" id="ebFilterClose" aria-label="Close filters">&times;</button>
+                        </div>
                         {{-- filter korle category / sort jeno hariye na jay --}}
                         @if(request('category'))
                             <input type="hidden" name="category" value="{{ request('category') }}">
@@ -106,25 +151,33 @@
                             <input type="hidden" name="sort" value="{{ request('sort') }}">
                         @endif
 
-                        <div class="eb-side-box">
-                            <h3>Price</h3>
+                        @php
+                            $rangeMax = max(1, (int) ceil($priceMax ?: 999999));
+                            $selectedMinPrice = request()->filled('min_price') ? (int) request('min_price') : 0;
+                            $selectedMaxPrice = request()->filled('max_price') ? (int) request('max_price') : $rangeMax;
+                        @endphp
+                        <details class="eb-side-box eb-filter-group" open>
+                            <summary><h3>Filter by price</h3><span class="eb-filter-chevron">⌃</span></summary>
                             <div class="eb-price">
-                                <input type="number" name="min_price" value="{{ request('min_price') }}" placeholder="Min" min="0">
+                                <input type="number" id="ebMinPrice" name="min_price" value="{{ $selectedMinPrice }}" placeholder="Min" min="0" max="{{ $rangeMax }}">
                                 <span>–</span>
-                                <input type="number" name="max_price" value="{{ request('max_price') }}" placeholder="Max" min="0">
+                                <input type="number" id="ebMaxPrice" name="max_price" value="{{ $selectedMaxPrice }}" placeholder="Max" min="0" max="{{ $rangeMax }}">
                             </div>
-                            <button type="submit" class="eb-apply">Apply</button>
-                        </div>
+                            <div class="eb-price-range" id="ebPriceRange" style="--min: {{ min(100, ($selectedMinPrice / $rangeMax) * 100) }}%; --max: {{ min(100, ($selectedMaxPrice / $rangeMax) * 100) }}%">
+                                <input type="range" id="ebMinRange" min="0" max="{{ $rangeMax }}" value="{{ min($rangeMax, $selectedMinPrice) }}" aria-label="Minimum price">
+                                <input type="range" id="ebMaxRange" min="0" max="{{ $rangeMax }}" value="{{ min($rangeMax, $selectedMaxPrice) }}" aria-label="Maximum price">
+                            </div>
+                            <p class="eb-price-caption">Price: ৳{{ number_format($selectedMinPrice) }} – ৳{{ number_format($selectedMaxPrice) }}</p>
+                        </details>
 
                         @if($brands->isNotEmpty())
-                            <div class="eb-side-box">
-                                <h3>Brand</h3>
+                            <details class="eb-side-box eb-filter-group" open>
+                                <summary><h3>Brand</h3><span class="eb-filter-chevron">⌃</span></summary>
                                 <ul class="eb-check">
                                     @foreach($brands as $brand)
                                         <li>
                                             <label>
                                                 <input type="checkbox" name="brands[]" value="{{ $brand->slug }}"
-                                                       onchange="document.getElementById('filterForm').submit()"
                                                     {{ in_array($brand->slug, (array) request('brands', [])) ? 'checked' : '' }}>
                                                 <span>{{ $brand->name }}</span>
                                                 <em>({{ $brand->products_count }})</em>
@@ -132,8 +185,51 @@
                                         </li>
                                     @endforeach
                                 </ul>
-                            </div>
+                            </details>
                         @endif
+
+                        @foreach($filterAttributes as $attribute)
+                            @if($attribute->attributeValues->isNotEmpty())
+                                @php
+                                    $selectedAttributeValues = array_map('strval', (array) data_get(request()->input('attributes', []), $attribute->id, []));
+                                @endphp
+                                <details class="eb-side-box eb-filter-group" open>
+                                    <summary><h3>{{ $attribute->name }}</h3><span class="eb-filter-chevron">⌃</span></summary>
+                                    <ul class="eb-check {{ in_array(mb_strtolower(trim($attribute->name)), ['capacity', 'cooling capacity'], true) ? 'eb-check--stacked' : '' }}">
+                                        @foreach($attribute->attributeValues as $value)
+                                            <li>
+                                                <label>
+                                                    <input type="checkbox" name="attributes[{{ $attribute->id }}][]" value="{{ $value->id }}"
+                                                        {{ in_array((string) $value->id, $selectedAttributeValues, true) ? 'checked' : '' }}>
+                                                    <span>{{ $value->value }}</span>
+                                                </label>
+                                            </li>
+                                        @endforeach
+                                    </ul>
+                                </details>
+                            @endif
+                        @endforeach
+
+                        @foreach($specificationFilters as $specificationFilter)
+                            @php
+                                $selectedSpecificationValues = array_map('strval', (array) data_get(request()->input('specifications', []), $specificationFilter->key, []));
+                            @endphp
+                            <details class="eb-side-box eb-filter-group" open>
+                                <summary><h3>{{ $specificationFilter->name }}</h3><span class="eb-filter-chevron">⌃</span></summary>
+                                <ul class="eb-check">
+                                    @foreach($specificationFilter->values as $value)
+                                        <li>
+                                            <label>
+                                                <input type="checkbox" name="specifications[{{ $specificationFilter->key }}][]" value="{{ $value }}"
+                                                    {{ in_array((string) $value, $selectedSpecificationValues, true) ? 'checked' : '' }}>
+                                                <span>{{ $value }}</span>
+                                            </label>
+                                        </li>
+                                    @endforeach
+                                </ul>
+                            </details>
+                        @endforeach
+
                     </form>
 
                 </aside>
@@ -142,8 +238,9 @@
                 <div class="eb-shop-main">
 
                     {{-- ===== Sub-category tiles (Flipkart style) ===== --}}
-                    @if($tiles->isNotEmpty())
-                        <div class="eb-subcats">
+                    @if($tiles->isNotEmpty() || $brandStrip->isNotEmpty())
+                        <div class="eb-subcats {{ $hideFilteredCategoryTiles ? 'eb-subcats--filtered-hidden' : '' }}">
+                            @if($tiles->isNotEmpty())
                             <h2 class="eb-subcats-title">{{ $tilesTitle }}</h2>
                             <div class="eb-subcats-grid">
                                 @if($parentObj)
@@ -173,12 +270,44 @@
                                     </a>
                                 @endforeach
                             </div>
+                            @endif
+
+                            @if($brandStrip->isNotEmpty())
+                                @php
+                                    $brandQueryBase = request()->except(['brands', 'page']);
+                                    $selectedBrands = array_map('strval', (array) request('brands', []));
+                                @endphp
+                                <div class="eb-brandstrip {{ $tiles->isEmpty() ? 'eb-brandstrip--solo' : '' }}">
+                                    <div class="eb-brandstrip-head">
+                                        <h3>{{ $brandStripCategory?->name }} Brands</h3>
+                                        @if(!empty($selectedBrands))
+                                            <a href="{{ route('categories.shop', $brandQueryBase) }}" class="eb-brandstrip-clear">View All</a>
+                                        @endif
+                                    </div>
+                                    <div class="eb-brandstrip-list">
+                                        @foreach($brandStrip as $brand)
+                                            @php $brandIsActive = in_array((string) $brand->slug, $selectedBrands, true); @endphp
+                                            <a href="{{ $brandIsActive
+                                                    ? route('categories.shop', $brandQueryBase)
+                                                    : route('categories.shop', array_merge($brandQueryBase, ['brands' => [$brand->slug]])) }}"
+                                               class="eb-brandchip {{ $brandIsActive ? 'is-active' : '' }}"
+                                               title="{{ $brand->name }}" aria-label="{{ $brand->name }}">
+                                                @if(!empty($brand->logo))
+                                                    <img src="{{ asset('storage/' . $brand->logo) }}" alt="{{ $brand->name }}" loading="lazy">
+                                                @else
+                                                    <span>{{ $brand->name }}</span>
+                                                @endif
+                                            </a>
+                                        @endforeach
+                                    </div>
+                                </div>
+                            @endif
                         </div>
                     @endif
 
                     <div class="eb-bar">
                         <button type="button" class="eb-filter-btn"
-                                onclick="document.getElementById('ebSide').classList.toggle('is-open')">
+                                id="ebFilterOpen" aria-controls="ebSide" aria-expanded="false">
                             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M7 12h10M10 18h4"/></svg>
                             Filters
                         </button>
@@ -196,7 +325,13 @@
 
                         <form method="GET" action="{{ route('categories.shop') }}" id="sortForm" class="eb-sort">
                             @foreach(request()->except(['sort','page']) as $key => $value)
-                                @if(is_array($value))
+                                @if(in_array($key, ['attributes', 'specifications'], true) && is_array($value))
+                                    @foreach($value as $groupKey => $groupValues)
+                                        @foreach((array) $groupValues as $groupValue)
+                                            <input type="hidden" name="{{ $key }}[{{ $groupKey }}][]" value="{{ $groupValue }}">
+                                        @endforeach
+                                    @endforeach
+                                @elseif(is_array($value))
                                     @foreach($value as $v)
                                         <input type="hidden" name="{{ $key }}[]" value="{{ $v }}">
                                     @endforeach
@@ -251,5 +386,94 @@
 
         </div>
     </section>
+
+    <script>
+        (function () {
+            const sidebar = document.getElementById('ebSide');
+            const backdrop = document.getElementById('ebFilterBackdrop');
+            const openButton = document.getElementById('ebFilterOpen');
+            const closeButton = document.getElementById('ebFilterClose');
+
+            function closeFilters() {
+                sidebar?.classList.remove('is-open');
+                backdrop?.classList.remove('is-open');
+                document.body.classList.remove('eb-filter-lock');
+                openButton?.setAttribute('aria-expanded', 'false');
+                backdrop?.setAttribute('aria-hidden', 'true');
+            }
+
+            openButton?.addEventListener('click', function () {
+                sidebar?.classList.add('is-open');
+                backdrop?.classList.add('is-open');
+                document.body.classList.add('eb-filter-lock');
+                openButton.setAttribute('aria-expanded', 'true');
+                backdrop?.setAttribute('aria-hidden', 'false');
+            });
+            closeButton?.addEventListener('click', closeFilters);
+            backdrop?.addEventListener('click', closeFilters);
+            document.addEventListener('keydown', function (event) {
+                if (event.key === 'Escape') closeFilters();
+            });
+
+            const range = document.getElementById('ebPriceRange');
+            const minRange = document.getElementById('ebMinRange');
+            const maxRange = document.getElementById('ebMaxRange');
+            const minPrice = document.getElementById('ebMinPrice');
+            const maxPrice = document.getElementById('ebMaxPrice');
+            const caption = document.querySelector('.eb-price-caption');
+            const filterForm = document.getElementById('filterForm');
+            let priceSubmitTimer;
+
+            function submitPriceFilter() {
+                window.clearTimeout(priceSubmitTimer);
+                priceSubmitTimer = window.setTimeout(() => filterForm?.requestSubmit(), 450);
+            }
+
+            filterForm?.addEventListener('change', function (event) {
+                if (event.target.matches('input[type="checkbox"][name^="brands"], input[type="checkbox"][name^="attributes"], input[type="checkbox"][name^="specifications"]')) {
+                    filterForm.requestSubmit();
+                }
+
+                if (event.target.matches('#ebMinRange, #ebMaxRange, #ebMinPrice, #ebMaxPrice')) {
+                    submitPriceFilter();
+                }
+            });
+
+            if (!range || !minRange || !maxRange || !minPrice || !maxPrice) return;
+
+            const maxValue = Number(maxRange.max) || 1;
+            const formatPrice = value => '৳' + Number(value).toLocaleString('en-US');
+            function syncPrice(source) {
+                let minValue = Math.max(0, Math.min(maxValue, Number(minRange.value) || 0));
+                let maxPriceValue = Math.max(0, Math.min(maxValue, Number(maxRange.value) || 0));
+
+                if (minValue > maxPriceValue) {
+                    if (source === 'min') maxPriceValue = minValue;
+                    else minValue = maxPriceValue;
+                    minRange.value = minValue;
+                    maxRange.value = maxPriceValue;
+                }
+
+                minPrice.value = minValue;
+                maxPrice.value = maxPriceValue;
+                range.style.setProperty('--min', ((minValue / maxValue) * 100) + '%');
+                range.style.setProperty('--max', ((maxPriceValue / maxValue) * 100) + '%');
+                if (caption) caption.textContent = 'Price: ' + formatPrice(minValue) + ' – ' + formatPrice(maxPriceValue);
+            }
+
+            minRange.addEventListener('input', () => syncPrice('min'));
+            maxRange.addEventListener('input', () => syncPrice('max'));
+            minPrice.addEventListener('input', function () {
+                minRange.value = Math.min(maxValue, Math.max(0, Number(this.value) || 0));
+                syncPrice('min');
+                submitPriceFilter();
+            });
+            maxPrice.addEventListener('input', function () {
+                maxRange.value = Math.min(maxValue, Math.max(0, Number(this.value) || 0));
+                syncPrice('max');
+                submitPriceFilter();
+            });
+        })();
+    </script>
 
 @endsection

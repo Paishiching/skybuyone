@@ -832,13 +832,8 @@
                 calculatePercentFromPrice();
             }
 
-            // Save button-এর click সরাসরি form submit করবে (plugin আটকালেও)
-            const productForm = document.getElementById('productForm');
-            productForm.querySelector('button[type=submit]').addEventListener('click', function (e) {
-                e.preventDefault();
-                console.log('save clicked');
-                productForm.submit();
-            });
+            // Gallery images imageuploadify plugin-er madhye diye submit hoy,
+            // tai button-e alada native submit lagbe na (sob file taholeo asbe).
         });
     </script>
 

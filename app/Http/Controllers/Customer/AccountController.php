@@ -8,9 +8,11 @@ use App\Models\Customer;
 use App\Models\Order;
 use App\Models\Rfq;
 use App\Models\Shipment;
+use App\Models\WebsiteSetting;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rules\Password;
@@ -20,6 +22,28 @@ class AccountController extends Controller
     protected function customer(): Customer
     {
         return Customer::firstOrCreate(['user_id' => Auth::id()]);
+    }
+
+    /**
+     * Order number (BD-ORD-0025) ba id diye order khuje ber kore,
+     * ebong shudhu nijer order hole return kore.
+     */
+    protected function findOwnedOrder(string $order): Order
+    {
+        $found = Order::query()
+            ->where('customer_id', $this->customer()->id)
+            ->where(function ($query) use ($order) {
+                $query->where('order_number', $order);
+
+                if (ctype_digit($order)) {
+                    $query->orWhere('id', (int) $order);
+                }
+            })
+            ->first();
+
+        abort_if(! $found, 404);
+
+        return $found;
     }
 
     public function dashboard()
@@ -80,20 +104,35 @@ class AccountController extends Controller
         return view('customer.account.orders', compact('orders'));
     }
 
-    public function orderDetails(Order $order)
+    /**
+     * Order details page ar nai: "View order" click korle sorasori invoice dekhabe.
+     * (account.orders.show route ta ager moto-i thakbe, tai onno jaygar link bhangbe na.)
+     */
+    public function orderDetails(string $order)
     {
-        abort_unless((int) $order->customer_id === (int) $this->customer()->id, 404);
+        return $this->invoice($order);
+    }
 
+    /**
+     * Backend er shathe ekoi view (superadmin.orders.invoice) - ek jaygay change korle duto jaygay change hobe.
+     */
+    public function invoice(string $order)
+    {
+        $order = $this->findOwnedOrder($order);
+
+        // Backend invoice er moto ekoi relation load
         $order->load([
-            'orderItems.product.productSpecifications',
-            'orderItems.productVariant',
             'shippingAddress',
-            'shippingZone',
+            'orderItems.product.productSpecifications',
             'payments.paymentMethod',
-            'shipments.courier',
+            'payments.depositDetails',
+            'createdBy',
         ]);
 
-        return view('customer.account.order-show', compact('order'));
+        $site = WebsiteSetting::current() ?? new WebsiteSetting();
+        $invoiceBackUrl = Route::has('account.orders') ? route('account.orders') : url('/');
+
+        return view('superadmin.orders.invoice', compact('order', 'site', 'invoiceBackUrl'));
     }
 
     public function addresses()

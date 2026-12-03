@@ -24,11 +24,13 @@
 
                 <h1>Thank you for your purchase</h1>
                 <p>We've received your order and will ship it in 2–3 business days.</p>
-                <p>Your order number is <span class="no">#{{ $order->formatted_reference }}</span></p>
+                <p>Your order number is <span class="no">#{{ $order->order_number }}</span></p>
 
                 <div class="cs-btns cs-actions">
-                    <a href="{{ route('account.orders.show', $order->order_number) }}" class="cs-btn fill">View order details</a>
-                    <a href="{{ route('homes') }}" class="cs-btn outline">Continue shopping</a>
+                    @if (\Illuminate\Support\Facades\Route::has('account.orders.show'))
+                        <a href="{{ route('account.orders.show', $order->order_number) }}" class="cs-btn fill" target="_blank" rel="noopener">View invoice</a>
+                    @endif
+                    <a href="{{ \Illuminate\Support\Facades\Route::has('homes') ? route('homes') : url('/') }}" class="cs-btn outline">Continue shopping</a>
                 </div>
             </div>
         </div>

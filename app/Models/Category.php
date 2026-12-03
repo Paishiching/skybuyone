@@ -17,6 +17,12 @@ class Category extends Model
         'slug',
         'image',
         'status',
+        'show_on_home',
+    ];
+
+    protected $casts = [
+        'status' => 'boolean',
+        'show_on_home' => 'boolean',
     ];
 
     // Parent Category (যদি এটা একটা SubCategory হয়)

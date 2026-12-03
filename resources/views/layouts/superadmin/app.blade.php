@@ -250,7 +250,7 @@
 </script>
 
 <!--plugins-->
-<script src="{{asset('/')}}superadmin/assets/plugins/Drag-And-Drop/dist/imageuploadify.min.js"></script>
+<script src="{{asset('/')}}superadmin/assets/plugins/Drag-And-Drop/dist/imageuploadify.min.js?v=3"></script>
 <script>
     $(document).ready(function () {
         if ($('#image-uploadify').length) {

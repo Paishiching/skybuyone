@@ -91,6 +91,15 @@
                                         <label class="form-check-label" for="status">Active</label>
                                     </div>
                                 </div>
+
+                                <div class="mb-3">
+                                    <div class="form-check form-switch">
+                                        <input class="form-check-input" type="checkbox" role="switch" id="show_on_home" name="show_on_home" value="1"
+                                            {{ old('show_on_home', $category->show_on_home) ? 'checked' : '' }}>
+                                        <label class="form-check-label" for="show_on_home">Show this category on homepage</label>
+                                    </div>
+                                    <small class="text-muted">On korle homepage-e ei category-r product section dekhabe.</small>
+                                </div>
                             </div>
                         </div>
 

@@ -5,6 +5,7 @@ namespace App\Http\Controllers\SuperAdmin;
 use App\Http\Controllers\Controller;
 use App\Models\Category;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 
@@ -35,10 +36,12 @@ class CategoryController extends Controller
             'parent_id' => ['nullable', 'exists:categories,id'],
             'image'     => ['nullable', 'image', 'max:2048'],
             'status'    => ['nullable', 'boolean'],
+            'show_on_home' => ['nullable', 'boolean'],
         ]);
 
         $validated['slug'] = $validated['slug'] ?? Str::slug($validated['name']);
         $validated['status'] = $request->boolean('status');
+        $validated['show_on_home'] = $request->boolean('show_on_home');
         $validated['parent_id'] = $validated['parent_id'] ?: null;
 
         if ($request->hasFile('image')) {
@@ -46,6 +49,7 @@ class CategoryController extends Controller
         }
 
         Category::create($validated);
+        Cache::forget('storefront.home.data.v6');
 
         return redirect()->route('superadmin.categories.index')->with('success', 'Category created successfully.');
     }
@@ -77,10 +81,12 @@ class CategoryController extends Controller
             'parent_id' => ['nullable', 'exists:categories,id'],
             'image'     => ['nullable', 'image', 'max:2048'],
             'status'    => ['nullable', 'boolean'],
+            'show_on_home' => ['nullable', 'boolean'],
         ]);
 
         $validated['slug'] = $validated['slug'] ?? $category->slug;
         $validated['status'] = $request->boolean('status');
+        $validated['show_on_home'] = $request->boolean('show_on_home');
         $validated['parent_id'] = $validated['parent_id'] ?: null;
 
         if ($request->hasFile('image')) {
@@ -91,6 +97,7 @@ class CategoryController extends Controller
         }
 
         $category->update($validated);
+        Cache::forget('storefront.home.data.v6');
 
         // index-এ ফিরে ওই category-র row-তে যাবে (anchor)
         return redirect(route('superadmin.categories.index') . '#category-' . $category->id)

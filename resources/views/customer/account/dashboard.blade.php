@@ -21,7 +21,7 @@
             <div><small>Pending Orders</small><b>{{ $stats['pending'] }}</b></div>
         </div>
         <div class="dsh-stat">
-            <div class="dsh-ico green"><svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 2v20M17 6H9.500a3.500 3.500 0 000 7h5a3.500 3.500 0 010 7H6"/></svg></div>
+            <div class="dsh-ico green"><span style="font-size:28px;font-weight:800;line-height:1">&#2547;</span></div>
             <div><small>Total Spent</small><b>Tk. {{ number_format($stats['spent'], 2) }}</b></div>
         </div>
     </div>
@@ -100,7 +100,7 @@
                             <td><span class="dsh-badge {{ $order->payment_status }}">{{ $order->payment_status ?: 'unpaid' }}</span></td>
                             @php($dashboardStatus = $order->shipments->sortByDesc('id')->first()?->status ?: $order->status)
                             <td><span class="dsh-badge {{ $dashboardStatus }}">{{ str($dashboardStatus)->replace('_', ' ')->title() }}</span></td>
-                            <td><a class="dsh-view" href="{{ route('checkout.success', $order->order_number) }}">View</a></td>
+                            <td><a class="dsh-view" href="{{ route('account.orders.show', $order->order_number) }}" target="_blank" rel="noopener">Invoice</a></td>
                         </tr>
                     @endforeach
                     </tbody>

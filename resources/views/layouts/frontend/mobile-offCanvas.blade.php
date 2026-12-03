@@ -36,6 +36,20 @@
 
         return null; // image na pele letter fallback dekhabe
     };
+
+    $mobileBrandLinksByCategory = collect($headerCategories ?? [])->mapWithKeys(function ($category) {
+        $links = collect();
+        foreach ($category->children as $sub) {
+            foreach ($sub->menuBrands ?? collect() as $brand) {
+                $links->push(['brand' => $brand, 'category' => $sub]);
+            }
+        }
+        foreach ($category->menuBrandsOwn ?? collect() as $brand) {
+            $links->push(['brand' => $brand, 'category' => $category]);
+        }
+
+        return [$category->id => $links->unique(fn ($entry) => $entry['brand']->id)->values()];
+    });
 @endphp
 
 <!-- OffCanvas Wishlist Start -->
@@ -134,6 +148,9 @@
     .eb-ml-foot a{display:flex;align-items:center;gap:10px;padding:9px 0;font-size:15px;font-weight:600;color:#2a3582;text-decoration:none}
     .eb-ml-foot a:hover{color:#fd6801}
     .eb-ml-foot svg{width:20px;height:20px;flex:0 0 20px;color:#fd6801}
+
+    /* Brand logo chips inside category drawer */
+    .eb-m-brand-list a img{display:block;width:auto;height:auto;max-width:100%;max-height:100%;object-fit:contain}
 </style>
 
 <div id="offcanvas-menu-list" class="offcanvas offcanvas-mobile-menu">
@@ -269,16 +286,28 @@
                                         </span>
                                         <em>{{ $sub->name }}</em>
                                     </a>
-                                    @if($sub->menuBrands->isNotEmpty())
-                                        <div class="eb-m-brand-list">
-                                            <strong>{{ $sub->name }} brands</strong>
-                                            @foreach($sub->menuBrands as $brand)
-                                                <a href="{{ route('categories.shop', ['category' => $sub->slug, 'brands' => [$brand->slug]]) }}">{{ $brand->name }}</a>
-                                            @endforeach
-                                        </div>
-                                    @endif
                                 @endforeach
                             </div>
+
+                            @if($mobileBrandLinksByCategory->get($category->id, collect())->isNotEmpty())
+                                <section class="eb-m-brand-section" aria-label="{{ $category->name }} brands">
+                                    <h4 class="eb-cat-heading">Brand</h4>
+                                    <div class="eb-m-brand-list">
+                                    @foreach($mobileBrandLinksByCategory->get($category->id, collect()) as $brandLink)
+                                        @php($brand = $brandLink['brand'])
+                                        <a href="{{ route('categories.shop', ['category' => $brandLink['category']->slug, 'brands' => [$brand->slug]]) }}"
+                                           title="{{ $brand->name }}" aria-label="{{ $brand->name }}">
+                                            @if(!empty($brand->logo))
+                                                <img src="{{ asset('storage/' . $brand->logo) }}" alt="{{ $brand->name }}" loading="lazy" onerror="this.hidden=true;this.nextElementSibling.hidden=false">
+                                                <span hidden>{{ $brand->name }}</span>
+                                            @else
+                                                <span>{{ $brand->name }}</span>
+                                            @endif
+                                        </a>
+                                    @endforeach
+                                    </div>
+                                </section>
+                            @endif
                         </div>
                     @endforeach
                 </div>

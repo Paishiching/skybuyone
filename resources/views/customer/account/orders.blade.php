@@ -37,7 +37,7 @@
                             @php($orderStatus = $order->shipments->sortByDesc('id')->first()?->status ?: $order->status)
                             @php($orderStatusLabel = str($orderStatus)->replace('_', ' ')->title())
                             <td><span class="dsh-badge {{ $orderStatus }}">{{ $orderStatusLabel }}</span></td>
-                            <td><a class="dsh-view" href="{{ route('account.orders.show', $order->order_number) }}">View</a></td>
+                            <td><a class="dsh-view" href="{{ route('account.orders.show', $order->order_number) }}" target="_blank" rel="noopener">Invoice</a></td>
                         </tr>
                     @endforeach
                     </tbody>

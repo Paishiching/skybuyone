@@ -11,7 +11,6 @@ use App\Services\MobileDealFeed;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
 
@@ -19,7 +18,7 @@ class HomeController extends Controller
 {
     public function index()
     {
-        $homeData = Cache::remember('storefront.home.data.v3', now()->addSeconds(45), function () {
+        $homeData = Cache::remember('storefront.home.data.v7', now()->addSeconds(45), function () {
             // ---------- Banners (Admin > Banners e position onujayi) ----------
             $heroMain = Banner::active()->position('hero_main')->ordered()->get();
 
@@ -56,10 +55,9 @@ class HomeController extends Controller
                 ->get();
 
         // ---------- Category wise product sections ----------
-            $categorySections = $this->buildCategorySections($rootCategories);
+            $categorySections = $this->buildCategorySections();
             $featuredBrands = Brand::query()
                 ->where('status', true)
-                ->whereHas('products', fn ($query) => $query->active())
                 ->orderBy('name')
                 ->limit(24)
                 ->get(['id', 'name', 'slug', 'logo']);
@@ -80,61 +78,64 @@ class HomeController extends Controller
     }
 
     /**
-     * config/home.php te 'sections' thakle oigulo (custom title + category slug/naam),
-     * na thakle (ba kono section na mille) product beshi thaka top root category gulo.
+     * Admin > Categories e "Shown" (show_on_home) thaka category gulor section.
+     * Shown category r product thakle-i section hobe; Hidden category r section hobe na.
      */
-    private function buildCategorySections($rootCategories)
+    private function buildCategorySections()
     {
         $configured = collect(config('home.sections', []));
-        $sections   = collect();
+        $sections = collect();
+        $includedIds = [];
 
-        if ($configured->isNotEmpty()) {
-            $sections = $configured
-                ->map(function ($cfg) {
-                    // 'category' ekta string ba array (slug, tarpor naam gulo) dutoi cholbe
-                    $keys = array_values(array_filter(
-                        array_map(fn ($k) => trim((string) $k), (array) ($cfg['category'] ?? [])),
-                        fn ($k) => $k !== ''
-                    ));
+        // Keep the configured storefront order and headings for the main sections.
+        foreach ($configured as $cfg) {
+            $keys = array_values(array_filter(
+                array_map(fn ($key) => trim((string) $key), (array) ($cfg['category'] ?? [])),
+                fn ($key) => $key !== ''
+            ));
 
-                    if (empty($keys)) {
-                        return null;
-                    }
+            if (!$keys) {
+                continue;
+            }
 
-                    $category = $this->findCategory($keys);
+            $category = $this->findCategory($keys);
+            if (!$category || !$category->show_on_home) {
+                continue;
+            }
 
-                    if (!$category) {
-                        Log::warning('Home section category not found: ' . implode(' | ', $keys));
-                        return null;
-                    }
+            // Ekoi category duibar na dekhay
+            if (in_array($category->id, $includedIds, true)) {
+                continue;
+            }
 
-                    $section = $this->fillSection(
-                        $category,
-                        $cfg['title'] ?? $category->name,
-                        (int) ($cfg['limit'] ?? 10),
-                        $cfg['order'] ?? 'latest'
-                    );
+            $section = $this->fillSection(
+                $category,
+                $cfg['title'] ?? $category->name,
+                (int) ($cfg['limit'] ?? 10),
+                $cfg['order'] ?? 'latest'
+            );
 
-                    if (!$section) {
-                        Log::warning('Home section has no active product: ' . $category->name);
-                    }
-
-                    return $section;
-                })
-                ->filter()
-                ->values();
+            $includedIds[] = $category->id;
+            if ($section) {
+                $sections->push($section);
+            }
         }
 
-        // Config e kono section na mille / kono category na mille auto fallback
-        if ($sections->isEmpty()) {
-            $sections = $rootCategories
-                ->take(6)
-                ->map(fn ($category) => $this->fillSection($category, $category->name, 10, 'latest'))
-                ->filter()
-                ->values();
-        }
+        // Admin e "Shown" kora baki shob category automatic section pabe.
+        Category::query()
+            ->where('status', 1)
+            ->where('show_on_home', true)
+            ->whereNotIn('id', $includedIds ?: [0])
+            ->orderBy('id')
+            ->get()
+            ->each(function (Category $category) use ($sections) {
+                $section = $this->fillSection($category, $category->name, 10, 'latest');
+                if ($section) {
+                    $sections->push($section);
+                }
+            });
 
-        return $sections;
+        return $sections->values();
     }
 
     /**
@@ -176,14 +177,12 @@ class HomeController extends Controller
     }
 
     /**
-     * Category + tar sub category er product ene section banay. Product na thakle null.
+     * Category + tar shob sub category (sub-sub o) er product ene section banay.
      * $order: latest | discount | best_selling
      */
     private function fillSection(Category $category, string $title, int $limit, string $order)
     {
-        $ids = Category::where('parent_id', $category->id)
-            ->pluck('id')
-            ->push($category->id);
+        $ids = $this->descendantIds((int) $category->id);
 
         $query = $this->baseProducts()
             ->where(function ($q) use ($ids) {
@@ -210,6 +209,22 @@ class HomeController extends Controller
         $category->sectionProducts = $products;
 
         return $category;
+    }
+
+    /** Category r shob child, grand-child ID (nijer shoho). */
+    private function descendantIds(int $rootId): array
+    {
+        $ids     = [$rootId];
+        $parents = [$rootId];
+
+        while ($parents) {
+            $children = Category::whereIn('parent_id', $parents)->pluck('id')->all();
+            $children = array_values(array_diff($children, $ids));
+            $ids      = array_merge($ids, $children);
+            $parents  = $children;
+        }
+
+        return $ids;
     }
 
     /**
