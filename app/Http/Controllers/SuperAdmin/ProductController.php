@@ -22,9 +22,12 @@ class ProductController extends Controller
 {
     public function index(Request $request)
     {
-        $products = Product::with(['category', 'brand', 'vendor'])
+        $products = Product::query()
+            ->select('products.*')
+            ->selectRaw('ROW_NUMBER() OVER (ORDER BY products.id ASC) AS serial_no')
+            ->with(['category', 'brand', 'vendor'])
             ->when($request->query('status') === 'pending', fn ($q) => $q->where('status', 'pending'))
-            ->latest('id')
+            ->latest('products.id')
             ->get();
 
         return view('superadmin.products.index', compact('products'));

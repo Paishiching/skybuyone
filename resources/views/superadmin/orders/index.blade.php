@@ -42,7 +42,7 @@
                 </div>
             @endif
 
-            <div class="card">
+            <div class="card mb-0">
                 <div class="card-body">
                     <section class="order-filter-panel mb-4">
                         <div class="order-panel-title">Filter</div>
@@ -224,8 +224,8 @@
                         @endif
                     @endforeach
 
-                    <div class="mt-3">
-                        {{ $orders->links() }}
+                    <div class="orders-pagination mt-3">
+                        {{ $orders->withQueryString()->links('pagination::bootstrap-5') }}
                     </div>
                 </div>
             </div>
@@ -233,7 +233,53 @@
     </div>
 
     <style>
-        .superadmin-orders-table-wrap { -webkit-overflow-scrolling: touch; }
+        /* Footer card er thik niche lege thakbe, majkhane/niche kono gap nei */
+        .page-wrapper {
+            height: auto !important;
+            min-height: 0 !important;
+            padding-bottom: 0 !important;
+            margin-bottom: 0 !important;
+        }
+        .page-wrapper .page-content {
+            padding-bottom: 12px !important;
+            margin-bottom: 0 !important;
+            min-height: 0 !important;
+        }
+        .page-wrapper .page-content > .card { margin-bottom: 0 !important; }
+        .page-footer,
+        .page-wrapper ~ footer,
+        .page-wrapper + .page-footer {
+            position: static !important;
+            bottom: auto !important;
+            margin: 0 !important;
+        }
+        body, html { min-height: 0 !important; }
+
+        /* Table box: vitor e vertical + horizontal scrollbar sobsomoy dekha jabe */
+        .superadmin-orders-table-wrap {
+            max-height: calc(100vh - 230px);
+            min-height: 320px;
+            overflow: auto;
+            -webkit-overflow-scrolling: touch;
+            border-bottom: 1px solid #dee2e6;
+        }
+        .superadmin-orders-table-wrap::-webkit-scrollbar { height: 12px; width: 12px; }
+        .superadmin-orders-table-wrap::-webkit-scrollbar-thumb { background: #a0a4ab; border-radius: 8px; }
+        .superadmin-orders-table-wrap::-webkit-scrollbar-track { background: #eef0f3; }
+
+        /* Header sticky, vertical scroll korleo upore thake */
+        .superadmin-orders-table thead th {
+            position: sticky;
+            top: 0;
+            z-index: 3;
+            background: #f8f9fa;
+            box-shadow: 0 1px 0 #dee2e6;
+        }
+
+        /* Pagination: info (left) + page numbers (right) */
+        .orders-pagination nav { width: 100%; }
+        .orders-pagination .pagination { margin-bottom: 0; flex-wrap: wrap; }
+
         .order-filter-panel,
         .order-staff-summary { border: 1px solid #e5e7eb; border-radius: 10px; padding: 16px; background: #fff; }
         .order-panel-title { font-weight: 700; margin-bottom: 14px; }
@@ -261,7 +307,7 @@
         .superadmin-orders-table td.order-products { min-width: 220px; max-width: 300px; white-space: normal; }
         .superadmin-orders-table td.order-staff-cell { min-width: 155px; white-space: normal; }
 
-        /* Action column: sticky, fixed width */
+        /* Action column: sticky (right), fixed width */
         .superadmin-orders-table th:last-child,
         .superadmin-orders-table td.order-actions-cell {
             position: sticky;
@@ -276,14 +322,17 @@
             padding-left: 8px;
             padding-right: 8px;
         }
-        .superadmin-orders-table th:last-child { background: #f8f9fa; z-index: 3; }
+        .superadmin-orders-table th:last-child { background: #f8f9fa; z-index: 4; top: 0; }
 
         html.dark-theme .order-filter-panel,
         html.dark-theme .order-staff-summary { background: #16181f; border-color: rgb(255 255 255 / 14%); color: #e4e5e6; }
         html.dark-theme .order-panel-title,
         html.dark-theme .order-filter-panel .form-label { color: #e4e5e6!important; }
+        html.dark-theme .superadmin-orders-table thead th { background: #262a34; color: #fff; box-shadow: 0 1px 0 rgb(255 255 255 / 14%); }
         html.dark-theme .superadmin-orders-table td.order-actions-cell { background: #1c1f27; color: #e4e5e6; }
         html.dark-theme .superadmin-orders-table th:last-child { background: #262a34; color: #fff; }
+        html.dark-theme .superadmin-orders-table-wrap::-webkit-scrollbar-track { background: #1c1f27; }
+        html.dark-theme .superadmin-orders-table-wrap { border-bottom-color: rgb(255 255 255 / 14%); }
 
         .superadmin-orders-table .order-actions {
             display: flex;
@@ -329,6 +378,7 @@
         }
         @media (max-width: 767.98px) {
             .order-filter-panel, .order-staff-summary { padding: 12px; }
+            .superadmin-orders-table-wrap { max-height: calc(100vh - 250px); min-height: 280px; }
             .superadmin-orders-table th:last-child,
             .superadmin-orders-table td.order-actions-cell { width: 130px; min-width: 130px; max-width: 130px; }
         }
@@ -356,79 +406,3 @@
         </script>
     @endif
 @endsection
-
-<!--@push('scripts')-->
-<!--    <script>-->
-<!--        (function () {-->
-<!--            const form     = document.getElementById('bulkForm');-->
-<!--            const checkAll = document.getElementById('checkAll');-->
-<!--            const counter  = document.getElementById('selectedCount');-->
-<!--            const courier  = document.getElementById('bulkCourier');-->
-<!--            if (!form || !checkAll || !counter) return;-->
-<!--            const rows     = () => document.querySelectorAll('.row-check');-->
-<!--            const checked  = () => document.querySelectorAll('.row-check:checked');-->
-
-<!--            function refresh() {-->
-<!--                counter.textContent = checked().length;-->
-<!--                checkAll.checked = rows().length > 0 && checked().length === rows().length;-->
-<!--            }-->
-
-<!--            checkAll.addEventListener('change', function () {-->
-<!--                rows().forEach(b => b.checked = checkAll.checked);-->
-<!--                refresh();-->
-<!--            });-->
-<!--            rows().forEach(b => b.addEventListener('change', refresh));-->
-<!--            refresh();-->
-
-<!--            form.addEventListener('submit', function (e) {-->
-<!--                const btn = e.submitter;-->
-<!--                const n   = checked().length;-->
-
-<!--                if (n === 0) {-->
-<!--                    e.preventDefault();-->
-<!--                    alert('Select at least one order.');-->
-<!--                    return;-->
-<!--                }-->
-
-<!--                if (btn && btn.id === 'btnCourier') {-->
-<!--                    if (!courier.value) {-->
-<!--                        e.preventDefault();-->
-<!--                        alert('Select a courier first.');-->
-<!--                        return;-->
-<!--                    }-->
-<!--                    if (n > 20) {-->
-<!--                        e.preventDefault();-->
-<!--                        alert('Select up to 20 orders at a time.');-->
-<!--                        return;-->
-<!--                    }-->
-<!--                    if (!confirm('Send ' + n + ' order(s) to ' + courier.selectedOptions[0].text + '?')) {-->
-<!--                        e.preventDefault();-->
-<!--                        return;-->
-<!--                    }-->
-<!--                } else if (btn && btn.id === 'btnDelete') {-->
-<!--                    if (!confirm('Delete ' + n + ' order(s)? Only cancelled orders will be deleted.')) {-->
-<!--                        e.preventDefault();-->
-<!--                        return;-->
-<!--                    }-->
-<!--                } else if (btn && btn.classList.contains('bulk-status')) {-->
-<!--                    if (!confirm('Change status of ' + n + ' order(s) to ' + btn.textContent.trim() + '?')) {-->
-<!--                        e.preventDefault();-->
-<!--                        return;-->
-<!--                    }-->
-<!--                }-->
-
-<!--                if (btn) {-->
-                    // disabled button er name/value jeno haray na jay
-<!--                    const hidden = document.createElement('input');-->
-<!--                    hidden.type = 'hidden';-->
-<!--                    hidden.name = btn.name || '_';-->
-<!--                    hidden.value = btn.value || '';-->
-<!--                    form.appendChild(hidden);-->
-
-<!--                    btn.disabled = true;-->
-<!--                    btn.innerHTML = 'Please wait...';-->
-<!--                }-->
-<!--            });-->
-<!--        })();-->
-<!--    </script>-->
-<!--@endpush-->

@@ -12,6 +12,7 @@ use App\View\Composers\SuperAdminHeaderComposer;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Filesystem\FilesystemAdapter;
 use Illuminate\Http\Request;
+use Illuminate\Pagination\Paginator;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
@@ -38,6 +39,9 @@ class AppServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
+        // Pagination shob jaygay Bootstrap 5 view use korbe (Tailwind SVG arrow er boro hoye jaoya fix)
+        Paginator::useBootstrapFive();
+
         $this->registerFileinfoFallbackDisk();
 
         RateLimiter::for('vendor-login', fn (Request $request) => Limit::perMinute(10)
