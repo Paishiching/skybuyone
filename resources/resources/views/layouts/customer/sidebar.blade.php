@@ -1,1 +1,0 @@
-{{-- customer/sidebar.blade.php --}}

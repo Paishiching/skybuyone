@@ -1,1 +1,0 @@
-{{-- tracking/index.blade.php --}}

@@ -1,1 +1,0 @@
-{{-- verification/shop.blade.php --}}

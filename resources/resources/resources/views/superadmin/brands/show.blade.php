@@ -1,1 +1,0 @@
-{{-- brands/shop.blade.php --}}

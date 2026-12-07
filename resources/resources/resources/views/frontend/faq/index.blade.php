@@ -1,1 +1,0 @@
-{{-- faq/index.blade.php --}}

@@ -1,1 +1,0 @@
-{{-- withdrawals/index.blade.php --}}

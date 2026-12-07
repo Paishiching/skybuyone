@@ -1,1 +1,0 @@
-{{-- components/alert.blade.php --}}

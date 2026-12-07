@@ -1,1 +1,0 @@
-{{-- affiliates/index.blade.php --}}

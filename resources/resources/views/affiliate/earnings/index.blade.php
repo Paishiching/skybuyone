@@ -1,1 +1,0 @@
-{{-- earnings/index.blade.php --}}

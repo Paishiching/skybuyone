@@ -1,1 +1,0 @@
-{{-- wallet/index.blade.php --}}

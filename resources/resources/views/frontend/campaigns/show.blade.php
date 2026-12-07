@@ -1,1 +1,0 @@
-{{-- campaigns/shop.blade.php --}}

@@ -1,1 +1,0 @@
-{{-- resellers/index.blade.php --}}

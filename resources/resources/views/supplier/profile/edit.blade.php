@@ -1,1 +1,0 @@
-{{-- profile/edit.blade.php --}}

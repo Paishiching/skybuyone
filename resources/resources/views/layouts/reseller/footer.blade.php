@@ -1,1 +1,0 @@
-{{-- reseller/footer.blade.php --}}

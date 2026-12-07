@@ -1,1 +1,0 @@
-{{-- finance/shop.blade.php --}}

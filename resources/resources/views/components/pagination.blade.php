@@ -1,1 +1,0 @@
-{{-- components/pagination.blade.php --}}

@@ -1,1 +1,0 @@
-{{-- pricing/index.blade.php --}}

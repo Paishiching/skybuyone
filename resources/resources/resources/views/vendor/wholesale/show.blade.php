@@ -1,1 +1,0 @@
-{{-- wholesale/shop.blade.php --}}

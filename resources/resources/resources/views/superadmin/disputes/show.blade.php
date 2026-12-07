@@ -1,1 +1,0 @@
-{{-- disputes/shop.blade.php --}}

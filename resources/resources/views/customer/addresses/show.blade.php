@@ -1,1 +1,0 @@
-{{-- addresses/shop.blade.php --}}

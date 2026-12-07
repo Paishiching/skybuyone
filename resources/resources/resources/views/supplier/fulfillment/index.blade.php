@@ -1,1 +1,0 @@
-{{-- fulfillment/index.blade.php --}}

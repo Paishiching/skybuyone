@@ -1,1 +1,0 @@
-{{-- delivery/index.blade.php --}}

@@ -1,1 +1,0 @@
-{{-- payments/index.blade.php --}}

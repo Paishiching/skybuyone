@@ -1,1 +1,0 @@
-{{-- settings/index.blade.php --}}

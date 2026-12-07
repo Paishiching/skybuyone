@@ -1,1 +1,0 @@
-{{-- customer/footer.blade.php --}}

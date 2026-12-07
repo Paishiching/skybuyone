@@ -1,1 +1,0 @@
-{{-- vendors/shop.blade.php --}}

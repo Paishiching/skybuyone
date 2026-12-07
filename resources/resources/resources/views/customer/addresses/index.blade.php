@@ -1,1 +1,0 @@
-{{-- addresses/index.blade.php --}}

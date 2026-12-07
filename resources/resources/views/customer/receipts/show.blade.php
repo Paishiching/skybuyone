@@ -1,1 +1,0 @@
-{{-- receipts/shop.blade.php --}}

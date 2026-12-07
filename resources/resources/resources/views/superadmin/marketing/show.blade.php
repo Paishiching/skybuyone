@@ -1,1 +1,0 @@
-{{-- marketing/shop.blade.php --}}

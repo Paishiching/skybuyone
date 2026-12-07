@@ -1,1 +1,0 @@
-{{-- customer/app.blade.php --}}

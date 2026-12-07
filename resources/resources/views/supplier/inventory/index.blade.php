@@ -1,1 +1,0 @@
-{{-- inventory/index.blade.php --}}

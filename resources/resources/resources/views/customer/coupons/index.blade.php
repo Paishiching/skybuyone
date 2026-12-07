@@ -1,1 +1,0 @@
-{{-- coupons/index.blade.php --}}

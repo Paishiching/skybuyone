@@ -1,1 +1,0 @@
-{{-- shipments/index.blade.php --}}

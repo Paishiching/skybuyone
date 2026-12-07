@@ -1,1 +1,0 @@
-{{-- reviews/shop.blade.php --}}
