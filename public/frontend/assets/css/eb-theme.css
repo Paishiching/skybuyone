@@ -40,7 +40,7 @@ body{
    DESKTOP HEADER
    ===================================================================== */
 .eb-header{position:sticky;top:0;z-index:999;background:#fff;box-shadow:0 2px 10px rgba(var(--eb-navy-rgb),.06)}
-.eb-top{background:var(--eb-orange);padding:14px 0}
+.eb-top{background:var(--eb-navy);padding:14px 0}
 .eb-top-row{display:grid;grid-template-columns:1fr minmax(280px,560px) 1fr;align-items:center;gap:28px}
 
 .eb-logo{flex:0 0 auto;display:inline-flex;align-items:center;color:#fff;font-weight:700;font-size:22px;line-height:1.1}
@@ -110,7 +110,7 @@ body{
 /* =====================================================================
    MOBILE HEADER
    ===================================================================== */
-.eb-mobile-header{position:sticky;top:0;z-index:999;background:var(--eb-orange);padding:12px 0 14px;box-shadow:0 2px 8px rgba(var(--eb-orange-rgb),.25)}
+.eb-mobile-header{position:sticky;top:0;z-index:999;background:var(--eb-navy);padding:12px 0 14px;box-shadow:0 2px 8px rgba(var(--eb-navy-rgb),.25)}
 .eb-mh-row{display:flex;align-items:center;gap:12px;margin-bottom:12px}
 .eb-burger{width:34px;height:34px;display:inline-flex;align-items:center;justify-content:center;color:#fff;background:none;border:0;padding:0}
 .eb-burger svg{width:28px;height:28px}
@@ -273,4 +273,63 @@ body{
 @media (max-width:1199px){
     /* product page e fixed Add To Cart bar thakle toast tar upore thake */
     body:has(.pd-sticky) #toastContainer{bottom:84px}
+}
+
+/* =====================================================================
+   MOBILE CATEGORY DRAWER : left rail icon + name center
+   ===================================================================== */
+.eb-cat-side li{width:100%;margin:0}
+.eb-cat-tab{
+    display:flex!important;
+    flex-direction:column!important;
+    align-items:center!important;
+    justify-content:flex-start!important;
+    width:100%!important;
+    margin:0 auto!important;
+    padding-left:2px!important;
+    padding-right:2px!important;
+    text-align:center!important;
+}
+.eb-cat-tab img,
+.eb-cat-tab .eb-cat-letter{
+    margin-left:auto!important;
+    margin-right:auto!important;
+    flex:0 0 auto;
+}
+.eb-cat-tab > span{
+    display:block;
+    width:100%;
+    margin:0 auto;
+    text-align:center;
+}
+
+/* drawer rail : image tile age moto 52x52 center + rounded */
+.eb-cat-tab{padding-left:2px!important;padding-right:2px!important}
+.eb-cat-tab img,
+.eb-cat-tab .eb-cat-letter{
+    width:76px!important;
+    max-width:100%!important;
+    height:64px!important;
+    aspect-ratio:auto!important;
+    object-fit:contain!important;
+    background:#fff;
+    margin:0 auto!important;
+    border:1px solid var(--eb-line)!important;
+    border-radius:12px!important;
+    box-shadow:0 2px 6px rgba(20,35,70,.06)!important;
+}
+.eb-cat-tab .eb-cat-letter{font-size:24px!important}
+.eb-cat-tab.active img,
+.eb-cat-tab.active .eb-cat-letter{
+    border-color:var(--eb-orange)!important;
+    box-shadow:0 3px 10px rgba(253,104,1,.18)!important;
+}
+.eb-cat-tab > span{padding:0 3px}
+
+/* bottom nav center circle : drawer er upore thakbe, top crop hobe na */
+.eb-bottom-nav{overflow:visible!important}
+@media (max-width:1199px){
+    .eb-bottom-nav{z-index:100000!important}
+    .eb-bn-deal{position:relative;z-index:20}
+    .eb-bn-deal-ring{z-index:20}
 }

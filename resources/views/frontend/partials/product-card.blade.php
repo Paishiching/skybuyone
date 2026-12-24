@@ -67,9 +67,9 @@
         @endif
 
         <div class="eb-pc-actions">
-            {{-- .cart-btn + data-product-id = layout er cart popup JS e use hoy (age moto upore icon) --}}
-            <a href="#" class="eb-pc-act cart-btn" data-product-id="{{ $product->id }}" title="Add to cart" aria-label="Add to cart" @if($dup) tabindex="-1" @endif>
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h3l2.4 11.2a2 2 0 0 0 2 1.6h8.2a2 2 0 0 0 2-1.5L21.5 7H6"/><circle cx="9.5" cy="20" r="1.4"/><circle cx="18" cy="20" r="1.4"/></svg>
+            {{-- top action : Chat Now (WhatsApp) --}}
+            <a href="{{ $whatsappUrl }}" class="eb-pc-act eb-pc-chat" target="_blank" rel="noopener noreferrer" title="Chat Now" aria-label="Chat about {{ $product->name }} on WhatsApp" @if($dup) tabindex="-1" @endif>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.4 8.4 0 0 1-9 8.4 9.1 9.1 0 0 1-3.8-.8L3 21l1.7-4.8A8.2 8.2 0 0 1 3.8 12 8.4 8.4 0 0 1 12.2 3.5 8.4 8.4 0 0 1 21 11.5z"/><path d="M8.5 11.5h.01M12 11.5h.01M15.5 11.5h.01"/></svg>
             </a>
             <a href="{{ route('wishlist.index') }}?product_id={{ $product->id }}" class="eb-pc-act eb-pc-heart" title="Add to wishlist" aria-label="Add to wishlist" @if($dup) tabindex="-1" @endif>
                 <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 21s-8-5.2-8-11a4.8 4.8 0 0 1 8-3.5A4.8 4.8 0 0 1 20 10c0 5.8-8 11-8 11z"/></svg>
@@ -83,25 +83,17 @@
                  onerror="this.onerror=null;this.src='{{ $fallback }}';">
         </a>
 
+        @if(($showBrand ?? false) && $brandName)
+            <div class="eb-pc-brand">{{ $brandName }}</div>
+        @endif
+
         <h3 class="eb-pc-name"><a href="{{ $detail }}" title="{{ $product->name }}" @if($dup) tabindex="-1" @endif>{{ $product->name }}</a></h3>
-
-        <div class="eb-pc-brand">{{ $brandName ?: "\u{00A0}" }}</div>
-
-        <div class="eb-pc-stock {{ $inStock ? 'is-in' : 'is-out' }}">
-            @if($inStock)
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5l5 5L20 6.5"/></svg>
-                In stock
-            @else
-                Out of stock
-            @endif
-        </div>
 
         <div class="eb-pc-price">
             @if($onSale)
                 <span class="eb-pc-old">৳ {{ number_format($product->price) }}</span>
             @endif
             <span class="eb-pc-now">৳ {{ number_format($current) }}</span>
-            <span class="eb-pc-vat">incl. VAT</span>
         </div>
 
         <div class="eb-pc-rate">
@@ -110,6 +102,9 @@
                     <svg viewBox="0 0 24 24" class="{{ $i <= $rating ? 'on' : '' }}"><path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4 6.1 20.5l1.2-6.5L2.5 9.4l6.6-.9z"/></svg>
                 @endfor
             </span>
+            @if($showBrand ?? false)
+                <span class="eb-rate-score">{{ number_format((float) ($avgRaw ?? 0), 1) }}</span>
+            @endif
             <span class="eb-rate-count">({{ $reviews }})</span>
             @if(($showChatNow ?? false) && !($chatNowBelowRating ?? false))
                 <a class="eb-pc-chat-now" href="{{ $whatsappUrl }}" target="_blank" rel="noopener noreferrer" aria-label="Chat about {{ $product->name }} on WhatsApp" @if($dup) tabindex="-1" @endif>Chat Now</a>
@@ -117,7 +112,7 @@
         </div>
 
         @if(($showChatNow ?? false) && ($chatNowBelowRating ?? false))
-            <a class="eb-pc-chat-now eb-pc-chat-now--below" href="{{ $whatsappUrl }}" target="_blank" rel="noopener noreferrer" aria-label="Chat about {{ $product->name }} on WhatsApp" @if($dup) tabindex="-1" @endif>Chat Now</a>
+            <a href="#" class="eb-pc-chat-now eb-pc-chat-now--below eb-pc-addcart-btn cart-btn" data-product-id="{{ $product->id }}" aria-label="Add {{ $product->name }} to cart" @if($dup) tabindex="-1" @endif>Add to Cart</a>
         @endif
 
         {{-- SKU : card er vitore, sob card e same line e --}}

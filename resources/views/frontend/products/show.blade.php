@@ -1,12 +1,12 @@
-@extends('layouts.frontend.app')
+﻿@extends('layouts.frontend.app')
 
 @section('title', $product->name)
 
 @section('content')
     {{-- product-card partial (.eb-pc) er style --}}
-    <link rel="stylesheet" href="{{ asset('/') }}frontend/assets/css/eb-home.css?v=30">
+    <link rel="stylesheet" href="{{ asset('/') }}frontend/assets/css/eb-home.css?v=61">
     {{-- product details page er style --}}
-    <link rel="stylesheet" href="{{ asset('/') }}frontend/assets/css/eb-product.css?v=16">
+    <link rel="stylesheet" href="{{ asset('/') }}frontend/assets/css/eb-product.css?v=48">
 
     @php
         $fallbackImg = asset('frontend/assets/images/imageIcon/image.jpg');
@@ -24,6 +24,7 @@
         $percent   = ($onSale && $product->price > 0)
                         ? round((($product->price - $product->discount_price) / $product->price) * 100)
                         : 0;
+        $emiMonthly = $unitPrice > 0 ? (int) round($unitPrice / 24) : 0;
 
         // rating
         $reviewCount = $product->reviews->count();
@@ -145,10 +146,14 @@
             <div class="container">
                 <a href="{{ route('homes') }}">Home</a>
                 @if($product->category)
-                    <span>/</span>
+                    <span>&rsaquo;</span>
                     <a href="{{ route('categories.shop', ['category' => $product->category->slug]) }}">{{ $product->category->name }}</a>
                 @endif
-                <span>/</span>
+                @if(!empty($product->subCategory))
+                    <span>&rsaquo;</span>
+                    <a href="{{ route('categories.shop', ['category' => $product->category->slug ?? '']) }}">{{ $product->subCategory->name }}</a>
+                @endif
+                <span>&rsaquo;</span>
                 <span class="pd-crumb-now">{{ $product->name }}</span>
             </div>
         </nav>
@@ -174,6 +179,18 @@
                             <div class="pd-main" id="mainImageBox">
                                 <img src="{{ $gallery->first() }}" alt="{{ $product->name }}" id="mainProductImage"
                                      onerror="this.onerror=null;this.src='{{ $fallbackImg }}';">
+                                <button type="button" class="pd-zoom-btn" aria-label="Expand product image" title="Expand image"
+                                        onclick="window.open(document.getElementById('mainProductImage').src,'_blank','noopener')">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6"/><path d="M9 21H3v-6"/><path d="M21 3l-7 7"/><path d="M3 21l7-7"/></svg>
+                                </button>
+                                @if($gallery->count() > 1)
+                                    <div class="pd-dots" aria-hidden="true">
+                                        @foreach($gallery as $src)
+                                            <span class="{{ $loop->first ? 'active' : '' }}"></span>
+                                        @endforeach
+                                    </div>
+                                    <span class="pd-count"><b id="pdCountNow">1</b>/{{ $gallery->count() }}</span>
+                                @endif
                             </div>
                         </div>
                     </div>
@@ -182,61 +199,77 @@
                     <div class="col-lg-7">
                         <div class="pd-info">
 
+                            {{-- mobile breadcrumb (gallery er niche) --}}
+                            <nav class="pd-mcrumb" aria-label="Breadcrumb">
+                                <a href="{{ route('homes') }}">Home</a>
+                                @if($product->category)
+                                    <span>&rsaquo;</span>
+                                    <a href="{{ route('categories.shop', ['category' => $product->category->slug]) }}">{{ $product->category->name }}</a>
+                                @endif
+                                @if(!empty($product->subCategory))
+                                    <span>&rsaquo;</span>
+                                    <a href="{{ route('categories.shop', ['category' => $product->category->slug ?? '']) }}">{{ $product->subCategory->name }}</a>
+                                @endif
+                            </nav>
+
+                            {{-- brand pills (desktop: two pills | mobile: one compact pill) --}}
+                            <div class="pd-brand-pill">
+                                <span class="pd-brand-part pd-brand-part-main">
+                                    <span class="pd-brand-ico">
+                                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                                    </span>
+                                    <span class="pd-brand-name">{{ $product->brand->name ?? 'Buydor BD' }}</span>
+                                </span>
+                                <span class="pd-brand-dot">&bull;</span>
+                                <span class="pd-brand-part pd-brand-part-auth">
+                                    <svg class="pd-brand-verified" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.4 1.8 3-.1 1.2 2.7 2.7 1.2-.1 3L23 13l-1.8 2.4.1 3-2.7 1.2-1.2 2.7-3-.1L12 23l-2.4-1.8-3 .1-1.2-2.7-2.7-1.2.1-3L1 13l1.8-2.4-.1-3 2.7-1.2L6.6 3.7l3 .1L12 2zm-1.1 13.6l5.5-5.5-1.4-1.4-4.1 4.1-1.9-1.9-1.4 1.4 3.3 3.3z"/></svg>
+                                    <span class="pd-brand-auth"><span class="pd-auth-long">100% Original Product</span><span class="pd-auth-short">100% Original</span></span>
+                                </span>
+                            </div>
+
                             <div class="pd-title-row">
                                 <h1 class="pd-title">{{ $product->name }}</h1>
-                                <div class="pd-quick">
-                                    <a href="{{ route('compare.index') }}?product_id={{ $product->id }}" class="pd-pill" title="Add to compare">
-                                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3l4 4-4 4"/><path d="M3 7h18"/><path d="M7 21l-4-4 4-4"/><path d="M21 17H3"/></svg>
-                                        Compare
-                                    </a>
-                                    <a href="{{ route('wishlist.index') }}?product_id={{ $product->id }}" class="pd-icon-btn" title="Add to wishlist" aria-label="Add to wishlist">
-                                        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 21s-8-5.2-8-11a4.8 4.8 0 0 1 8-3.5A4.8 4.8 0 0 1 20 10c0 5.8-8 11-8 11z"/></svg>
-                                    </a>
-                                    {{-- mobile only : wishlist er pase Chat Now --}}
-                                    <a href="{{ $productChatUrl }}" target="_blank" rel="noopener noreferrer" class="pd-chat-btn pd-chat-btn--mobile" aria-label="Chat about {{ $product->name }} on WhatsApp">Chat Now</a>
-                                </div>
                             </div>
 
-                            <div class="pd-meta">
-                                @if($product->brand)
-                                    <span>Brand : <b>{{ $product->brand->name }}</b></span>
-                                @endif
-                                @if($product->sku)
-                                    <span>Reference : <b>{{ $product->sku }}</b></span>
-                                @endif
-                                @if($product->model_number)
-                                    <span>Model : <b>{{ $product->model_number }}</b></span>
+                            {{-- price --}}
+                            <div class="pd-price-row">
+                                <span class="pd-price" id="unitPriceDisplay" data-unit-price="{{ $unitPrice }}">Tk {{ number_format($unitPrice) }}</span>
+                                @if($onSale)
+                                    <span class="pd-old">Tk {{ number_format($product->price) }}</span>
+                                    <span class="pd-off">-{{ $percent }}% OFF</span>
+                                    <span class="pd-sep">|</span>
+                                    <span class="pd-save">Save Tk {{ number_format($product->price - $unitPrice) }}</span>
                                 @endif
                             </div>
 
-                            <div class="pd-rate">
+                            <div class="pd-offer-div" aria-hidden="true"></div>
+
+                            <div class="pd-rating-line">
                                 <span class="pd-stars">
                                     @for ($i = 1; $i <= 5; $i++)
                                         <span class="pd-star {{ $i <= $avgRating ? 'on' : '' }}">{!! $starSvg !!}</span>
                                     @endfor
                                 </span>
+                                <b class="pd-rating-score">{{ number_format($avgRaw, 1) }}</b>
                                 <a href="#sec-reviews" class="pd-reviews-link">({{ $reviewCount }} Customer reviews)</a>
+                                <span class="pd-line-sep pd-meta-extra">|</span>
+                                <span class="pd-sku-line pd-meta-extra">SKU: {{ $product->sku ?: 'N/A' }}</span>
                             </div>
 
-                            {{-- price --}}
-                            <div class="pd-price-row">
-                                <span class="pd-price" id="unitPriceDisplay" data-unit-price="{{ $unitPrice }}">৳ {{ number_format($unitPrice) }}</span>
-                                @if($onSale)
-                                    <span class="pd-old">৳ {{ number_format($product->price) }}</span>
-                                    <span class="pd-off">-{{ $percent }}% OFF</span>
-                                @endif
-                                <span class="pd-stock {{ $inStock ? 'is-in' : 'is-out' }}">{{ $inStock ? 'In Stock' : 'Out of Stock' }}</span>
+                            <div class="pd-trust-row">
+                                <span class="pd-trust-item">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+                                    Official Warranty
+                                </span>
+                                <span class="pd-trust-item">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+                                    100% Authentic
+                                </span>
+                                <span class="pd-trust-item">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+                                    Free Delivery &amp; Installation
+                                </span>
                             </div>
-
-                            @if($emiPlans->isNotEmpty())
-                                <div class="pd-finance-row">
-                                    <span><strong>EMI Available</strong></span>
-                                    <button type="button" id="openEmiPlans">View Plans <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 18 6-6-6-6"/></svg></button>
-                                </div>
-                            @endif
-                            @if($warrantyText)
-                                <div class="pd-warranty-row"><span><strong>Warranty:</strong> {{ $warrantyText }}</span></div>
-                            @endif
 
                             @if(!empty($product->short_description))
                                 <div class="pd-short">{!! $product->short_description !!}</div>
@@ -248,7 +281,7 @@
                                     {{-- Capacity ar baki attribute --}}
                                     @foreach($extraAttrGroups as $group)
                                         <div class="pd-ac-half pd-ac-capacity pd-variant">
-                                            <span class="pd-label">{{ $group['name'] }}</span>
+                                            <span class="pd-label">{{ $group['name'] }}<span class="pd-colon">:</span></span>
                                             <div class="pd-sizes pd-attr-group" data-attr-name="{{ $group['name'] }}">
                                                 @foreach($group['values'] as $i => $val)
                                                     <button type="button" class="pd-attr-opt {{ $i === 0 ? 'is-selected' : '' }}">{{ $val }}</button>
@@ -261,7 +294,7 @@
                                         <div class="pd-ac-half">
                                             <div class="pd-tonnage-entry">
                                                 <div><span class="pd-tonnage-eyebrow">AC ROOM GUIDE</span><strong>Tonnage Calculation</strong><small id="tonnagePersistentResult">Get an estimated AC capacity for your room</small></div>
-                                                <button type="button" id="openTonnageCalculator" aria-haspopup="dialog" aria-controls="tonnageCalculatorDialog">Calculate <span aria-hidden="true">›</span></button>
+                                                <button type="button" id="openTonnageCalculator" aria-haspopup="dialog" aria-controls="tonnageCalculatorDialog">Calculate <span aria-hidden="true">â€º</span></button>
                                             </div>
                                         </div>
                                     @endif
@@ -297,8 +330,11 @@
                             @if($product->colorValues->count() || $product->sizeValues->count())
                                 <div class="pd-variants">
                                     @if($product->colorValues->count())
-                                        <div class="pd-variant">
-                                            <span class="pd-label">Color</span>
+                                        <div class="pd-variant pd-variant-color">
+                                            <span class="pd-color-head">
+                                                <span class="pd-label">Color<span class="pd-colon">:</span></span>
+                                                <span class="pd-color-name" id="selectedColorName">{{ $product->colorValues->first()->value }}</span>
+                                            </span>
                                             <div class="pd-swatches">
                                                 @foreach($product->colorValues as $i => $color)
                                                     <button type="button" class="pd-swatch {{ $i === 0 ? 'is-selected' : '' }}"
@@ -309,66 +345,106 @@
                                         </div>
                                     @endif
                                     @if($product->sizeValues->count())
-                                        <div class="pd-variant">
-                                            <span class="pd-label">Size</span>
+                                        <div class="pd-variant pd-variant-size">
+                                            <span class="pd-label"><span class="pd-select-d">Select </span>Size<span class="pd-colon">:</span></span>
                                             <div class="pd-sizes">
                                                 @foreach($product->sizeValues as $i => $size)
                                                     <button type="button" class="pd-size {{ $i === 0 ? 'is-selected' : '' }}">{{ $size->value }}</button>
                                                 @endforeach
                                             </div>
+                                            <a href="{{ $productChatUrl }}" target="_blank" rel="noopener noreferrer" class="pd-size-guide" aria-label="Ask for size guide on WhatsApp">
+                                                Size Guide
+                                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+                                            </a>
                                         </div>
                                     @endif
                                 </div>
                             @endif
 
-                            {{-- quantity (left) + share (right) --}}
+                            {{-- quantity --}}
                             <div class="pd-qty-share">
                                 <div class="pd-qty-row">
-                                    <span class="pd-label">Quantity:</span>
+                                    <span class="pd-label"><span class="pd-qty-long">Quantity:</span><span class="pd-qty-short">Qty:</span></span>
                                     <div class="pd-qty">
                                         <button type="button" id="qtyMinus" aria-label="Decrease quantity">&minus;</button>
                                         <input type="text" inputmode="numeric" value="1" id="qtyInput" data-stock="{{ $stockQty }}">
                                         <button type="button" id="qtyPlus" aria-label="Increase quantity">+</button>
                                     </div>
-                                    @if($inStock)
-                                        <span class="pd-avail">{{ $stockQty }} available</span>
-                                    @endif
-                                    <a class="pd-chat-now pd-chat-now--quantity" href="{{ $productChatUrl }}" target="_blank" rel="noopener noreferrer" aria-label="Chat about {{ $product->name }} on WhatsApp"><span>Chat Now</span></a>
+                                    <span class="pd-avail {{ $inStock ? 'is-in' : 'is-out' }}">{{ $inStock ? $stockQty.' in stock' : 'Out of stock' }}</span>
+                                </div>
+                                <div class="pd-total" id="totalPriceBox">
+                                    <strong>Total:</strong>
+                                    <span id="totalPriceDisplay">Tk {{ number_format($unitPrice) }}</span>
+                                </div>
+                            </div>
+
+                            {{-- mobile main action buttons (reference style, no sticky bar) --}}
+                            <div class="pd-mactions">
+                                <button type="button" class="pd-mbtn pd-mbtn-cart js-add-to-cart" data-product-id="{{ $product->id }}" {{ $inStock ? '' : 'disabled' }}>
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.7 13.4a2 2 0 0 0 2 1.6h9.7a2 2 0 0 0 2-1.6L23 6H6"/></svg>
+                                    Add To Cart
+                                </button>
+                                <button type="button" class="pd-mbtn pd-mbtn-buy js-buy-now" data-product-id="{{ $product->id }}" {{ $inStock ? '' : 'disabled' }}>Buy Now</button>
+                            </div>
+
+                            {{-- quantity section er por : action buttons + share --}}
+                            <div class="pd-after-qty">
+                                <div class="pd-action-row">
+                                    <a href="{{ route('compare.index') }}?product_id={{ $product->id }}" class="pd-compare-btn" title="Add to compare">
+                                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h15l-3.5-3.5"/><path d="M20 16H5l3.5 3.5"/></svg>
+                                        <span>Compare</span>
+                                    </a>
+                                    <a href="{{ route('wishlist.index') }}?product_id={{ $product->id }}" class="pd-wish-btn" title="Add to wishlist" aria-label="Add to wishlist">
+                                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-8-5.2-8-11a4.8 4.8 0 0 1 8-3.5A4.8 4.8 0 0 1 20 10c0 5.8-8 11-8 11z"/></svg>
+                                        <span class="pd-wish-label"><span class="pd-wish-long">Add to Wishlist</span><span class="pd-wish-short">Wishlist</span></span>
+                                    </a>
+                                    <a href="{{ $productChatUrl }}" target="_blank" rel="noopener noreferrer" class="pd-chat-action" aria-label="Chat about {{ $product->name }} on WhatsApp">
+                                        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 3C6.9 3 2.8 6.9 2.8 11.7c0 2.3.9 4.4 2.5 6L4 21.2l3.7-1.5c1.3.5 2.7.8 4.3.8 5.1 0 9.2-3.9 9.2-8.7S17.1 3 12 3zm0 15.7c-1.4 0-2.7-.3-3.9-.9l-.3-.1-2.2.9.6-2.1-.2-.3c-1.2-1.3-1.9-2.9-1.9-4.6C4.1 7.9 7.6 4.9 12 4.9s7.9 3 7.9 6.8-3.5 7-7.9 7zm4.4-5.1c-.2-.1-1.4-.7-1.6-.8-.2-.1-.4-.1-.5.1-.1.2-.6.8-.7.9-.1.2-.3.2-.5.1-.2-.1-1-.4-1.9-1.2-.7-.6-1.2-1.4-1.3-1.6-.1-.2 0-.4.1-.5l.4-.5c.1-.1.2-.3.2-.4.1-.2 0-.3 0-.4-.1-.1-.5-1.3-.7-1.8-.2-.5-.4-.4-.5-.4h-.4c-.2 0-.4.1-.6.3-.2.2-.8.8-.8 1.9s.8 2.2.9 2.4c.1.2 1.6 2.5 3.9 3.5.5.2.9.4 1.3.5.5.2 1 .1 1.4.1.4-.1 1.4-.6 1.6-1.1.2-.6.2-1 .1-1.1-.1-.1-.3-.2-.5-.3z"/></svg>
+                                        <span class="pd-chat-now-txt">Chat Now</span>
+                                        <span class="pd-chat-with-txt">Chat with Us</span>
+                                    </a>
                                 </div>
 
                                 <div class="pd-share">
-                                    <span class="pd-label">Share:</span>
+                                    <span class="pd-label">Share on:</span>
                                     <a href="https://www.facebook.com/sharer/sharer.php?u={{ $shareUrl }}" target="_blank" rel="noopener" aria-label="Share on Facebook">
                                         <svg viewBox="0 0 24 24" fill="currentColor"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/></svg>
                                     </a>
                                     <a href="https://wa.me/?text={{ $shareUrl }}" target="_blank" rel="noopener" aria-label="Share on WhatsApp">
-                                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22z"/><path d="M9 10a.5.5 0 0 0 1 0V9a.5.5 0 0 0-1 0v1a5 5 0 0 0 5 5h1a.5.5 0 0 0 0-1h-1a.5.5 0 0 0 0 1"/></svg>
+                                        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.6a9.4 9.4 0 0 0-8 14.3L2.6 21.4l4.6-1.3A9.4 9.4 0 1 0 12 2.6zm0 17a7.6 7.6 0 0 1-3.9-1.1l-.4-.2-2.3.6.6-2.2-.2-.4A7.6 7.6 0 1 1 12 19.6zm4.3-5.7c-.2-.1-1.4-.7-1.6-.8-.2-.1-.4-.1-.5.1-.1.2-.6.8-.7.9-.1.2-.3.2-.5.1-.2-.1-1-.4-1.9-1.2-.7-.6-1.2-1.4-1.3-1.6-.1-.2 0-.4.1-.5l.4-.5c.1-.1.2-.3.2-.4.1-.2 0-.3 0-.4-.1-.1-.5-1.3-.7-1.8-.2-.5-.4-.4-.5-.4h-.4c-.2 0-.4.1-.6.3-.2.2-.8.8-.8 1.9s.8 2.2.9 2.4c.1.2 1.6 2.5 3.9 3.5.5.2.9.4 1.3.5.5.2 1 .1 1.4.1.4-.1 1.4-.6 1.6-1.1.2-.6.2-1 .1-1.1-.1-.1-.3-.2-.5-.3z"/></svg>
                                     </a>
-                                    <a href="https://www.linkedin.com/sharing/share-offsite/?url={{ $shareUrl }}" target="_blank" rel="noopener" aria-label="Share on LinkedIn">
-                                        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-4 0v7h-4v-7a6 6 0 0 1 6-6z"/><rect x="2" y="9" width="4" height="12"/><circle cx="4" cy="4" r="2"/></svg>
-                                    </a>
-                                    <a href="https://twitter.com/intent/tweet?url={{ $shareUrl }}" target="_blank" rel="noopener" aria-label="Share on X">
-                                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6L6 18"/><path d="M6 6l12 12"/></svg>
+                                    <a href="https://pinterest.com/pin/create/button/?url={{ $shareUrl }}&description={{ urlencode($product->name) }}" target="_blank" rel="noopener" aria-label="Share on Pinterest">
+                                        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-3.6 19.3c-.1-.8-.2-2 0-2.9l1.2-5s-.3-.6-.3-1.5c0-1.4.8-2.5 1.9-2.5.9 0 1.3.7 1.3 1.5 0 .9-.6 2.2-.9 3.5-.3 1.1.5 1.9 1.6 1.9 1.9 0 3.4-2 3.4-5 0-2.6-1.9-4.4-4.5-4.4-3.1 0-4.9 2.3-4.9 4.7 0 .9.4 1.9.8 2.4.1.1.1.2.1.3l-.3 1.3c0 .2-.2.3-.4.2-1.4-.7-2.2-2.7-2.2-4.4 0-3.6 2.6-6.9 7.5-6.9 3.9 0 7 2.8 7 6.6 0 3.9-2.5 7.1-5.9 7.1-1.2 0-2.3-.6-2.6-1.3l-.7 2.8c-.3 1-.9 2-1.3 2.7A10 10 0 1 0 12 2z"/></svg>
                                     </a>
                                     <button type="button" id="copyLinkBtn" aria-label="Copy link">
-                                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="14" height="14" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>
+                                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.5.5l2-2a5 5 0 0 0-7-7l-1.1 1.1"/><path d="M14 11a5 5 0 0 0-7.5-.5l-2 2a5 5 0 0 0 7 7l1.1-1.1"/></svg>
                                     </button>
                                 </div>
                             </div>
 
-                            <div class="pd-total" id="totalPriceBox">
-                                <strong>Total:</strong>
-                                <span id="totalPriceDisplay">৳ {{ number_format($unitPrice) }}</span>
+                            {{-- mobile trust list (reference style) --}}
+                            <div class="pd-mtrust">
+                                <div class="pd-mtrust-item">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M1 3h15v13H1z"/><path d="M16 8h4l3 3v5h-7V8z"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>
+                                    Free Inside Dhaka Delivery within 2-3 Days
+                                </div>
+                                <div class="pd-mtrust-item">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
+                                    7 Days Easy Return &amp; Exchange
+                                </div>
+                                <div class="pd-mtrust-item">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2"/><path d="M6 12h.01M18 12h.01"/></svg>
+                                    Cash on Delivery Available
+                                </div>
                             </div>
 
-                            {{-- desktop buttons (mobile e niche sticky bar) --}}
+                            {{-- desktop buttons (mobile e inline buttons) --}}
                             <div class="pd-actions d-none d-lg-flex">
-                                <button type="button" class="pd-btn pd-btn-cart js-add-to-cart" data-product-id="{{ $product->id }}" {{ $inStock ? '' : 'disabled' }}>Add To Cart</button>
-                                <button type="button" class="pd-btn pd-btn-buy js-buy-now" data-product-id="{{ $product->id }}" {{ $inStock ? '' : 'disabled' }}>
-                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 7h12l1 13H5z"/><path d="M9 7a3 3 0 0 1 6 0"/></svg>
-                                    Buy Now
+                                <button type="button" class="pd-btn pd-btn-cart js-add-to-cart" data-product-id="{{ $product->id }}" {{ $inStock ? '' : 'disabled' }}>
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 7h12l1 13H5z"/><path d="M9 7a3 3 0 0 1 6 0"/></svg>
+                                    Add To Cart
                                 </button>
-                                <a href="{{ $productChatUrl }}" target="_blank" rel="noopener noreferrer" class="pd-btn pd-btn-chat" aria-label="Chat about {{ $product->name }} on WhatsApp">Chat Now</a>
+                                <button type="button" class="pd-btn pd-btn-buy js-buy-now" data-product-id="{{ $product->id }}" {{ $inStock ? '' : 'disabled' }}>Buy Now</button>
                             </div>
 
                         </div>
@@ -380,27 +456,27 @@
 
         {{-- ================= BODY : sections (left) + products (right) ================= --}}
         <div class="container pd-body">
-            <div class="row g-3">
+            <div class="row g-3 pd-body-row {{ $hasSide ? 'has-side' : '' }}">
 
-                <div class="col-lg-{{ $hasSide ? 9 : 12 }}">
+                <div class="col-lg-{{ $hasSide ? 5 : 12 }} pd-main-col">
 
                     {{-- section nav (click = scroll to section) --}}
                     <div class="pd-tabs" id="pdTabs">
                         @if($hasSponsored)
-                            <a class="pd-tab-sponsored" href="#sec-sponsored">
+                            <a class="pd-tab-sponsored active" href="#sec-sponsored">
                                 <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4 6.1 20.5l1.2-6.5L2.5 9.4l6.6-.9z"/></svg>
-                                Showcase
+                                Offer
                             </a>
                         @endif
-                        <a class="active" href="#sec-spec">Specification</a>
+                        <a class="{{ $hasSponsored ? '' : 'active' }}" href="#sec-spec">Specifications</a>
                         <a href="#sec-desc">Description</a>
-                        <a href="#sec-questions">Questions</a>
-                        <a href="#sec-reviews">Reviews</a>
+                        <a href="#sec-reviews"><span class="pd-tab-long">Customer Reviews ({{ $reviewCount }})</span><span class="pd-tab-short">Reviews ({{ $reviewCount }})</span></a>
+                        <a href="#sec-questions">Questions ({{ $questionCount }})</a>
                     </div>
 
                     @if($hasSponsored)
                         <section class="pd-card pd-section" id="sec-sponsored">
-                            <h3 class="pd-h">Showcase</h3>
+                            <h3 class="pd-h">Offer</h3>
                             <div class="pd-sponsored-list">
                                 @foreach($videoSlides as $s)
                                     <article class="pd-sponsored-item">
@@ -427,7 +503,7 @@
 
                     {{-- ---------- Specification ---------- --}}
                     <section class="pd-card pd-section" id="sec-spec">
-                        <h3 class="pd-h">Specification</h3>
+                        <h3 class="pd-h"><span class="pd-h-full">Key Specifications</span><span class="pd-h-mob">Key Specifications</span></h3>
                         <div class="pd-spec-scroll" tabindex="0" aria-label="Product specifications; scroll horizontally to view all details">
                             <table class="pd-spec-table">
                                 <tbody>
@@ -446,7 +522,10 @@
 
                     {{-- ---------- Descriptions ---------- --}}
                     <section class="pd-card pd-section" id="sec-desc">
-                        <h3 class="pd-h">Descriptions</h3>
+                        <h3 class="pd-h">Description</h3>
+                        @if(!empty($product->short_description))
+                            <div class="pd-desc-short">{!! $product->short_description !!}</div>
+                        @endif
                         <div class="pd-desc">
                             @if(!empty($product->description))
                                 {!! $product->description !!}
@@ -605,19 +684,17 @@
 
                 {{-- ---------- Right sidebar : products ---------- --}}
                 @if($hasSide)
-                    <div class="col-lg-3">
+                    <div class="col-lg-7 pd-side-col">
                         <aside class="pd-card pd-side">
                             <h4 class="pd-side-title">Related Products</h4>
-                            <div class="pd-side-list eb-prod-marquee" style="--prod-dur: {{ max(20, $sideProducts->count() * 24) }}s">
+                            <p class="pd-side-sub">You might also like</p>
+                            <div class="pd-side-list">
                                 <div class="eb-prod-track">
-                                    @foreach(range(1, 12) as $copy)
-                                        @php($duplicate = $copy > 6)
-                                        <div class="eb-prod-group {{ $duplicate ? 'pd-related-group-copy' : '' }}" @if($duplicate) aria-hidden="true" @endif>
-                                            @foreach($sideProducts as $sideProduct)
-                                                @include('frontend.partials.product-card', ['product' => $sideProduct, 'showChatNow' => true, 'chatNowBelowRating' => true, 'duplicate' => $duplicate])
-                                            @endforeach
-                                        </div>
-                                    @endforeach
+                                    <div class="eb-prod-group">
+                                        @foreach($sideProducts as $sideProduct)
+                                            @include('frontend.partials.product-card', ['product' => $sideProduct, 'showChatNow' => true, 'chatNowBelowRating' => true, 'duplicate' => false])
+                                        @endforeach
+                                    </div>
                                 </div>
                             </div>
                         </aside>
@@ -636,18 +713,18 @@
         @if($isAcProduct)
             <dialog class="pd-tonnage-dialog" id="tonnageCalculatorDialog" aria-labelledby="tonnageDialogTitle">
                 <div class="pd-tonnage-head">
-                    <div><span class="pd-tonnage-eyebrow">AIR CONDITIONER ROOM GUIDE</span><h2 id="tonnageDialogTitle">Tonnage Calculator</h2><p>Answer a few quick questions to estimate your room’s cooling capacity.</p></div>
+                    <div><span class="pd-tonnage-eyebrow">AIR CONDITIONER ROOM GUIDE</span><h2 id="tonnageDialogTitle">Tonnage Calculator</h2><p>Answer a few quick questions to estimate your roomâ€™s cooling capacity.</p></div>
                     <button type="button" id="closeTonnageCalculator" aria-label="Close calculator">&times;</button>
                 </div>
                 <div class="pd-tonnage-example"><span>Want to preview it?</span><button type="button" id="useSampleTonnage">Show a sample result</button></div>
                 <form id="tonnageCalculatorForm" class="pd-tonnage-form">
-                    <label>Room Size (SQFT)<select name="room_size" required><option value="" selected disabled>Select room size</option><option value="12000">Up to 120 sqft</option><option value="18000">121–180 sqft</option><option value="24000">181–300 sqft</option><option value="30000">301–400 sqft</option><option value="36000">401–500 sqft</option><option value="48000">501–650 sqft</option><option value="0">Over 650 sqft</option></select></label>
-                    <label>Walls Exposed to Sunlight<select name="sun_walls" required><option value="" selected disabled>Select number of walls</option><option value="-0.10">0 walls (shaded)</option><option value="0">1–2 walls</option><option value="0.10">3–4 walls (sunny)</option></select></label>
+                    <label>Room Size (SQFT)<select name="room_size" required><option value="" selected disabled>Select room size</option><option value="12000">Up to 120 sqft</option><option value="18000">121â€“180 sqft</option><option value="24000">181â€“300 sqft</option><option value="30000">301â€“400 sqft</option><option value="36000">401â€“500 sqft</option><option value="48000">501â€“650 sqft</option><option value="0">Over 650 sqft</option></select></label>
+                    <label>Walls Exposed to Sunlight<select name="sun_walls" required><option value="" selected disabled>Select number of walls</option><option value="-0.10">0 walls (shaded)</option><option value="0">1â€“2 walls</option><option value="0.10">3â€“4 walls (sunny)</option></select></label>
                     <label>Wall Type<select name="wall_type" required><option value="" selected disabled>Select wall type</option><option value="-0.05">Well insulated</option><option value="0">Standard brick/concrete</option><option value="0.10">Poorly insulated/lightweight</option></select></label>
                     <label>Room Position<select name="room_position" required><option value="" selected disabled>Select room position</option><option value="0">Ground or middle floor</option><option value="0.10">Top floor / roof exposed</option></select></label>
                     <label>Number of Windows<select name="windows" required><option value="" selected disabled>Select number of windows</option><option value="0">0</option><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4 or more</option></select></label>
                     <label>Number of Doors<select name="doors" required><option value="" selected disabled>Select number of doors</option><option value="1">1</option><option value="2">2</option><option value="3">3 or more</option></select></label>
-                    <label>Number of People<select name="people" required><option value="" selected disabled>Select number of people</option><option value="2">1–2</option><option value="3">3</option><option value="4">4</option><option value="5">5 or more</option></select></label>
+                    <label>Number of People<select name="people" required><option value="" selected disabled>Select number of people</option><option value="2">1â€“2</option><option value="3">3</option><option value="4">4</option><option value="5">5 or more</option></select></label>
                     <button class="pd-tonnage-submit" type="submit">Check Result</button>
                 </form>
                 <div class="pd-tonnage-result" id="tonnageCalculatorResult" aria-live="polite" hidden></div>
@@ -784,12 +861,18 @@
             // ---------- Gallery : thumbnail click ----------
             var mainImg = document.getElementById('mainProductImage');
             var mainBox = document.getElementById('mainImageBox');
-            document.querySelectorAll('.pd-thumb').forEach(function (th) {
+            var galleryThumbs = Array.prototype.slice.call(document.querySelectorAll('.pd-thumb'));
+            galleryThumbs.forEach(function (th, index) {
                 th.addEventListener('click', function () {
                     var img = th.querySelector('img');
                     if (img) mainImg.src = img.src;
-                    document.querySelectorAll('.pd-thumb').forEach(function (t) { t.classList.remove('active'); });
+                    galleryThumbs.forEach(function (t) { t.classList.remove('active'); });
                     th.classList.add('active');
+                    document.querySelectorAll('.pd-dots span').forEach(function (dot, i) {
+                        dot.classList.toggle('active', i === index);
+                    });
+                    var countNow = document.getElementById('pdCountNow');
+                    if (countNow) countNow.textContent = String(index + 1);
                 });
             });
 
@@ -817,7 +900,7 @@
             var totalPriceBox = document.getElementById('totalPriceBox');
 
             function formatMoney(num) {
-                return '৳ ' + num.toLocaleString('en-US', { maximumFractionDigits: 0 });
+                return 'Tk ' + num.toLocaleString('en-US', { maximumFractionDigits: 0 });
             }
             function updateTotalPrice() {
                 var qty = parseInt(qtyInput.value) || 1;
@@ -941,6 +1024,8 @@
                 s.addEventListener('click', function () {
                     document.querySelectorAll('.pd-swatch').forEach(function (x) { x.classList.remove('is-selected'); });
                     s.classList.add('is-selected');
+                    var nameEl = document.getElementById('selectedColorName');
+                    if (nameEl) nameEl.textContent = s.getAttribute('data-color') || '';
                 });
             });
             document.querySelectorAll('.pd-size').forEach(function (b) {
@@ -1038,8 +1123,5 @@
             }
         })();
     </script>
-
-    {{-- related products : mobile e swipe / auto-slide --}}
-    <script src="{{ asset('/') }}frontend/assets/js/eb-marquee.js?v=2"></script>
 
 @endsection

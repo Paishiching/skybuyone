@@ -35,10 +35,10 @@
                 <div class="eb-bn-deal-win">
                     <a href="{{ route('products.details', $firstNavSlide['slug']) }}"
                        class="eb-bn-slide is-active" aria-label="{{ $firstNavSlide['name'] }}">
-                        <img src="{{ $firstNavSlide['image'] }}" alt="{{ $firstNavSlide['name'] }}" loading="eager">
+                        <img src="{{ $firstNavSlide['image'] }}" alt="{{ $firstNavSlide['name'] }}" loading="eager" onerror="this.src='{{ asset('frontend/assets/images/imageIcon/image.jpg') }}'">
                     </a>
                     <a href="#" class="eb-bn-slide" aria-label="{{ $firstNavSlide['name'] }}" aria-hidden="true" tabindex="-1">
-                        <img src="{{ $firstNavSlide['image'] }}" alt="" loading="lazy">
+                        <img src="{{ $firstNavSlide['image'] }}" alt="" loading="lazy" onerror="this.src='{{ asset('frontend/assets/images/imageIcon/image.jpg') }}'">
                     </a>
                 </div>
             </div>
@@ -80,13 +80,13 @@
 <style>
     /* ===== Bottom nav center : Hot Deals product slider ===== */
     .eb-bn-deal{position:relative;height:100%;display:flex;justify-content:center}
-    .eb-bn-deal-ring{position:absolute;top:-24px;width:66px;height:66px;border-radius:50%;background:#fff;box-shadow:0 -3px 10px rgba(var(--eb-navy-rgb),.15);display:flex;align-items:center;justify-content:center}
-    .eb-bn-deal-win{position:relative;width:56px;height:56px;border-radius:50%;overflow:hidden;background:#fff;border:2px solid var(--eb-orange)}
+    .eb-bn-deal-ring{position:absolute;top:-25px;width:68px;height:68px;border-radius:50%;background:#fff;box-shadow:0 -3px 10px rgba(var(--eb-navy-rgb),.15);display:flex;align-items:center;justify-content:center}
+    .eb-bn-deal-win{position:relative;width:58px;height:58px;border-radius:50%;overflow:hidden;background:#f5f6fa;border:2px solid var(--eb-orange);box-shadow:0 2px 8px rgba(253,104,1,.25)}
     .eb-bn-deal-chat{position:absolute;top:39px;left:50%;z-index:5;transform:translateX(-50%);display:inline-flex;align-items:center;justify-content:center;width:max-content;max-width:calc(20vw - 4px);height:22px;padding:0 8px;border:1px solid #a9dfbb;border-radius:999px;background:#effbf3;color:#168447;font-size:9px;font-weight:700;line-height:1;text-decoration:none;white-space:nowrap;box-shadow:0 1px 4px rgba(14,90,47,.12)}
     .eb-bn-deal-chat:hover{background:#e4f7eb;color:#0c7138}
 
-    .eb-bn-deal .eb-bn-slide{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:#fff;opacity:0;transform:translateY(100%);transition:transform .5s ease,opacity .5s ease}
-    .eb-bn-deal .eb-bn-slide img{width:100%;height:100%;object-fit:contain;padding:5px;display:block}
+    .eb-bn-deal .eb-bn-slide{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:#f5f6fa;opacity:0;transform:translateY(100%);transition:transform .5s ease,opacity .5s ease}
+    .eb-bn-deal .eb-bn-slide img{width:100%;height:100%;object-fit:cover;object-position:center;padding:0;border-radius:50%;display:block}
     .eb-bn-deal .eb-bn-slide.is-active{opacity:1;transform:translateY(0);z-index:2}
     .eb-bn-deal .eb-bn-slide.is-out{opacity:0;transform:translateY(-100%);z-index:1}
 </style>
@@ -111,6 +111,10 @@
             slide.href = "{{ url('/products-details') }}/" + encodeURIComponent(item.slug);
             slide.setAttribute('aria-label', item.name || 'Product');
             var image = slide.querySelector('img');
+            image.onerror = function () {
+                this.onerror = null;
+                this.src = '{{ asset('frontend/assets/images/imageIcon/image.jpg') }}';
+            };
             image.src = item.image;
             image.alt = item.name || 'Product';
             var chat = document.getElementById('ebDealChat');

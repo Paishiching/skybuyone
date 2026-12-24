@@ -18,7 +18,7 @@ class HomeController extends Controller
 {
     public function index()
     {
-        $homeData = Cache::remember('storefront.home.data.v7', now()->addSeconds(45), function () {
+        $homeData = Cache::remember('storefront.home.data.v8', now()->addSeconds(45), function () {
             // ---------- Banners (Admin > Banners e position onujayi) ----------
             $heroMain = Banner::active()->position('hero_main')->ordered()->get();
 
@@ -54,6 +54,11 @@ class HomeController extends Controller
                 ->limit(10)
                 ->get();
 
+        // ---------- All Products section (Featured brands er age) ----------
+            $allProducts = $this->baseProducts()
+                ->latest('id')
+                ->get();
+
         // ---------- Category wise product sections ----------
             $categorySections = $this->buildCategorySections();
             $featuredBrands = Brand::query()
@@ -65,7 +70,7 @@ class HomeController extends Controller
             return compact(
                 'heroMain', 'heroSides', 'heroSideTop', 'heroSideBot',
                 'promoStrip', 'dualLeft', 'dualRight',
-                'featuredCategories', 'hotDeals', 'categorySections', 'featuredBrands'
+                'featuredCategories', 'hotDeals', 'allProducts', 'categorySections', 'featuredBrands'
             );
         });
 

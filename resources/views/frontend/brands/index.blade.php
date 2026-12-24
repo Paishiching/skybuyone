@@ -3,7 +3,7 @@
 @section('title', 'Featured Brands')
 
 @section('content')
-    <link rel="stylesheet" href="{{ asset('/') }}frontend/assets/css/eb-home.css?v=34">
+    <link rel="stylesheet" href="{{ asset('/') }}frontend/assets/css/eb-home.css?v=61">
 
     <style>
         .bd-brands{padding:34px 0 70px;background:#f6f8fc}
@@ -86,7 +86,10 @@
 
                             <span class="bd-logo">
                                 @if($brand->logo)
-                                    <img src="{{ asset('storage/' . $brand->logo) }}" alt="{{ $brand->name }}" loading="lazy">
+                                    <img src="{{ asset('storage/' . $brand->logo) }}" alt="{{ $brand->name }}" loading="lazy" onerror="this.parentNode.classList.add('is-fallback');this.remove();">
+                                    <span class="eb-img-fallback" aria-hidden="true">
+                                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 13V7a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h7"/><path d="M4 15l4.5-4.5a1.5 1.5 0 0 1 2.1 0L13 13"/><circle cx="9" cy="9" r="1.3"/><path d="M18 16v6m-3-3h6"/></svg>
+                                    </span>
                                 @else
                                     <span class="bd-initial">{{ mb_strtoupper(mb_substr($brand->name, 0, 1)) }}</span>
                                 @endif

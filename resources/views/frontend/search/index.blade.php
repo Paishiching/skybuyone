@@ -4,7 +4,7 @@
 
 @section('content')
 
-    <link rel="stylesheet" href="{{ asset('/') }}frontend/assets/css/eb-home.css?v=4">
+    <link rel="stylesheet" href="{{ asset('/') }}frontend/assets/css/eb-home.css?v=61">
     <link rel="stylesheet" href="{{ asset('/') }}frontend/assets/css/eb-shop.css?v=1">
 
     @if($q !== '')
@@ -52,7 +52,10 @@
                             <a class="eb-search-category-card" href="{{ route('categories.shop', ['category' => $category->slug]) }}" title="Browse {{ $category->name }}">
                                 <span class="eb-search-category-image">
                                     @if($category->image)
-                                        <img src="{{ asset('storage/' . $category->image) }}" alt="{{ $category->name }}" loading="lazy">
+                                        <img src="{{ asset('storage/' . $category->image) }}" alt="{{ $category->name }}" loading="lazy" onerror="this.parentNode.classList.add('is-fallback');this.remove();">
+                                        <span class="eb-img-fallback" aria-hidden="true">
+                                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="8.5" cy="9.5" r="1.6"/><path d="M21 16l-5.2-5.2a1.5 1.5 0 0 0-2.1 0L6 18.7"/></svg>
+                                        </span>
                                     @else
                                         <span class="eb-search-category-placeholder" aria-hidden="true">{{ mb_substr($category->name, 0, 1) }}</span>
                                     @endif

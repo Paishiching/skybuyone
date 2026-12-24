@@ -24,7 +24,8 @@
 
                 <a href="{{ route('homes') }}" class="eb-logo">
                     @if($ebLogo)
-                        <img src="{{ $ebLogo }}" alt="{{ $site->site_name ?: 'Logo' }}">
+                        <img src="{{ $ebLogo }}" alt="{{ $site->site_name ?: 'Logo' }}" onerror="this.style.display='none';if(this.nextElementSibling)this.nextElementSibling.style.display='inline';">
+                        <span style="display:none">{{ $site->site_name ?: 'Marketplace' }}</span>
                     @else
                         {{ $site->site_name ?: 'Marketplace' }}
                     @endif

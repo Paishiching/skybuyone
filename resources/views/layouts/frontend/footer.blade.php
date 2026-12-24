@@ -242,14 +242,6 @@
         </div>
     </div>
 
-    {{-- About Us text --}}
-    <div class="sf-aboutbar">
-        <div class="container">
-            <h6 class="sf-title">About Us</h6>
-            <p>{{ $footerAbout }}</p>
-        </div>
-    </div>
-
     {{-- MOBILE ONLY : payment logo -> social icons (divider soho) --}}
     <div class="sf-mob d-md-none">
         <div class="sf-pay-wrap">

@@ -4,7 +4,7 @@
 
 @section('content')
 
-<link rel="stylesheet" href="{{ asset('/') }}frontend/assets/css/eb-home.css?v=32">
+<link rel="stylesheet" href="{{ asset('/') }}frontend/assets/css/eb-home.css?v=61">
 
     {{-- ================= HERO : main slider + side sliders (desktop 2 tile, mobile 4 tile) ================= --}}
     @php
@@ -85,7 +85,10 @@
                         <a href="{{ route('categories.shop', ['category' => $category->slug]) }}" class="eb-cat-card" title="{{ $category->name }}">
                             <span class="eb-cat-img">
                                 @if($category->image)
-                                    <img src="{{ asset('storage/' . $category->image) }}" alt="{{ $category->name }}" loading="lazy">
+                                    <img src="{{ asset('storage/' . $category->image) }}" alt="{{ $category->name }}" loading="lazy" onerror="this.parentNode.classList.add('is-fallback');this.remove();">
+                                    <span class="eb-img-fallback" aria-hidden="true">
+                                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="8.5" cy="9.5" r="1.6"/><path d="M21 16l-5.2-5.2a1.5 1.5 0 0 0-2.1 0L6 18.7"/></svg>
+                                    </span>
                                 @else
                                     <b>{{ mb_strtoupper(mb_substr($category->name, 0, 1)) }}</b>
                                 @endif
@@ -177,6 +180,26 @@
         @endif
     @endforeach
 
+    {{-- ================= ALL PRODUCTS (Featured brands er age) ================= --}}
+    @if(isset($allProducts) && $allProducts->isNotEmpty())
+        <section class="eb-block eb-all-products-block">
+            <div class="container">
+                <div class="eb-sec-head">
+                    <h2>All Products</h2>
+                    <a href="{{ route('categories.shop') }}" class="eb-all-btn">
+                        View All
+                        <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 2l4 4-4 4"/></svg>
+                    </a>
+                </div>
+                <div class="eb-all-products-grid">
+                    @foreach($allProducts as $product)
+                        @include('frontend.partials.product-card', ['product' => $product, 'showChatNow' => true, 'chatNowBelowRating' => true])
+                    @endforeach
+                </div>
+            </div>
+        </section>
+    @endif
+
     {{-- ================= FEATURED BRANDS (after Small Appliances section) ================= --}}
     @if($featuredBrands->isNotEmpty())
         <section class="eb-block eb-brand-block">
@@ -194,9 +217,14 @@
                 <div class="eb-brand-grid">
                     @foreach($featuredBrands as $brand)
                         <a class="eb-brand-card" href="{{ route('categories.shop', ['brands' => [$brand->slug]]) }}" title="Browse {{ $brand->name }} products">
-                            @if($brand->logo)
-                                <img src="{{ asset('storage/' . $brand->logo) }}" alt="{{ $brand->name }}" loading="lazy">
-                            @endif
+                            <span class="eb-brand-logo {{ $brand->logo ? '' : 'is-fallback' }}">
+                                @if($brand->logo)
+                                    <img src="{{ asset('storage/' . $brand->logo) }}" alt="{{ $brand->name }}" loading="lazy" onerror="this.parentNode.classList.add('is-fallback');this.remove();">
+                                @endif
+                                <span class="eb-img-fallback" aria-hidden="true">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 13V7a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h7"/><path d="M4 15l4.5-4.5a1.5 1.5 0 0 1 2.1 0L13 13"/><circle cx="9" cy="9" r="1.3"/><path d="M18 16v6m-3-3h6"/></svg>
+                                </span>
+                            </span>
                             <span class="eb-brand-name">{{ $brand->name }}</span>
                         </a>
                     @endforeach
@@ -224,7 +252,6 @@
 
     {{-- ================= SEO CONTENT ================= --}}
     @include('frontend.partials.home-benefit-ticker')
-    @include('frontend.partials.home-seo')
 
     <script>
         window.addEventListener('load', function () {
@@ -254,7 +281,7 @@
         });
     </script>
 
-    <script src="{{ asset('/') }}frontend/assets/js/eb-marquee.js?v=1"></script>
+    <script src="{{ asset('/') }}frontend/assets/js/eb-marquee.js?v=6"></script>
 
     @include('frontend.partials.static-area')
 

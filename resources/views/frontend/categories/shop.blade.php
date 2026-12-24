@@ -4,8 +4,8 @@
 
 @section('content')
 
-    <link rel="stylesheet" href="{{ asset('/') }}frontend/assets/css/eb-home.css?v=32">
-    <link rel="stylesheet" href="{{ asset('/') }}frontend/assets/css/eb-shop.css?v=8">
+    <link rel="stylesheet" href="{{ asset('/') }}frontend/assets/css/eb-home.css?v=61">
+    <link rel="stylesheet" href="{{ asset('/') }}frontend/assets/css/eb-shop.css?v=11">
 
     {{-- product card er price / rating / Chat Now button sob card e same line e rakhar jonno --}}
     <style>
@@ -27,6 +27,11 @@
         .eb-brandchip{display:inline-flex;align-items:center;justify-content:center;min-width:92px;height:56px;padding:6px 14px;border:1px solid var(--eb-line);border-radius:10px;background:#fff;transition:border-color .2s,box-shadow .2s}
         .eb-brandchip img{width:auto;height:auto;max-width:84px;max-height:40px;object-fit:contain;display:block}
         .eb-brandchip span{font-size:13px;font-weight:600;color:var(--eb-navy);white-space:nowrap}
+        .eb-brandchip .eb-brand-placeholder{display:none;color:#929bbd}
+        .eb-brandchip.is-fallback{flex-direction:column;gap:5px;min-height:66px;padding:8px 14px}
+        .eb-brandchip.is-fallback .eb-brand-placeholder{display:block;width:30px;height:30px}
+        .eb-brandchip .eb-brand-fallback-name{display:none;font-size:11px;font-weight:700;text-transform:uppercase}
+        .eb-brandchip.is-fallback .eb-brand-fallback-name{display:block}
         .eb-brandchip:hover,.eb-brandchip.is-active{border-color:var(--eb-orange);box-shadow:0 4px 12px rgba(253,104,1,.15)}
         .eb-brandchip.is-active span{color:var(--eb-orange)}
         @media (max-width:767px){
@@ -113,11 +118,7 @@
                             <details class="eb-acc" {{ $openParent === $category->id ? 'open' : '' }}>
                                 <summary>
                                     <span class="eb-acc-ico">
-                                        @if($catImg($category))
-                                            <img src="{{ $catImg($category) }}" alt="{{ $category->name }}">
-                                        @else
-                                            <i>{{ mb_strtoupper(mb_substr($category->name, 0, 1)) }}</i>
-                                        @endif
+                                        @include('frontend.partials.category-image', ['imageUrl' => $catImg($category)])
                                     </span>
                                     <span class="eb-acc-name">{{ $category->name }}</span>
                                     <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 4l4 4 4-4"/></svg>
@@ -247,11 +248,7 @@
                                     <a href="{{ route('categories.shop', ['category' => $parentObj->slug]) }}"
                                        class="eb-subcat {{ request('category') == $parentObj->slug ? 'is-active' : '' }}">
                                         <span class="eb-subcat-ico">
-                                            @if($catImg($parentObj))
-                                                <img src="{{ $catImg($parentObj) }}" alt="{{ $parentObj->name }}">
-                                            @else
-                                                <i>{{ mb_strtoupper(mb_substr($parentObj->name, 0, 1)) }}</i>
-                                            @endif
+                                            @include('frontend.partials.category-image', ['imageUrl' => $catImg($parentObj)])
                                         </span>
                                         <em>View All</em>
                                     </a>
@@ -260,11 +257,7 @@
                                     <a href="{{ route('categories.shop', ['category' => $tile->slug]) }}"
                                        class="eb-subcat {{ request('category') == $tile->slug ? 'is-active' : '' }}">
                                         <span class="eb-subcat-ico">
-                                            @if($catImg($tile))
-                                                <img src="{{ $catImg($tile) }}" alt="{{ $tile->name }}">
-                                            @else
-                                                <i>{{ mb_strtoupper(mb_substr($tile->name, 0, 1)) }}</i>
-                                            @endif
+                                            @include('frontend.partials.category-image', ['imageUrl' => $catImg($tile)])
                                         </span>
                                         <em>{{ $tile->name }}</em>
                                     </a>
@@ -290,13 +283,13 @@
                                             <a href="{{ $brandIsActive
                                                     ? route('categories.shop', $brandQueryBase)
                                                     : route('categories.shop', array_merge($brandQueryBase, ['brands' => [$brand->slug]])) }}"
-                                               class="eb-brandchip {{ $brandIsActive ? 'is-active' : '' }}"
+                                               class="eb-brandchip {{ $brandIsActive ? 'is-active' : '' }} {{ empty($brand->logo) ? 'is-fallback' : '' }}"
                                                title="{{ $brand->name }}" aria-label="{{ $brand->name }}">
                                                 @if(!empty($brand->logo))
-                                                    <img src="{{ asset('storage/' . $brand->logo) }}" alt="{{ $brand->name }}" loading="lazy">
-                                                @else
-                                                    <span>{{ $brand->name }}</span>
+                                                    <img src="{{ asset('storage/' . $brand->logo) }}" alt="{{ $brand->name }}" loading="lazy" onerror="this.parentNode.classList.add('is-fallback');this.remove();">
                                                 @endif
+                                                <svg class="eb-brand-placeholder" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 13V7a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h7"/><path d="M4 15l4.5-4.5a1.5 1.5 0 0 1 2.1 0L13 13"/><circle cx="9" cy="9" r="1.3"/><path d="M18 16v6m-3-3h6"/></svg>
+                                                <span class="eb-brand-fallback-name">{{ $brand->name }}</span>
                                             </a>
                                         @endforeach
                                     </div>

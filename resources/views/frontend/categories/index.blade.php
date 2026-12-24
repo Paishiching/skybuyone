@@ -4,7 +4,7 @@
 
 @section('content')
 
-    <link rel="stylesheet" href="{{ asset('/') }}frontend/assets/css/eb-home.css?v=28">
+    <link rel="stylesheet" href="{{ asset('/') }}frontend/assets/css/eb-home.css?v=61">
     <link rel="stylesheet" href="{{ asset('/') }}frontend/assets/css/eb-shop.css?v=3">
 
     {{-- product card er price / rating / Chat Now button sob card e same line e rakhar jonno --}}

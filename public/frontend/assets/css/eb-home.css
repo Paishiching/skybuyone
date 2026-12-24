@@ -64,7 +64,8 @@
 
 /* ---------- Auto-sliding home product rows (same continuous marquee as features) ---------- */
 .eb-prod-marquee{position:relative;z-index:1;overflow-x:auto;overflow-y:hidden;padding:4px 0 10px;scrollbar-width:none;-webkit-overflow-scrolling:touch;touch-action:pan-y;overscroll-behavior-x:contain}
-.eb-home-prod-marquee{left:50%;width:100vw;margin-left:-50vw;box-sizing:border-box;padding-left:1px;padding-right:1px}
+.eb-home-prod-marquee{left:50%;width:100vw;margin-left:-50vw;box-sizing:border-box;padding-left:5px;padding-right:5px}
+@media(max-width:767px){.eb-home-prod-marquee{padding-left:2px;padding-right:2px}}
 .eb-home-prod-marquee--static .eb-prod-track{animation:none;transform:none;width:max-content}
 .eb-prod-marquee::-webkit-scrollbar{display:none}
 .eb-prod-marquee{cursor:grab}
@@ -477,4 +478,309 @@ a.eb-feat:hover h4{color:var(--eb-orange)}
 @media(max-width:767px){
     .eb-brand-card img{max-width:90px!important;height:44px!important}
     .eb-brand-block .eb-brand-browse{padding:7px 14px;font-size:12px}
+}
+
+/* =====================================================================
+   AUTO-SLIDE FIX : product marquee hover korleo slide cholbe
+   - hover e spec panel auto-open hobe na (tahole moving card er upor
+     cursor thakle panel khule-bonde flicker korto). Click/tap e khulbe.
+   ===================================================================== */
+@media (hover:hover){
+    .eb-prod-marquee:hover:not(.spec-open),
+    .eb-prod-marquee:focus-within:not(.spec-open){padding-bottom:10px;margin-bottom:0}
+    .eb-prod-marquee .eb-pc:hover .eb-pc-specs{display:none}
+    .eb-prod-marquee .eb-pc.is-open .eb-pc-specs{display:block}
+    .eb-prod-marquee .eb-pc:hover .eb-pc-body{border-radius:12px}
+    .eb-prod-marquee .eb-pc.is-open .eb-pc-body{border-radius:12px 12px 0 0}
+}
+
+/* =====================================================================
+   PRODUCT CARD CLEANUP
+   - hover : shudhu card ta halka highlight hobe (jump/layout shift nei)
+   - spec panel hover e auto-open hobe na; click/tap e khulbe
+   - rating/reviews row card er majhkhane center
+   - touch device e sticky hover bondho
+   ===================================================================== */
+.eb-pc-body{border:2px solid rgba(var(--eb-navy-rgb),.16);transition:box-shadow .25s ease,border-color .2s ease}
+.eb-pc-rate,
+.eb-home-prod-marquee .eb-pc-rate{justify-content:center}
+.eb-pc-rate .eb-pc-chat-now,
+.eb-home-prod-marquee .eb-pc-rate .eb-pc-chat-now{margin-left:0}
+@media (hover:hover){
+    .eb-pc:hover .eb-pc-specs,.eb-pc:focus-within .eb-pc-specs{display:none}
+    .eb-pc.is-open .eb-pc-specs{display:block}
+    .eb-pc:hover .eb-pc-body,.eb-pc:focus-within .eb-pc-body{
+        box-shadow:0 8px 22px rgba(var(--eb-navy-rgb),.12);
+        border-color:var(--eb-orange);
+        border-radius:12px
+    }
+    .eb-pc.is-open .eb-pc-body{border-radius:12px 12px 0 0}
+}
+@media (hover:none){
+    .eb-pc:hover .eb-pc-body{box-shadow:none;border-color:rgba(var(--eb-navy-rgb),.16)}
+    .eb-pc:hover{z-index:auto}
+}
+.eb-pc.is-open .eb-pc-body{border-color:var(--eb-orange)}
+
+/* price row center + bottom Add to Cart button (ecommerce green) */
+.eb-pc-price,
+.eb-home-prod-marquee .eb-pc-price{justify-content:center}
+.eb-pc-addcart-btn{font-family:inherit;text-decoration:none;cursor:pointer}
+.eb-pc-chat-now.eb-pc-chat-now--below.eb-pc-addcart-btn,
+.eb-pc-addcart-btn{background:#16a34a!important;color:#fff!important}
+.eb-pc-chat-now.eb-pc-chat-now--below.eb-pc-addcart-btn:hover,
+.eb-pc-addcart-btn:hover{background:var(--eb-navy)!important;color:#fff!important}
+
+/* product image : card er left-to-right full width */
+.eb-pc-img,
+.eb-home-prod-marquee .eb-pc-img{width:100%;overflow:hidden}
+.eb-pc-img a,
+.eb-home-prod-marquee .eb-pc-img a{display:flex;width:100%;height:100%;align-items:center;justify-content:center}
+.eb-pc-img img,
+.eb-home-prod-marquee .eb-pc-img img{
+    display:block;
+    width:100%!important;
+    height:100%!important;
+    max-width:none!important;
+    max-height:none!important;
+    margin:0!important;
+    object-fit:cover!important;
+    object-position:center center!important;
+}
+
+/* image full-bleed : top/left/right border er sathe lege thakbe + boro height */
+.eb-pc-img,
+.eb-home-prod-marquee .eb-pc-img{
+    width:calc(100% + 28px)!important;
+    height:210px!important;
+    margin:-12px -14px 10px!important;
+    border-radius:10px 10px 0 0;
+    overflow:hidden;
+}
+@media(max-width:767px){
+    .eb-pc-img,
+    .eb-home-prod-marquee .eb-pc-img{
+        width:calc(100% + 18px)!important;
+        height:clamp(165px,46vw,215px)!important;
+        margin:-10px -9px 10px!important;
+    }
+}
+
+/* image : uploaded aspect ratio preserve (no crop), full width */
+.eb-pc-img,
+.eb-home-prod-marquee .eb-pc-img{
+    height:auto!important;
+    min-height:0!important;
+    background:#fff;
+}
+.eb-pc-img a,
+.eb-home-prod-marquee .eb-pc-img a{width:100%!important;height:auto!important}
+.eb-pc-img img,
+.eb-home-prod-marquee .eb-pc-img img{
+    width:100%!important;
+    height:auto!important;
+    max-width:100%!important;
+    max-height:none!important;
+    object-fit:contain!important;
+    object-position:center center!important;
+}
+
+/* action icons : normally hidden, product hover / touch / focus e show */
+.eb-pc-actions{
+    opacity:0;
+    visibility:hidden;
+    pointer-events:none;
+    transition:opacity .2s ease,visibility .2s ease;
+}
+.eb-pc:hover .eb-pc-actions,
+.eb-pc:focus-within .eb-pc-actions,
+.eb-pc:active .eb-pc-actions,
+.eb-pc.is-open .eb-pc-actions{
+    opacity:1;
+    visibility:visible;
+    pointer-events:auto;
+}
+
+/* offer badge : upore + left border theke halka gap */
+.eb-pc-badge{
+    top:8px;
+    left:6px;
+    border-radius:50px;
+    padding:7px 11px;
+}
+
+/* image box : fixed height + contain -> sob card same height, image crop nei */
+.eb-pc-img,
+.eb-home-prod-marquee .eb-pc-img{
+    height:200px!important;
+    background:#fff;
+}
+.eb-pc-img a,
+.eb-home-prod-marquee .eb-pc-img a{height:100%!important}
+.eb-pc-img img,
+.eb-home-prod-marquee .eb-pc-img img{
+    width:100%!important;
+    height:100%!important;
+    max-width:100%!important;
+    max-height:100%!important;
+    object-fit:contain!important;
+    object-position:center center!important;
+}
+@media(max-width:767px){
+    .eb-pc-img,
+    .eb-home-prod-marquee .eb-pc-img{height:175px!important}
+}
+/* price row fixed height so sob card same height thake */
+.eb-pc-price,
+.eb-home-prod-marquee .eb-pc-price{
+    height:28px!important;
+    min-height:28px!important;
+    flex-wrap:nowrap!important;
+    overflow:hidden;
+    white-space:nowrap;
+}
+
+/* image box : square (1:1) fixed ratio -> uploaded square image full fill korbe */
+.eb-pc-img,
+.eb-home-prod-marquee .eb-pc-img{
+    height:auto!important;
+    min-height:0!important;
+    aspect-ratio:1 / 1!important;
+}
+@media(max-width:767px){
+    .eb-pc-img,
+    .eb-home-prod-marquee .eb-pc-img{
+        height:auto!important;
+        aspect-ratio:1 / 1!important;
+    }
+}
+/* =====================================================================
+   PAGE SIDE PADDING FIX : mobile 2px, desktop 3px
+   ===================================================================== */
+@media (max-width:767px){
+    .container{padding-left:2px!important;padding-right:2px!important}
+}
+@media (min-width:768px){
+    .container{padding-left:5px!important;padding-right:5px!important}
+}
+
+/* =====================================================================
+   IMAGE FALLBACK : image load na hole broken icon/alt na dekhiye icon
+   ===================================================================== */
+.eb-img-fallback{display:none;align-items:center;justify-content:center;color:rgba(var(--eb-navy-rgb),.38)}
+.eb-img-fallback svg{display:block;width:36px;height:36px}
+.is-fallback .eb-img-fallback{display:flex}
+.is-fallback img{display:none!important}
+.eb-cat-img .eb-img-fallback svg{width:38px;height:38px}
+.eb-brand-logo{display:flex;align-items:center;justify-content:center;width:100%;height:56px}
+.eb-brand-logo .eb-img-fallback svg{width:42px;height:42px}
+.bd-logo .eb-img-fallback svg{width:44px;height:44px}
+@media(max-width:767px){
+    .eb-brand-logo{height:44px}
+    .eb-brand-logo .eb-img-fallback svg{width:34px;height:34px}
+    .bd-logo .eb-img-fallback svg{width:36px;height:36px}
+}
+
+/* =====================================================================
+   FEATURED CATEGORIES FIX : solid 1px border + auto-scroll/drag
+   ===================================================================== */
+.eb-cat-card{border:1px solid rgba(var(--eb-navy-rgb),.16)}
+.eb-cat-card:hover{border-color:var(--eb-orange)}
+.eb-cat-row{cursor:grab;user-select:none;-webkit-user-select:none;overscroll-behavior-x:contain;touch-action:auto}
+.eb-cat-row.eb-mouse-dragging{cursor:grabbing}
+.eb-cat-row img{-webkit-user-drag:none;user-select:none}
+
+/* =====================================================================
+   ALL PRODUCTS SECTION : home page e sob product grid
+   ===================================================================== */
+.eb-all-products-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;align-items:start}
+@media(max-width:1199px){.eb-all-products-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:991px){.eb-all-products-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:767px){.eb-all-products-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}}
+
+/* =====================================================================
+   PRODUCT CARD SPACING : name / price / reviews / button gap kom
+   ===================================================================== */
+.eb-pc-name,
+.eb-home-prod-marquee .eb-pc-name{margin-bottom:2px}
+.eb-pc-price,
+.eb-home-prod-marquee .eb-pc-price{
+    height:24px!important;
+    min-height:24px!important;
+    margin-bottom:2px!important;
+}
+.eb-pc-rate,
+.eb-home-prod-marquee .eb-pc-rate{
+    min-height:18px;
+    margin-bottom:4px!important;
+}
+.eb-pc-chat-now.eb-pc-chat-now--below.eb-pc-addcart-btn,
+.eb-pc-addcart-btn{margin-top:4px!important}
+.eb-pc-sku{margin-top:6px}
+
+/* image search category placeholder icon */
+.eb-search-category-image .eb-img-fallback{width:100%;height:100%}
+.eb-search-category-image .eb-img-fallback svg{width:42px;height:42px;color:#9aa4b5}
+
+/* image search category cards : solid 1px border */
+.eb-search-category-card{border:1px solid rgba(var(--eb-navy-rgb),.18)!important}
+.eb-search-category-image{border:1px solid rgba(var(--eb-navy-rgb),.14)!important}
+
+/* image search category image : card er solid border er sathe top/left/right full-bleed */
+.eb-search-category-card{padding:0!important;overflow:hidden;border-radius:12px}
+.eb-search-category-image{
+    border:0!important;
+    border-bottom:1px solid rgba(var(--eb-navy-rgb),.14)!important;
+    border-radius:0!important;
+    background:#f3f4f6;
+}
+.eb-search-category-name{
+    margin-top:0!important;
+    padding:8px 6px 10px;
+}
+@media(max-width:767px){
+    .eb-search-category-card{padding:0!important;border-radius:10px}
+    .eb-search-category-name{padding:6px 4px 8px}
+}
+
+/* =====================================================================
+   HOME PRODUCT ROW (desktop) : 5 cards visible with left/right padding
+   --eb-vw (clientWidth) JS diye set hoy, scrollbar width er problem nei
+   ===================================================================== */
+.eb-home-prod-marquee{
+    left:50%;
+    width:var(--eb-vw,100vw)!important;
+    margin-left:calc(var(--eb-vw,100vw) / -2)!important;
+}
+@media (min-width:992px){
+    .eb-home-prod-marquee{
+        padding-left:5px!important;
+        padding-right:5px!important;
+    }
+    .eb-home-prod-marquee .eb-prod-group{
+        gap:12px;
+        padding-right:12px;
+    }
+    .eb-home-prod-marquee .eb-prod-group>.eb-pc{
+        flex:0 0 calc((var(--eb-vw,100vw) - 58px) / 5)!important;
+        width:calc((var(--eb-vw,100vw) - 58px) / 5)!important;
+        max-width:none!important;
+        min-width:0!important;
+    }
+}
+@media (max-width:767px){
+    .eb-home-prod-marquee{
+        padding-left:2px!important;
+        padding-right:2px!important;
+    }
+    .eb-home-prod-marquee .eb-prod-group{
+        gap:10px;
+        padding-right:10px;
+    }
+    .eb-home-prod-marquee .eb-prod-group>.eb-pc{
+        flex:0 0 calc((var(--eb-vw,100vw) - 14px) / 2)!important;
+        width:calc((var(--eb-vw,100vw) - 14px) / 2)!important;
+        max-width:none!important;
+        min-width:0!important;
+    }
 }
