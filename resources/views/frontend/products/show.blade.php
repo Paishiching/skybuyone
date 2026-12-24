@@ -981,6 +981,7 @@
                         .then(function (data) {
                             btn.disabled = false;
                             btn.innerHTML = original;
+                            if (data.login_required) return; // quick contact popup already opened
                             if (data.success) {
                                 updateCartCountBadge(data.cart_count);
                                 notify('Added to Cart', 'Product has been added to your cart.', 'success');
@@ -1005,6 +1006,10 @@
 
                     addToCart(btn.getAttribute('data-product-id'), qty)
                         .then(function (data) {
+                            if (data.login_required) {
+                                btn.disabled = false;
+                                return; // quick contact popup already opened
+                            }
                             if (data.success) {
                                 window.location.href = "{{ route('checkout.index') }}";
                             } else {

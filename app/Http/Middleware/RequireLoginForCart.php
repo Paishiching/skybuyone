@@ -20,24 +20,27 @@ class RequireLoginForCart
         }
 
         session()->put('pending_cart', [
-            'product_id' => $request->input('product_id'),
-            'variant_id' => $request->input('variant_id'),
-            'quantity'   => max(1, (int) $request->input('quantity', 1)),
-            'ac_spec'    => $request->input('ac_spec'),
+            'product_id'          => $request->input('product_id'),
+            'variant_id'          => $request->input('variant_id'),
+            'quantity'            => max(1, (int) $request->input('quantity', 1)),
+            'ac_spec'             => $request->input('ac_spec'),
+            'selected_attributes' => $request->input('selected_attributes'),
+            'buy_now'             => $request->boolean('buy_now'),
         ]);
 
-        // Buy Now => verify er por checkout ; Add to Cart => je page theke eshechhe sekhane
+        // Buy Now => form submit er por checkout ; Add to Cart => popup submit er por dashboard
         session()->put(
             'url.intended',
-            $request->boolean('buy_now') ? route('checkout.index') : $this->previousUrl()
+            $request->boolean('buy_now') ? route('checkout.index') : route('customer.dashboard')
         );
 
         if ($request->expectsJson() || $request->ajax()) {
             return response()->json([
                 'success'        => false,
                 'login_required' => true,
-                'redirect'       => route('otp.login'),
-                'message'        => 'Please login to continue.',
+                'popup'          => true,
+                'buy_now'        => $request->boolean('buy_now'),
+                'message'        => 'Please enter your name and mobile number to continue.',
             ], 401);
         }
 

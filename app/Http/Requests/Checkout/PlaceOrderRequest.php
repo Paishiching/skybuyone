@@ -7,6 +7,23 @@ use Illuminate\Validation\Rule;
 
 class PlaceOrderRequest extends FormRequest
 {
+    protected function prepareForValidation(): void
+    {
+        if (is_string($this->input('phone'))) {
+            $phone = strtr($this->input('phone'), [
+                '০' => '0', '১' => '1', '২' => '2', '৩' => '3', '৪' => '4',
+                '৫' => '5', '৬' => '6', '৭' => '7', '৮' => '8', '৯' => '9',
+            ]);
+            $phone = preg_replace('/[\s-]+/u', '', $phone);
+            $phone = preg_replace('/^\+?880(?=1)/', '0', $phone);
+            $this->merge(['phone' => $phone]);
+        }
+
+        if (is_string($this->input('name'))) {
+            $this->merge(['name' => trim($this->input('name'))]);
+        }
+    }
+
     public function authorize(): bool
     {
         return true;
@@ -15,7 +32,7 @@ class PlaceOrderRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'name'  => ['nullable', 'string', 'max:150'],
+            'name'  => ['required_without:shipping_address_id', 'nullable', 'string', 'max:150'],
             'phone' => ['required', 'string', 'regex:/^(\+?880|0)1[3-9]\d{8}$/'],
             'email' => ['nullable', 'email', 'max:150'],
 
@@ -51,6 +68,7 @@ class PlaceOrderRequest extends FormRequest
     public function messages(): array
     {
         return [
+            'name.required_without' => 'Please enter the delivery recipient name.',
             'phone.required' => 'Phone number is required for delivery.',
             'phone.regex'    => 'Please enter a valid Bangladeshi phone number (e.g. 01712345678).',
             'email.email'    => 'Please enter a valid email address.',

@@ -164,12 +164,12 @@
                                 <div class="ck-row">
                                     <div class="ck-field">
                                         <label class="lb">Full Name</label>
-                                        <input type="text" name="name" id="fName" value="{{ old('name', $prefill['name'] ?? '') }}" placeholder="Enter full name">
+                                        <input type="text" name="name" id="fName" autocomplete="name" value="{{ old('name', $prefill['name'] ?? '') }}" placeholder="Enter full name">
                                         @error('name')<span class="ck-err">{{ $message }}</span>@enderror
                                     </div>
                                     <div class="ck-field">
                                         <label class="lb">Mobile Number</label>
-                                        <input type="text" name="phone" id="fPhone" value="{{ old('phone', $prefill['phone'] ?? '') }}" placeholder="Enter your phone number">
+                                        <input type="tel" name="phone" id="fPhone" autocomplete="tel" value="{{ old('phone', $prefill['phone'] ?? '') }}" placeholder="Enter your phone number">
                                         @error('phone')<span class="ck-err">{{ $message }}</span>@enderror
                                     </div>
 

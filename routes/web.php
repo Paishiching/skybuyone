@@ -15,6 +15,7 @@ use App\Http\Controllers\Frontend\DropshipperStoreController;
 use App\Http\Controllers\Frontend\WholesaleController;
 use App\Http\Controllers\Frontend\ResellerController;
 use App\Http\Controllers\Frontend\CartController;
+use App\Http\Controllers\Frontend\ContactDetailsController;
 use App\Http\Controllers\Frontend\CheckoutController;
 use App\Http\Controllers\Frontend\PaymentController;
 use App\Http\Controllers\Frontend\OrderController;
@@ -46,6 +47,9 @@ Route::post('/admin/logout', [PanelAuthController::class, 'logoutAdmin'])->middl
 Route::post('/web/logout', [PanelAuthController::class, 'logoutWebsite'])->middleware('auth:web')->name('web.logout');
 Route::get('/register', [CustomerRegistrationController::class, 'create'])->name('register');
 Route::post('/register', [CustomerRegistrationController::class, 'store'])->middleware('throttle:6,1')->name('register.store');
+Route::post('/cart-contact-details', [ContactDetailsController::class, 'store'])
+    ->middleware('throttle:20,1')
+    ->name('cart.contact-details.store');
 
 // Vendor / Supplier / Affiliate / Reseller hishebe apply (ek controller, ek view)
 Route::get('/become-a-vendor', [PartnerRegistrationController::class, 'create'])->defaults('type', 'vendor')->name('become-vendor.create');

@@ -110,10 +110,11 @@ class CheckoutController extends Controller
 
         // Verify kora email/name + ager save kora phone => form e auto boshbe (abar type korte hobe na)
         $user    = Auth::user();
+        $contact = (array) session('cart_contact_details', []);
         $prefill = [
-            'name'  => (string) ($newOrderCheckout['name'] ?? $user->name),
+            'name'  => (string) ($newOrderCheckout['name'] ?? ($contact['name'] ?? $user->name)),
             'email' => (string) ($newOrderCheckout['email'] ?? $user->email),
-            'phone' => (string) ($newOrderCheckout['phone'] ?? $this->resolvePhone($user, $user->customer, $savedAddresses->last())),
+            'phone' => (string) ($newOrderCheckout['phone'] ?? ($contact['phone'] ?? $this->resolvePhone($user, $user->customer, $savedAddresses->last()))),
         ];
 
         return view('frontend.checkout.index', compact(

@@ -306,12 +306,14 @@
 <script src="{{asset('/')}}frontend/assets/js/vendor/vendor.min.js"></script>
 <script src="{{asset('/')}}frontend/assets/js/plugins/plugins.min.js"></script>
 
-<!-- Guest login guard : Add to Cart / Buy Now e login na thakle OTP login page e pathay -->
+@include('layouts.frontend.cart-contact-modal')
+
+<!-- Guest quick-contact popup : Add to Cart / Buy Now e login na thakle name + phone form dekhabe -->
 <script>
     (function () {
         var buyNowClicked = false;
 
-        // Buy Now button chaple flag set (server bujhbe verify er por checkout e jete hobe)
+        // Buy Now button chaple flag set (server bujhbe submit er por checkout e jete hobe)
         document.addEventListener('click', function (e) {
             buyNowClicked = !!e.target.closest('.js-buy-now');
         }, true);
@@ -320,24 +322,36 @@
         window.fetch = async function (input, init) {
             var url = (typeof input === 'string') ? input : (input && input.url) || '';
             var isCartAdd = /\/cart\/add(\?|$)/.test(url);
+            var requestedBuyNow = false;
 
             if (isCartAdd && buyNowClicked && init && typeof init.body === 'string') {
                 try {
                     var payload = JSON.parse(init.body);
                     payload.buy_now = true;
+                    requestedBuyNow = true;
                     init = Object.assign({}, init, { body: JSON.stringify(payload) });
                 } catch (err) {}
             }
-            if (isCartAdd) { buyNowClicked = false; }
+            if (isCartAdd) {
+                if (requestedBuyNow === false && init && typeof init.body === 'string') {
+                    try {
+                        var parsedPayload = JSON.parse(init.body);
+                        requestedBuyNow = !!(parsedPayload && parsedPayload.buy_now);
+                    } catch (err) {}
+                }
+                if (!requestedBuyNow) requestedBuyNow = buyNowClicked;
+                buyNowClicked = false;
+            }
 
             var res = await nativeFetch.call(window, input, init);
 
             if (isCartAdd && res.status === 401) {
                 try {
                     var d = await res.clone().json();
-                    if (d && d.login_required && d.redirect) {
-                        window.location.href = d.redirect;
-                        return new Promise(function () {});   // redirect hoar somoy toast/error jate na dekhay
+                    if (d && d.login_required) {
+                        if (window.openCartContactPopup) {
+                            window.openCartContactPopup({ buy_now: requestedBuyNow || !!d.buy_now });
+                        }
                     }
                 } catch (err) {}
             }
@@ -636,6 +650,7 @@
         })
             .then(function (res) { return res.json(); })
             .then(function (data) {
+                if (data.login_required) return; // quick contact popup already opened
                 if (data.success) {
                     showToast('Added to Cart', 'Product has been added to your cart.', 'success');
                     loadMiniCart(true);
@@ -647,6 +662,47 @@
                 showToast('Error', 'Something went wrong. Please try again.', 'error');
             });
     });
+
+    // Wishlist / compare page-er "Add to Cart" form gulo-o same popup flow use korbe
+    document.addEventListener('submit', function (e) {
+        var form = e.target;
+        if (!form || form.tagName !== 'FORM') return;
+        var action = form.getAttribute('action') || '';
+        if (!/\/cart\/add(\?|$)/.test(action)) return;
+
+        e.preventDefault();
+        var fd = new FormData(form);
+        var productId = fd.get('product_id');
+        if (!productId) return;
+
+        fetch(action, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRF-TOKEN': csrfMeta,
+                'Accept': 'application/json'
+            },
+            body: JSON.stringify({
+                product_id: productId,
+                variant_id: fd.get('variant_id') || null,
+                quantity: parseInt(fd.get('quantity'), 10) || 1
+            })
+        })
+            .then(function (res) { return res.json(); })
+            .then(function (data) {
+                if (data.login_required) return; // popup already opened
+                if (data.success) {
+                    showToast('Added to Cart', 'Product has been added to your cart.', 'success');
+                    loadMiniCart(false);
+                    setTimeout(function () { location.reload(); }, 400);
+                } else {
+                    showToast('Error', data.message || 'Could not add to cart.', 'error');
+                }
+            })
+            .catch(function () {
+                showToast('Error', 'Something went wrong. Please try again.', 'error');
+            });
+    }, true);
 </script>
 <!-- cart popup end -->
 
