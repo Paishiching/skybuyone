@@ -415,7 +415,7 @@
                                     <div class="pd-sponsored-images">
                                         @foreach($offerSlides as $s)
                                             <article class="pd-sponsored-item">
-                                                <img class="pd-sponsored-image" src="{{ $s['src'] }}" alt="Sponsored offer {{ $loop->iteration }}" loading="lazy">
+                                                <img class="pd-sponsored-image" src="{{ $s['src'] }}" alt="Sponsored offer {{ $loop->iteration }}" loading="lazy" onerror="this.onerror=null;this.src='{{ $fallbackImg }}';">
                                                 @if(!empty($s['description']))<p class="pd-sponsored-description">{{ $s['description'] }}</p>@endif
                                             </article>
                                         @endforeach
